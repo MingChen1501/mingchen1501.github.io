@@ -16,7 +16,8 @@ caught.
 
 Accepted exceptions: none. The four #207 waivers were resolved for real
 in #213 and removed, so the suite now fails on any serious/critical
-finding outright:
+finding outright (the `/resume/` `<object>` case below was retired in
+#437 when the CV page was blanked):
 
 - `label-content-name-mismatch` on `.lang-switcher`: the full translated
   action ships as visually-hidden text inside the link, so the visible ISO
@@ -28,9 +29,10 @@ finding outright:
 - `color-contrast` on `blockquote > p` (coffee post EN+VI): blockquote text
   deepened to `#616161` (6.1:1 on `#fdfdfd`) without touching
   `$brand-color`, so the rest of the site keeps its design.
-- `object-alt` on `/resume/` `<object>`: the resume embed carries a
-  matching `title`/`aria-label` next to its in-element fallback link
-  (labelled, not replaced).
+- `object-alt` on `/resume/` `<object>`: the resume embed used to carry
+  a matching `title`/`aria-label` next to its in-element fallback link
+  (#213). #437 blanked the CV page and removed the embed, so the fixed
+  node no longer exists.
 
 Strictness: any serious/critical violation fails the run — there are no
 waivers left to hide behind. If a future exception is ever accepted into
@@ -50,10 +52,6 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 AXE_JS = REPO_ROOT / "tests" / "e2e" / "axe-core" / "axe.min.js"
 AXE_PIN_DOC = REPO_ROOT / "tests" / "e2e" / "axe-core" / "AXE_PIN.md"
 CUSTOM_SCSS = REPO_ROOT / "_sass" / "minima" / "custom" / "_a11y.scss"
-RESUME_MD = {
-    "resume.md": "Resume of Tran Cong Minh (PDF)",
-    "vi/resume.md": "Hồ sơ của Trần Công Minh (PDF)",
-}
 
 AXE_VERSION = "4.14.0"
 
@@ -194,24 +192,6 @@ def test_blockquote_dark_color_meets_aa_contrast():
     )
 
 
-@pytest.mark.static
-def test_resume_object_has_accessible_name_and_fallback():
-    """The #213 object-alt fix: labelled embed, fallback link retained."""
-    for rel, label in RESUME_MD.items():
-        md = _read(REPO_ROOT / rel)
-        tag = re.search(r"<object\b[^>]*>", md)
-        assert tag, f"{rel} renders no resume <object> to judge (#213)"
-        assert f'title="{label}"' in tag.group(0), (
-            f"{rel} resume <object> has no title (#213): {tag.group(0)}"
-        )
-        assert f'aria-label="{label}"' in tag.group(0), (
-            f"{rel} resume <object> has no aria-label (#213): {tag.group(0)}"
-        )
-        assert re.search(
-            r"<object\b[^>]*>.*?<a\b[^>]*>.*?</a>.*?</object>", md, re.S
-        ), f"{rel} resume <object> lost its in-element fallback link (#213)"
-
-
 # --- browser smoke (needs Ruby + a browser) --------------------------------
 
 
@@ -301,22 +281,21 @@ def test_axe_no_unexpected_serious_or_critical_violations(
 def test_fixed_nodes_still_render_and_rules_still_ship(built_site):
     """The #213 fixes must stay real (no silent drift or vacuous green).
 
-    The browser cases above prove the four former violations are gone, but
-    deleting the switcher/email/blockquote/object markup would also turn the
+    The browser cases above prove the former violations are gone, but
+    deleting the switcher/email/blockquote markup would also turn the
     run green — so this re-reads the rendered pages and asserts the fixed
     nodes still occur somewhere, catching include changes that drop them
-    without touching axe. It also asserts the vendored bundle still ships
-    the three rule ids (the suite pins the scanner version in the static
-    guard; a swap that drops a rule is caught here rather than silently
-    passing).
+    without touching axe. The `/resume/` `<object>` node is no longer
+    expected: #437 blanked the CV page. It also asserts the vendored
+    bundle still ships the rule ids (the suite pins the scanner version in
+    the static guard; a swap that drops a rule is caught here rather than
+    silently passing).
     """
     targets = {
         ".lang-switcher": 'class="lang-switcher"',
         ".u-email": 'class="u-email"',
         "blockquote": "<blockquote",
-        "object": "<object",
     }
-    resume_only = {"object"}
     seen = {target: False for target in targets}
     checked = 0
     for path in PAGES:
@@ -325,8 +304,6 @@ def test_fixed_nodes_still_render_and_rules_still_ship(built_site):
             else _read(built_site / path.lstrip("/"))
         checked += 1
         for target, snippet in targets.items():
-            if target in resume_only and path != "/resume/":
-                continue
             if snippet in html:
                 seen[target] = True
     missing = [target for target, found in seen.items() if not found]
