@@ -483,11 +483,9 @@ E2E_BROWSER=firefox python -m pytest tests/e2e -m "not static"
   read-backs skip on WebKit — headless WebKit denies
   `navigator.clipboard` (`NotAllowedError`) and Playwright grants no
   clipboard permission there. Each skip carries its reason inline.
-- `test_axe_a11y.py` scopes the `object-alt` waiver to Chromium/Firefox:
-  axe only flags the `/resume/` PDF `<object>` when its fallback
-  renders zero boxes (the PDF plugin area covers it); headless WebKit has
-  no PDF plugin intercept, renders the fallback link inline, and the rule
-  never fires there. The waiver stays enforced where it applies.
+- `test_axe_a11y.py` no longer needs an engine-scoped waiver: #437
+  blanked the `/resume/` CV page, removing the PDF `<object>` that the old
+  `object-alt` waiver covered.
 - Measured runtime for `-m "not static"` (one shared Jekyll build
   plus 230 browser tests): locally ~2-3 min per engine; CI engine-job
   durations (shared-build download + `install --with-deps` + suite) also
@@ -513,9 +511,10 @@ Guard for #207. The pinned, vendored axe-core scanner
 - Fails on any `serious`/`critical` violation: the four #207 exceptions
   were resolved for real in #213, so `ACCEPTED` is empty (a future waiver
   needs a rule + node-target + deferred-fix reason). Fixed nodes that must
-  keep rendering (`.lang-switcher`, `.u-email`, `blockquote`, the
-  resume `<object>`) plus the shipped rule ids are re-asserted so the
-  green run cannot go vacuous.
+  keep rendering (`.lang-switcher`, `.u-email`, `blockquote`) plus the
+  shipped rule ids are re-asserted so the green run cannot go vacuous.
+  The `/resume/` `<object>` node was retired with the blanked CV page
+  (#437).
 - `minor`/`moderate` findings are printed but non-blocking.
 
 ## Visual regression baselines (`test_visual_regression.py`)

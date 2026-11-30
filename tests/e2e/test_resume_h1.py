@@ -1,20 +1,19 @@
-"""Single-H1 guard for the resume pages (#143, follow-up of #112).
+"""Resume pages are blank pending new owner content (#437).
 
-`/resume/` and `/vi/resume/` use `_layouts/page.html`, which renders the
-page `title` ("Resume" / "Hồ sơ") as the single `<h1 class="post-title">`. The
-Markdown body used to start with its own `# <name>` H1 nameplate, producing
-two H1 elements and weakening the document outline for screen readers and
-search engines. The nameplate is now an H2; the layout H1 stays untouched.
-
+`/resume/` and `/vi/resume/` use `_layouts/page.html`, which renders the page
+`title` ("Resume" / "Hồ sơ") as the single `<h1 class="post-title">` (#143).
 #387 renamed the pages from `portfolio` to `resume` (`/resume/`,
-`/vi/resume/`, `ref: resume`) and split each into a short Resume plus a
-`#cv` section with jump links both ways: the old `/portfolio/` URLs survive
-as `redirect_from` stubs, and the CV carries `OWNER FACT NEEDED` markers
-instead of invented history.
+`/vi/resume/`, `ref: resume`) and kept the old `/portfolio/` URLs alive as
+`redirect_from` stubs.
+
+#437 (owner direction) blanked the published CV copy until the owner refills
+it. Both pages keep their front matter (layout, `lang`, `ref: resume`, title,
+permalink, `redirect_from`) and their routes, but the body holds at most one
+short placeholder line and no CV markup.
 
 Static guards (no Ruby) pin the source contract; build guards (need Ruby, no
-browser) pin the emitted pages: exactly one `<h1`, the layout title as that
-H1, and the name/role/contact block still rendered.
+browser) pin the emitted pages: exactly one `<h1` (the layout title), the
+placeholder, no leftover CV content, and working `/portfolio/` redirects.
 """
 
 from __future__ import annotations
@@ -28,6 +27,11 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 EN_PAGE = REPO_ROOT / "resume.md"
 VI_PAGE = REPO_ROOT / "vi" / "resume.md"
 PAGE_LAYOUT = REPO_ROOT / "_layouts" / "page.html"
+
+PLACEHOLDERS = {
+    EN_PAGE: "This page is being updated. Please check back soon.",
+    VI_PAGE: "Trang này đang được cập nhật. Vui lòng quay lại sau.",
+}
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.S)
 
@@ -52,23 +56,34 @@ def _front_matter_block(path):
 
 
 @pytest.mark.static
-def test_resume_bodies_have_no_h1_nameplate():
-    for page in (EN_PAGE, VI_PAGE):
-        body = _body(page)
-        assert not re.search(r"^# ", body, re.M), (
-            f"{page.relative_to(REPO_ROOT)} must not start a line with `# `: "
-            "the layout H1 stays the single H1 (#143)"
+def test_resume_bodies_hold_at_most_one_placeholder_line():
+    """#437: no CV copy left, only a single short placeholder line."""
+    for page, placeholder in PLACEHOLDERS.items():
+        lines = [line for line in _body(page).splitlines() if line.strip()]
+        assert len(lines) <= 1, (
+            f"{page.relative_to(REPO_ROOT)} must keep at most one placeholder "
+            f"line until the owner refills the CV (#437), found {len(lines)}"
         )
+        if lines:
+            assert lines[0].strip() == placeholder, (
+                f"{page.relative_to(REPO_ROOT)} placeholder changed; keep the "
+                f"short localized line (#437): {placeholder!r}"
+            )
 
 
 @pytest.mark.static
-def test_resume_nameplates_stay_visible_h2_headings():
-    assert re.search(r"^## Tran Cong Minh\s*$", _body(EN_PAGE), re.M), (
-        "EN resume must keep the visible name nameplate as an H2"
-    )
-    assert re.search(r"^## Trần Công Minh\s*$", _body(VI_PAGE), re.M), (
-        "VI resume must keep the visible name nameplate as an H2"
-    )
+def test_resume_bodies_keep_no_cv_content():
+    """#437: headings, contacts, PDF embed and owner markers are all gone."""
+    for page in (EN_PAGE, VI_PAGE):
+        body = _body(page)
+        assert not re.search(r"^#{1,6} ", body, re.M), (
+            f"{page.relative_to(REPO_ROOT)} still has a Markdown heading (#437)"
+        )
+        for leftover in ("<object", "OWNER FACT NEEDED", "resume-tran-cong-minh"):
+            assert leftover not in body, (
+                f"{page.relative_to(REPO_ROOT)} still contains {leftover!r} "
+                "(#437)"
+            )
 
 
 @pytest.mark.static
@@ -81,6 +96,7 @@ def test_resume_front_matter_keeps_permalink_ref_and_title():
         assert re.search(rf"^permalink:\s*{re.escape(permalink)}\s*$", block, re.M)
         assert re.search(rf"^ref:\s*{re.escape(ref)}\s*$", block, re.M)
         assert re.search(rf"^title:\s*{re.escape(title)}\s*$", block, re.M)
+        assert re.search(r"^lang:\s*(en|vi)\s*$", block, re.M)
 
 
 @pytest.mark.static
@@ -101,68 +117,6 @@ def test_resume_front_matter_keeps_old_portfolio_redirects():
 
 
 @pytest.mark.static
-def test_resume_bodies_have_cv_section_with_jump_links():
-    """#387: Resume first, then a `#cv` part with jump links both ways."""
-    en_body = _body(EN_PAGE)
-    assert re.search(r"^## Full CV \{#cv\}\s*$", en_body, re.M), (
-        "EN resume must delimit the CV part with `## Full CV {#cv}`"
-    )
-    assert "[Full CV" in en_body and "](#cv)" in en_body, (
-        "EN resume must link down to the CV (`Full CV ↓`)"
-    )
-    assert "[Back to Resume" in en_body and "](#resume-top)" in en_body, (
-        "EN resume must link back up (`Back to Resume ↑`)"
-    )
-    vi_body = _body(VI_PAGE)
-    assert re.search(r"^## CV đầy đủ \{#cv\}\s*$", vi_body, re.M), (
-        "VI resume must delimit the CV part with `## CV đầy đủ {#cv}`"
-    )
-    assert "[CV đầy đủ" in vi_body and "](#cv)" in vi_body, (
-        "VI resume must link down to the CV (`CV đầy đủ ↓`)"
-    )
-    assert "[Về đầu Hồ sơ" in vi_body and "](#resume-top)" in vi_body, (
-        "VI resume must link back up (`Về đầu Hồ sơ ↑`)"
-    )
-
-
-@pytest.mark.static
-def test_resume_links_never_sit_inside_prose():
-    """Axe `link-in-text-block` (#387): the house link style is color-only
-    (underline on hover/focus), so a link sharing a paragraph with other
-    text fails the browser smoke — every Markdown link outside a list item
-    must own its paragraph, the style posts already use."""
-    for page in (EN_PAGE, VI_PAGE):
-        for lineno, line in enumerate(_body(page).splitlines(), 1):
-            if "](" not in line or re.match(r"\s*[-*]\s", line):
-                continue
-            assert re.fullmatch(r"\[[^\]]+\]\([^)]+\)\s*", line.strip()), (
-                f"{page.relative_to(REPO_ROOT)}:{lineno} puts a link inside "
-                "prose — give it its own paragraph (#387)"
-            )
-
-
-@pytest.mark.static
-def test_resume_cv_sections_carry_owner_fact_markers():
-    """#387: missing CV history is marked, never invented."""
-    for page in (EN_PAGE, VI_PAGE):
-        markers = re.findall(r"OWNER FACT NEEDED:.+", _body(page))
-        assert len(markers) >= 5, (
-            f"{page.relative_to(REPO_ROOT)} must mark every missing CV item "
-            f"with `OWNER FACT NEEDED: <what>` — found {len(markers)}"
-        )
-
-
-@pytest.mark.static
-def test_resume_bodies_have_no_portfolio_copy():
-    """#387: no `portfolio` left in reader-facing copy (redirect stubs and
-    this guard's own front-matter redirect excepted)."""
-    for page in (EN_PAGE, VI_PAGE):
-        assert "portfolio" not in _body(page).lower(), (
-            f"{page.relative_to(REPO_ROOT)} body still mentions portfolio (#387)"
-        )
-
-
-@pytest.mark.static
 def test_page_layout_h1_is_untouched():
     html = _read(PAGE_LAYOUT)
     assert html.count("<h1") == 1, "page layout must render exactly one H1"
@@ -177,47 +131,38 @@ def _built_html(built_site, *parts):
 
 
 @pytest.mark.parametrize(
-    "parts,name,role",
+    "parts,title,placeholder",
     [
-        (("resume", "index.html"), "Tran Cong Minh", "Backend Engineer"),
-        (("vi", "resume", "index.html"), "Trần Công Minh", "Backend Engineer"),
+        (
+            ("resume", "index.html"),
+            "Resume",
+            "This page is being updated. Please check back soon.",
+        ),
+        (
+            ("vi", "resume", "index.html"),
+            "Hồ sơ",
+            "Trang này đang được cập nhật. Vui lòng quay lại sau.",
+        ),
     ],
 )
-def test_resume_pages_render_exactly_one_h1(built_site, parts, name, role):
+def test_resume_pages_render_exactly_one_h1_and_placeholder(
+    built_site, parts, title, placeholder
+):
     html = _built_html(built_site, *parts)
     assert len(re.findall(r"<h1[\s>]", html)) == 1, (
         f"{'/'.join(parts)} must render exactly one H1 (#143)"
     )
-    assert re.search(r"<h1[^>]*>.*?</h1>", html, re.S), "resume page has no H1"
-    # The nameplate survives as a visible H2 followed by the role line.
-    assert re.search(rf"<h2[^>]*>{re.escape(name)}</h2>", html), (
-        f"{'/'.join(parts)} lost the visible {name!r} nameplate"
+    assert re.search(rf"<h1[^>]*>{re.escape(title)}</h1>", html), (
+        f"{'/'.join(parts)} must use the page title as its H1"
     )
-    assert role in html, f"{'/'.join(parts)} lost the {role!r} role line"
-    # The contact block survives untouched.
-    for contact in ("mingchen1501@gmail.com", "linkedin.com/in/mingchen1501"):
-        assert contact in html, f"{'/'.join(parts)} lost contact {contact!r}"
-
-
-@pytest.mark.parametrize(
-    "parts",
-    [
-        ("resume", "index.html"),
-        ("vi", "resume", "index.html"),
-    ],
-)
-def test_resume_pages_render_cv_anchor_and_jump_links(built_site, parts):
-    """#387: the `#cv` anchor and both jump links survive the build."""
-    html = _built_html(built_site, *parts)
-    assert re.search(r'<h2[^>]*id="cv"', html), (
-        f"{'/'.join(parts)} lost the `#cv` anchor (#387)"
+    assert placeholder in html, (
+        f"{'/'.join(parts)} lost its placeholder line (#437)"
     )
-    assert 'href="#cv"' in html, (
-        f"{'/'.join(parts)} lost the down jump link to `#cv` (#387)"
-    )
-    assert 'href="#resume-top"' in html, (
-        f"{'/'.join(parts)} lost the back jump link to `#resume-top` (#387)"
-    )
+    for leftover in ("OWNER FACT NEEDED", "resume-tran-cong-minh.pdf", "<object"):
+        assert leftover not in html, (
+            f"{'/'.join(parts)} still renders {leftover!r} (#437)"
+        )
+    assert 'id="cv"' not in html, f"{'/'.join(parts)} still renders the #cv anchor (#437)"
 
 
 @pytest.mark.parametrize(
