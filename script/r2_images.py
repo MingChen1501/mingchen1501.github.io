@@ -411,7 +411,13 @@ def verify_urls(root: Path, urls: list[str], built_dir: Path | None,
             continue
         if offline:
             continue
-        request = urllib.request.Request(url, method="HEAD")
+        # Cloudflare rejects the default `Python-urllib/x.y` user agent with
+        # 403 on the custom domain; identify the oracle explicitly.
+        request = urllib.request.Request(
+            url,
+            method="HEAD",
+            headers={"User-Agent": "mingchen-site-r2-oracle/1.0"},
+        )
         try:
             with urllib.request.urlopen(request, timeout=20) as response:
                 if response.status != 200:
