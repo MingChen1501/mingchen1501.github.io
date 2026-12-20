@@ -164,8 +164,23 @@
             An absolute URL (`post.image` pointing off-site) is used as-is; only
             site-relative paths go through `relative_url`.
           {%- endcomment -%}
+          {%- assign sidebar_r2_base = site.data.image_hosts.public_base_url | default: 'https://img.mingchen.id.vn' -%}
+          {%- assign sidebar_r2_prefix = sidebar_r2_base | append: '/images/' -%}
           {%- if sidebar_thumb contains '://' -%}
             {%- assign sidebar_thumb_url = sidebar_thumb -%}
+            {%- comment -%}
+              R2-hosted sources (#439) reuse the content-addressed thumbnail
+              object (`/images/<sha256>.<ext>` -> `/images/<sha256>-240.webp`),
+              the same mapping as `_includes/post-thumbnail.html`.
+            {%- endcomment -%}
+            {%- if sidebar_thumb contains sidebar_r2_prefix -%}
+              {%- assign sidebar_thumb_url = sidebar_thumb_url | replace: '.jpeg', '-240.webp' | replace: '.jpg', '-240.webp' | replace: '.png', '-240.webp' | replace: '.gif', '-240.webp' -%}
+              {%- if sidebar_thumb_url contains '.webp' -%}
+                {%- unless sidebar_thumb_url contains '-240.webp' -%}
+                  {%- assign sidebar_thumb_url = sidebar_thumb_url | replace: '.webp', '-240.webp' -%}
+                {%- endunless -%}
+              {%- endif -%}
+            {%- endif -%}
           {%- else -%}
             {%- comment -%}
               Local sources never load the original (#308): the same

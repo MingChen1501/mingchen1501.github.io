@@ -38,7 +38,9 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 VI_POSTS_DIR = REPO_ROOT / "_vi_posts"
 
-MD_IMG_RE = re.compile(r'!\[([^\]]*)\]\((/assets/[^\s)]+)(?:\s+"([^"]*)")?\)')
+MD_IMG_RE = re.compile(
+    r'!\[([^\]]*)\]\(((?:/assets/|https://img\.mingchen\.id\.vn/images/)[^\s)]+)(?:\s+"([^"]*)")?\)'
+)
 HTML_IMG_RE = re.compile(r'<img\b[^>]*>', re.S)
 
 MIN_ALT_CHARS = 10
@@ -102,7 +104,7 @@ def _alt_problem(md_name, lineno, src, alt):
 @pytest.mark.static
 def test_vi_informative_images_have_meaningful_alt():
     images = _markdown_images()
-    assert images, "no local content images found in _vi_posts/"
+    assert images, "no content images found in _vi_posts/"
     problems = []
     for md, lineno, line, match in images:
         alt, src = match.group(1), match.group(2)

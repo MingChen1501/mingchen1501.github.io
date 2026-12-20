@@ -56,11 +56,11 @@ list never shifts while images load.
   light (`#e8e8e8`/`#9a9a9a`) by default and dark (`#262626`/`#8c8c8c` with a
   `#3a3a3a` hairline) under `html[data-theme]` with the OS
   `prefers-color-scheme` fallback (#245).
-- Local sources map to small 240x180 cover-cropped WebP variants
-  (`assets/img/thumbs/...`, from `script/generate-thumbnails` — rerun it
-  after adding or changing a post image and commit the variants), so lists
-  never download the 1600px originals. External issue-attachment URLs cannot
-  be resized and keep the same fixed CSS box.
+- Local and R2 sources map to small 240x180 cover-cropped WebP variants
+  (`assets/img/thumbs/...` locally, `images/<sha256>-240.webp` on R2, from
+  `script/generate-thumbnails` — rerun it after adding or changing a post
+  image and commit the variants), so lists never download the full-size
+  originals.
 - Static (no Ruby, no browser): the chain order, the 120x90 attributes, the
   `object-fit: cover` box, and the freshness of every expected variant; the
   tile artwork stays byte-identical to `assets/img/placeholder(-dark).svg`
@@ -144,7 +144,7 @@ the page ships no overlay markup at all.
 - Browser (needs Ruby + a browser): click opens with the full-size source
   and caption; keyboard-only flow (focus, Enter/Space, arrows, live
   counter, Esc restores focus); focus stays trapped while open;
-  single-image sets hide prev/next; external attachment URLs (#195) open
+  single-image sets hide prev/next; external/R2 test URLs open
   the same way; axe is clean with the overlay open; no-JS pages stay plain
   images; opening adds no page overflow at 375px/1280px.
 
@@ -352,10 +352,12 @@ assertion lost.
 - Content-image dimensions/captions/figures (intrinsic `width`/`height`,
   titled images as figures, excerpt preference, aspect-ratio box):
   `test_content_images.py`.
-- External attachment URLs (allowlisted hosts from `_data/image_hosts.yml`,
-  no network I/O, alt + dimensions required) via
-  `script/check-external-images`: `test_external_images.py`, including the
-  boundary pin that `script/check-images` still owns only the local budgets.
+- R2-hosted image URLs (allowlisted host/prefix from `_data/image_hosts.yml`,
+  no network I/O, alt + dimensions required, retired `user-attachments`
+  rejected) via `script/check-external-images`: `test_external_images.py`,
+  including the boundary pin that `script/check-images` still owns only the
+  local mirror budgets; R2 keys/upload metadata/migration/oracle/workflow
+  hygiene: `test_r2_images.py`.
 - Vietnamese alt meaningfulness (beyond merely non-empty):
   `test_vi_alt_text.py`.
 

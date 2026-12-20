@@ -7,6 +7,7 @@ author: Ming Chen
 title: "Life around a shrimp pond"
 tags: [doi-song]
 description: "The daily rhythm of a shrimp-farming season: feeding rounds, water watching, weather bets, and what life around the pond taught me."
+image: https://img.mingchen.id.vn/images/aaab825205112750b2294e1426241df7b378166df489fc95d149e470952bf461.jpg
 ---
 
 Stand near a shrimp pond long enough and you start telling time differently. Not by the clock on your phone, but by the feeding round, the color of the water, and whether the aerators are running. I spent time around one, and the season left a mark on me that office work never did.
@@ -19,7 +20,7 @@ A shrimp-farming season starts not with the shrimp but with an empty pond: drain
 
 From there the calendar is roughly fixed: early weeks nursing the young stock — small frequent feeds, gentle aeration, constant watching — then the long middle stretch, when the shrimp put on size and the work settles into rhythm. At the end comes the harvest — sometimes partial, thinning the pond in rounds, sometimes a full drain-down — and then the pond rests, and everything starts over.
 
-![Wide view across a working shrimp pond with paddlewheel aerators throwing up white spray, seen from a concrete bank with a PVC valve pipe and hose in the foreground and a shed and palm trees beyond](https://github.com/user-attachments/assets/00d9ce97-6bca-4af8-b282-dac32c525fd5){: width="960" height="1280" }
+![Wide view across a working shrimp pond with paddlewheel aerators throwing up white spray, seen from a concrete bank with a PVC valve pipe and hose in the foreground and a shed and palm trees beyond](https://img.mingchen.id.vn/images/aaab825205112750b2294e1426241df7b378166df489fc95d149e470952bf461.jpg){: width="960" height="1280" }
 
 Nobody around the pond talks in weeks and milestones: this pond is early, that pond is late, the water is young, the crop is nearly done. The season is a story everybody can read at a glance — except me, at first.
 
@@ -31,7 +32,7 @@ Then comes the water check. You look at the color — green is usually good, too
 
 The equipment needs tending too: paddlewheel aerators keeping oxygen up through night and heat, pumps and sluice gates moving water on schedule. None of it is complicated, but all of it has to work every day, because the pond does not pause for breakdowns.
 
-![Close view of a lined shrimp pond with dark green water and white foam, a blue floating paddlewheel aerator at the right, and more aerators and trees under a blue sky in the distance](https://github.com/user-attachments/assets/e5841687-f027-4c8a-aeca-a064cde7f8be){: width="960" height="1280" }
+![Close view of a lined shrimp pond with dark green water and white foam, a blue floating paddlewheel aerator at the right, and more aerators and trees under a blue sky in the distance](https://img.mingchen.id.vn/images/619f6b471938d8b5e59cda3864177009d90c05ec715ba774e27b4105c0d9bca3.jpg){: width="960" height="1280" }
 
 I never learned to size a pond in hectares or name its stock, and I won't pretend otherwise here. What I remember is simpler: water that changed color with the sky, and banks worn smooth from daily rounds.
 
@@ -69,7 +70,7 @@ No one sat me down to teach me to read the water. Lessons arrive unannounced: a 
 
 I did not grow up expecting a shrimp pond to be part of my inner landscape. But seasons have a way of attaching themselves to you: brackish water at dawn, aerators churning at night, the particular quiet of the banks when the feed is done. I carry those details the way other people carry songs from a certain year.
 
-![Morning sun breaking through scattered clouds above red clay tile rooftops, with a silhouetted palm tree and treeline below](https://github.com/user-attachments/assets/7a23d529-7a4b-419b-87b3-596dc86010cd){: width="960" height="1280" }
+![Morning sun breaking through scattered clouds above red clay tile rooftops, with a silhouetted palm tree and treeline below](https://img.mingchen.id.vn/images/e414972df9c36520080e5e14f097825fc68420a11be5f25877e3639c74575818.jpg){: width="960" height="1280" }
 
 It matters because it reconnected me with a tempo I come from and had drifted from. My days run on notifications and deadlines — fast, interruptible, abstract. Pond time is slow and concrete: living things growing at their own speed, watched or not. Remembering that such a tempo exists, and that people still live inside it, keeps me honest about what my own hurry is for.
 

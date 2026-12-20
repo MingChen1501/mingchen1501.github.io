@@ -6,37 +6,62 @@ trigger: "Adding site images, touching assets/, or changing asset serving/cachin
 
 # Site assets (images, cache versioning, lazy-load)
 
-## Images
+## Images (Cloudflare R2 hosting, #439)
 
-Site images live under `assets/img/<post-slug>/` (matching the post filename
-slug) and are committed to git (compress-local by default; no CDN or Git LFS).
-Scope split (canonical: `article-writer` skill): article issue attachment
-images stay at direct attachment URLs and are never committed here —
-this section covers committed local images only.
+Article images are served from Cloudflare R2 at
+`https://img.mingchen.id.vn/images/<sha256>.<ext>` (content-addressed key:
+the hex sha256 of the original file; list thumbnails use
+`images/<sha256>-240.webp`). The local mirror under
+`assets/img/<post-slug>/` stays committed to git as source/fixtures and is
+uploaded to R2 by CI; posts reference R2 URLs, never local paths. The
+retired GitHub `user-attachments` workaround is no longer used.
 
-- Location: `assets/img/<post-slug>/`.
+- Location of local mirror/source: `assets/img/<post-slug>/` (matching the
+  post filename slug). Keep it committed even after publishing to R2 (owner
+  decision, 2026-12-20); local copies are recoverable from git history.
 - Naming: lowercase, hyphen-separated, no spaces, quotes, diacritics, or
   special characters (e.g. `desktop-fedora.jpg`).
 - Format: JPG (photos/screenshots) or WebP; PNG only for line-art needing
   lossless. Flatten alpha to white when converting to JPG.
 - Size: long edge at most **1600px**, JPEG quality ~75 (progressive,
-  optimized). Each file must be **<= 500KB** and the whole `assets/img/`
-  folder must stay **<= 6MB**.
+  optimized). Each local file must be **<= 500KB** and the whole
+  `assets/img/` mirror must stay **<= 6MB** (the R2 serving host does not
+  remove the local gate).
 - Budget policy (#33): the 6MB total is a hard CI gate. Per-post guidance: aim
   for a post's images to total **<= 500KB** (no single post should add more
   than ~1MB without review). When the folder approaches 6MB, compress existing
   images harder or remove obsolete assets before raising the budget again;
   raising the cap requires a decision recorded in the tracking issue.
-- Reference images with absolute site paths, e.g.
-  `![Desktop](/assets/img/2026-01-01-Migrate-windows-11-to-fedora/desktop-fedora.jpg)`.
-- Enforcement: `script/check-images` fails the build when any image exceeds
-  500KB or `assets/img` exceeds 6MB. It runs in `script/cibuild` and as the
-  "Check image sizes" step in `.github/workflows/ci.yaml`. See the README
-  "Image conventions" section for the Pillow compress snippet (single source of
-  truth — do not drift the numbers here).
-- To change an image's content, publish it under a NEW filename — never
-  rewrite it in place (image URLs are content-addressed, not versioned).
+- Publish an image:
+  1. Add/compress the local mirror file under `assets/img/<post-slug>/`.
+  2. Run `script/generate-thumbnails` so the local 240x180 variant exists
+     (`assets/img/thumbs/<post-slug>/<name>-240.webp`).
+  3. Get the serving URL:
+     `script/r2-images url assets/img/<post-slug>/<name>.jpg` (prints
+     `https://img.mingchen.id.vn/images/<sha256>.<ext>`; `script/r2-images
+     key FILE` prints the object key).
+  4. Reference the R2 URL in the post body with alt text + dimensions, e.g.
+     `![Desktop](https://img.mingchen.id.vn/images/<sha256>.jpg){: width="1600" height="900" }`,
+     and set front matter `image:` / `thumbnail:` to the R2 URL.
+  5. CI (`.github/workflows/r2-images.yml`) uploads changed-post images and
+     their derived thumbnails to R2 with
+     `Cache-Control: public, max-age=31536000, immutable` and the matching
+     `Content-Type`. Credentials live only in GitHub Actions secrets
+     (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`) and repo variables
+     (`R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL`); never commit them.
+- Enforcement:
+  - `script/check-images` — local mirror budgets (500KB/file, 6MB total,
+    naming, <=1600px), runs in `script/cibuild` and `ci.yaml`.
+  - `script/check-external-images` — offline R2 host/prefix/alt/dimensions
+    validation; `script/check-r2-images` — live oracle that every referenced
+    R2 URL (including thumbnails and `og:image` from the built site) exists
+    and matches the local mirror (`--offline` for format/local parity).
+  - Single source of truth for host/prefix/suffix: `_data/image_hosts.yml`.
+- To change an image's content, publish it under a NEW local file / new R2
+  content hash — never rewrite an immutable R2 object in place.
 - Optimize with imagemin/squoosh before commit.
+- See the README "Image conventions" section for the Pillow compress snippet
+  (single source of truth — do not drift the numbers here).
 
 ## List thumbnails (#226)
 
@@ -60,8 +85,10 @@ item (`_sass/minima/custom/_list-thumbs.scss`: `width`/`height` 120x90,
   (`assets/img/thumbs/<slug>/<name>-240.webp`) committed inside the 6MB
   budget — rerun it after adding or changing a post image. The URL mapping
   lives in both the script and the include; keep them in sync.
-- External attachment URLs cannot be resized: they keep the same fixed CSS
-  box at full attachment bytes (documented bandwidth trade-off).
+- R2-hosted sources map to their R2 thumbnail object
+  (`/images/<sha256>.<ext>` -> `/images/<sha256>-240.webp`), the same variant
+  relation as local `/assets/img/` thumbnails. Non-R2 external URLs keep the
+  fixed CSS box unchanged.
 - Guards: `tests/e2e/test_list_thumbnails.py` (chain order, identical
   rendered box at 375/768/1280px, placeholder for imageless posts, box
   reserved with images blocked). Never touch `_layouts/post.html` for list

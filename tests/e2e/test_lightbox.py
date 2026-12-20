@@ -299,14 +299,7 @@ def page(browser):
     browser_page = context.new_page()
     # Only the site's own files are fetched: third-party requests are aborted
     # so the run stays offline-safe.
-    browser_page.route(
-        "**/*",
-        lambda route: (
-            route.continue_()
-            if urlparse(route.request.url).hostname in ("127.0.0.1", "localhost")
-            else route.abort()
-        ),
-    )
+    browser_page.route("**/*", conftest.serve_local_and_r2_mirror)
     try:
         yield browser_page
     finally:
@@ -575,12 +568,7 @@ def test_axe_clean_with_the_overlay_open(built_site_url, browser):
     try:
         scan = context.new_page()
         origin = urlparse(built_site_url).netloc
-        scan.route(
-            "**/*",
-            lambda route: route.continue_()
-            if urlparse(route.request.url).netloc == origin
-            else route.abort(),
-        )
+        scan.route("**/*", conftest.serve_local_and_r2_mirror)
         _open_first(scan, built_site_url, EN_POST)
         violations = _run_axe(scan)
     finally:

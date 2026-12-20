@@ -11,7 +11,7 @@
  *   box and cannot shift layout.
  * - Source: `currentSrc || src` — the same file the page already loads, so
  *   no new image variants are generated. Local files and external
- *   attachment URLs (#195) work the same way.
+ *   external/R2 image URLs (#439) work the same way.
  * - Caption: the parent `<figure class="post-figure">` caption when the
  *   image has one, otherwise the alt text.
  * - Dialog: built once at runtime, `role="dialog"` + `aria-modal="true"`

@@ -13,13 +13,15 @@
   is the rendered HTML, so the body fallback splits on `<img` exactly like
   `_includes/site-sidebar.html` does.
 
-  Local sources never load the original: the URL is mapped to the small
-  cover-cropped variant from `script/generate-thumbnails`
-  (`/assets/img/` -> `/assets/img/thumbs/`, `-240.webp`, 240x180) and carries
+  Sources never load the original: local `/assets/img/` paths map to the
+  small cover-cropped variants from `script/generate-thumbnails`
+  (`/assets/img/` -> `/assets/img/thumbs/`, `-240.webp`, 240x180) and carry
   the same `?v=` build token as the other fixed-URL assets (see the cache
-  rules in the `jekyll-assets` skill). External issue-attachment URLs cannot
-  be resized — those keep this CSS fixed box and the bandwidth note lives in
-  the README image conventions and the #226 PR body.
+  rules in the `jekyll-assets` skill). R2 URLs (#439) map to their
+  content-addressed thumbnail object (`/images/<sha256>.<ext>` ->
+  `/images/<sha256>-240.webp`) on the public R2 host; immutable objects need
+  no build token. External non-R2 URLs cannot be resized and keep the CSS
+  fixed box.
 
   `width`/`height` match the CSS box so the browser reserves the space before
   the first byte arrives (no CLS); `object-fit: cover` in
@@ -43,8 +45,24 @@
   {%- assign thumb_is_placeholder = false -%}
 {%- endif -%}
 {%- if thumb_is_placeholder == false -%}
+  {%- assign thumb_r2_base = site.data.image_hosts.public_base_url | default: 'https://img.mingchen.id.vn' -%}
+  {%- assign thumb_r2_prefix = thumb_r2_base | append: '/images/' -%}
   {%- if thumb_src contains '://' -%}
     {%- assign thumb_url = thumb_src -%}
+    {%- comment -%}
+      R2-hosted sources (#439) map to their content-addressed thumbnail
+      object: https://<host>/images/<sha256>.<ext> ->
+      https://<host>/images/<sha256>-240.webp. Non-R2 external URLs pass
+      through unchanged (the retired attachment host is not allowlisted).
+    {%- endcomment -%}
+    {%- if thumb_src contains thumb_r2_prefix -%}
+      {%- assign thumb_url = thumb_url | replace: '.jpeg', '-240.webp' | replace: '.jpg', '-240.webp' | replace: '.png', '-240.webp' | replace: '.gif', '-240.webp' -%}
+      {%- if thumb_url contains '.webp' -%}
+        {%- unless thumb_url contains '-240.webp' -%}
+          {%- assign thumb_url = thumb_url | replace: '.webp', '-240.webp' -%}
+        {%- endunless -%}
+      {%- endif -%}
+    {%- endif -%}
   {%- else -%}
     {%- assign thumb_url = thumb_src -%}
     {%- if thumb_src contains '/assets/img/' -%}

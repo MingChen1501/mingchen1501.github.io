@@ -5,9 +5,11 @@
 #   - new image filenames follow lowercase-hyphen naming (legacy allowlisted)
 #   - long edge <= 1600px (MAX_DIMENSION)
 #
-# Local files only (#195): external article images (GitHub issue-attachment
-# URLs) are never downloaded or budgeted here — they are validated offline by
-# script/check-external-images against _data/image_hosts.yml instead.
+# Local mirror only (#195, #439): R2-hosted article images are served from
+# https://img.mingchen.id.vn, while local copies under assets/img/ stay in
+# git as the upload source/fixtures and remain subject to these budgets.
+# R2 URL/format validation is owned by script/check-external-images, and live
+# object existence/local parity by script/check-r2-images.
 # Usage: script/check-images [ASSETS_DIR]
 # Budget limits live in script/image-budget.sh (single source of truth, #171).
 set -u

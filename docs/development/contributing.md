@@ -7,7 +7,7 @@ normal issue + branch + PR flow; this file owns no separate process.
   `development/coding-standards.md`.
 - Owner-task intake and the AO session pool: the `orchestrator` skill.
 - Article contributions: the `article-writer` skill path
-  (EN+VI pair, direct-attachment images).
+  (EN+VI pair, R2-hosted images).
 - Verify before opening a PR: the `jekyll-verify` skill;
   guard map: `docs/architecture/testing.md`.
 - Branch retention after merge: the rule lives in

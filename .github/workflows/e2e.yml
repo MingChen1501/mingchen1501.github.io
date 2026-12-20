@@ -587,12 +587,10 @@ jobs:
         with:
           name: site
           path: _site/
-      # NOTE (#195): pages embedding external attachment images
-      # (`https://github.com/user-attachments/assets/...`) are measured as-is;
-      # no origin is blocked. Attachment-hosted bytes are exempt from the local
-      # 6MB `assets/img/` budget (enforced by script/check-images) instead of
-      # carrying a byte threshold here, because the site does not control
-      # their compression. Remove this exemption on storage migration.
+      # NOTE (#439): article images are served from the allowlisted R2 host
+      # (`https://img.mingchen.id.vn/images/...`); Lighthouse measures them
+      # like any other article image. Local mirror bytes under `assets/img/`
+      # remain governed by the 6MB script/check-images budget.
       - name: Set Up Node
         uses: actions/setup-node@v7
         with:

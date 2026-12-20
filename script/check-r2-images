@@ -1,0 +1,23 @@
+#!/usr/bin/env python3
+"""CI oracle for #439: every R2 image URL referenced by the site exists.
+
+Scans `_posts/` / `_vi_posts/` and, when `--built-dir` is given (CI passes the
+built `_site/`), every generated HTML file for R2 URLs on the public host.
+Each URL must:
+
+- use the allowlisted R2 public hostname and `/images/` content-addressed key;
+- have a matching local mirror source/thumbnail under `assets/img/` (the
+  uploaded bytes match the repo mirror);
+- return HTTP 200 from R2 unless `--offline` is passed (static/local runs).
+
+Usage:
+    script/check-r2-images [--root DIR] [--built-dir _site] [--offline]
+"""
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import r2_images  # noqa: E402
+
+if __name__ == "__main__":
+    sys.exit(r2_images.main_verify())

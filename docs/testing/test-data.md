@@ -7,7 +7,7 @@ Status: active. Owns the test-data inventory; fixtures live in
 - Vendored `tests/e2e/axe-core/`: pinned accessibility engine, not
   fetched at test time.
 - No production data is used in tests; no PII, no fixture contains
-  reader information. External-image guards use allowlisted attachment
-  hosts (`_data/image_hosts.yml`, #195).
+  reader information. External-image guards use the allowlisted R2 host
+  (`_data/image_hosts.yml`, #439).
 - Visual baselines: regenerated only for intentional visual changes via
   `script/update-visual-baselines`, diff reviewed before commit.

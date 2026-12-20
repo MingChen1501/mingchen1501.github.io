@@ -15,7 +15,7 @@ coverage overlaps.
 - `script/` (16 entries): `check-images` + `image-budget.sh` (500KB/file,
   6MB-total image budgets), `check-image-details.py` (naming + dimension
   lint helper), `check-external-images` (allowlisted
-  attachment hosts, #195), `check-images.allowlist` (attachment-host
+  R2 host/prefix, #439), `check-images.allowlist` (attachment-host
   exceptions), `classify-content-only` (#229),
   `asset-budget.sh` (JS/CSS byte ceilings), `generate-thumbnails` (#226),
   `article-intake`, `cibuild`, `update-visual-baselines`, plus thin

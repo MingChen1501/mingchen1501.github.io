@@ -44,7 +44,7 @@ Start from either trigger with no extra instructions:
 
 - A chat draft: an idea, rough draft, or notes pasted in chat.
 - An `article` issue: read the issue body for topic, angle, key points, and
-  image attachment URLs.
+  image handoff URLs.
 
 ## Clarification interview
 
@@ -81,14 +81,17 @@ Follow the `jekyll-post` skill (read its SKILL.md and
 
 ## Images
 
-Use issue attachment URLs
-(`https://github.com/user-attachments/assets/...`) directly in the post
-body. Never download, convert, or commit them into `assets/img/`.
-Scope split: attachment images are covered by the `article-writer`
-skill; committed local images are covered by the `jekyll-assets`
-skill — never mix the two flows. If a
-local image is genuinely required, follow the `jekyll-assets` skill (each
-file <= 500KB, `assets/img/` total <= 6MB) and run `script/check-images`.
+Published posts use Cloudflare R2 URLs
+(`https://img.mingchen.id.vn/images/<sha256>.<ext>`). Issue uploads are
+handoff input only: mirror each image under `assets/img/<post-slug>/`
+(lowercase hyphen name, <=500KB, <=1600px), run
+`script/generate-thumbnails`, get the content-addressed URL with
+`script/r2-images url assets/img/<post-slug>/<file>`, then embed that R2
+URL in the body and front matter `image:` / `thumbnail:`. Never leave
+`github.com/user-attachments` URLs in published posts; the old workaround
+is retired. The `jekyll-assets` skill owns the full image conventions;
+run `script/check-images`, `script/check-external-images`, and
+`script/check-r2-images --offline` (CI runs the live oracle).
 
 Any image generated or created for the post uses ENGLISH text only,
 for both the EN and the VI version (alt text stays localized to the

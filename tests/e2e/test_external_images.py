@@ -1,22 +1,24 @@
-"""Static guards for #195: CI/E2E support for external attachment images.
+"""Static guards for #195/#439: CI/E2E support for external R2 images.
 
-Article images are embedded by direct GitHub issue-attachment URL
-(`https://github.com/user-attachments/assets/...`) as a temporary workaround
-until a dedicated store (Cloudflare R2, Amazon S3, or equivalent) is approved.
-`script/check-external-images` validates them fully offline against the single
-central config `_data/image_hosts.yml` — no test below fetches a live
-attachment, so the suite stays network-independent.
+Article images are hosted on Cloudflare R2
+(`https://img.mingchen.id.vn/images/<sha256>.<ext>`); the earlier GitHub
+`user-attachments` workaround is retired and no longer allowlisted.
+`script/check-external-images` validates every external image offline against
+the single central config `_data/image_hosts.yml` — no test below fetches a
+live R2 object, so the suite stays network-independent (live existence is
+covered by `script/check-r2-images` / `test_r2_images.py`).
 
 Guarded here:
 
-- the host config exists, pins the attachment hosts, and is the file the
-  guard script reads (repointing the config repoints the guard);
+- the host config exists, pins the R2 host/prefix, and is the file the guard
+  script reads (repointing the config repoints the guard);
 - the guard script performs no network I/O (no socket/urllib/requests);
-- a valid fixture (allowlisted https URL, alt text, dimensions) passes;
-- `http://` URLs, empty alt text, missing dimensions, and unlisted hosts
-  each fail with a clear message;
+- a valid fixture (allowlisted R2 https URL, alt text, dimensions) passes;
+- `http://` URLs, empty alt text, missing dimensions, unlisted hosts, and
+  the retired `user-attachments` host each fail with a clear message;
+- front matter `image:`/`thumbnail:` absolute URLs are validated too;
 - the real `_posts/` / `_vi_posts/` tree passes (offline);
-- `script/check-images` still owns only the local `assets/img/` budgets.
+- `script/check-images` still owns only the local mirror `assets/img/` budgets.
 """
 
 import shutil
@@ -55,8 +57,12 @@ def _tree_with(*fixture_names, tmp_path):
 def test_image_host_config_is_the_single_source_of_truth():
     assert CONFIG.is_file(), "_data/image_hosts.yml is missing (#195)"
     text = CONFIG.read_text(encoding="utf-8")
-    assert "github.com" in text
-    assert "/user-attachments/assets/" in text
+    assert "img.mingchen.id.vn" in text
+    assert "/images/" in text
+    assert "public_base_url: https://img.mingchen.id.vn" in text
+    assert "  - github.com" not in text, (
+        "the retired user-attachments host must not remain allowlisted (#439)"
+    )
     script = SCRIPT.read_text(encoding="utf-8")
     assert "image_hosts.yml" in script, (
         "script/check-external-images must read _data/image_hosts.yml"
@@ -110,6 +116,31 @@ def test_unlisted_host_fails_with_clear_message(tmp_path):
     assert "HOST NOT ALLOWLISTED" in result.stdout + result.stderr
 
 
+def test_retired_user_attachments_host_is_rejected(tmp_path):
+    root = _tree_with("retired-user-attachments.md", tmp_path=tmp_path)
+    result = _run(root)
+    assert result.returncode != 0
+    output = result.stdout + result.stderr
+    assert "HOST NOT ALLOWLISTED" in output
+    assert "github.com/user-attachments" in output
+
+
+def test_front_matter_image_host_is_validated(tmp_path):
+    root = tmp_path / "site"
+    (root / "_posts").mkdir(parents=True)
+    (root / "_vi_posts").mkdir()
+    (root / "_posts" / "bad-front-matter.md").write_text(
+        "---\n"
+        "title: bad image\n"
+        "image: https://github.com/user-attachments/assets/abc\n"
+        "---\n\nBody.\n",
+        encoding="utf-8",
+    )
+    result = _run(root)
+    assert result.returncode != 0
+    assert "HOST NOT ALLOWLISTED" in result.stdout + result.stderr
+
+
 def test_repointing_the_config_repoints_the_guard(tmp_path):
     """The allowlist lives in exactly one file: a config change moves the guard."""
     config = tmp_path / "hosts.yml"
@@ -117,16 +148,16 @@ def test_repointing_the_config_repoints_the_guard(tmp_path):
         "scheme: https\n"
         "allowed_hosts:\n"
         "  - cdn.example.com\n"
-        "attachment_path_prefixes:\n"
+        "allowed_path_prefixes:\n"
         "  - /photos/\n",
         encoding="utf-8",
     )
     root = _tree_with("unlisted-host.md", "valid.md", tmp_path=tmp_path)
     result = _run(root, config=config)
     assert result.returncode != 0
-    # The cdn.example.com fixture image is now accepted; the github.com ones fail.
+    # The cdn.example.com fixture image is now accepted; the R2 ones fail.
     output = result.stdout + result.stderr
-    assert "github.com/user-attachments/assets/1111111111" in output
+    assert "img.mingchen.id.vn/images/1111111111" in output
     assert "cdn.example.com/photos/fedora.jpg" not in output
 
 

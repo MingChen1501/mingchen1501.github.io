@@ -52,6 +52,7 @@ Guarded here:
 
 import contextlib
 import re
+import sys
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -72,6 +73,12 @@ THUMBS_DIR = REPO_ROOT / "assets" / "img" / "thumbs"
 TAG_PAGES_DIR = REPO_ROOT / "tags"
 VI_TAG_PAGES_DIR = REPO_ROOT / "vi" / "tags"
 
+sys.path.insert(0, str(REPO_ROOT / "script"))
+import r2_images  # noqa: E402
+
+R2_BASE = "https://img.mingchen.id.vn"
+R2_IMAGE_RE = r"https://img\.mingchen\.id\.vn/images/[^\s)]+"
+
 THUMB_WIDTH = 120
 THUMB_HEIGHT = 90
 VARIANT_SIZE = (240, 180)
@@ -82,8 +89,33 @@ DESKTOP_WIDTH = 1280
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.S)
 FRONT_MATTER_IMG_RE = re.compile(r"^(?:thumbnail|image):\s*([^\s#]+)\s*$", re.M)
-MD_IMG_RE = re.compile(r"!\[[^\]]*\]\((/assets/[^\s)]+)(?:\s+\"[^\"]*\")?\)")
+MD_IMG_RE = re.compile(
+    r"!\[[^\]]*\]\(((?:/assets/|" + R2_IMAGE_RE + r")[^\s)]*)(?:\s+\"[^\"]*\")?\)"
+)
 HTML_IMG_RE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"', re.S)
+_LOCAL_INDEX = None
+
+
+def _is_supported_source(value):
+    return value.startswith("/assets/") or r2_images.parse_r2_url(value) is not None
+
+
+def _local_site_path(value):
+    """Resolve a local `/assets/...` path or R2 URL to its local mirror path."""
+    global _LOCAL_INDEX
+    if value.startswith("/assets/"):
+        return value
+    if _LOCAL_INDEX is None:
+        _LOCAL_INDEX = r2_images.build_local_index(REPO_ROOT)
+    local = _LOCAL_INDEX.get(r2_images.parse_r2_url(value))
+    if local is None:
+        return None
+    return "/" + local.relative_to(REPO_ROOT).as_posix()
+
+
+def _r2_thumb_url(local_site_path):
+    local = REPO_ROOT / local_site_path.lstrip("/")
+    return r2_images.public_url(r2_images.thumbnail_key_for_source(local))
 
 
 def _read(path):
@@ -104,13 +136,13 @@ def _post_thumbnail_source(post_path):
     front_matter = match.group(1) if match else ""
     body = text[match.end():] if match else text
     fm_match = FRONT_MATTER_IMG_RE.search(front_matter)
-    if fm_match and fm_match.group(1).strip("\"'").startswith("/assets/"):
+    if fm_match and _is_supported_source(fm_match.group(1).strip("\"'")):
         return fm_match.group(1).strip("\"'")
     candidates = [(m.start(), m.group(1)) for m in MD_IMG_RE.finditer(body)]
     candidates += [(m.start(), m.group(1)) for m in HTML_IMG_RE.finditer(body)]
     candidates.sort()
     for _, candidate in candidates:
-        if candidate.startswith("/assets/"):
+        if _is_supported_source(candidate):
             return candidate
     return None
 
@@ -157,9 +189,13 @@ def test_thumbnail_include_prefers_small_variants():
         "local list sources must map to the generated small WebP variants, "
         "never the full-size originals"
     )
+    assert "site.data.image_hosts.public_base_url" in html, (
+        "R2-hosted sources must map to their R2 thumbnail object via the "
+        "single-source public hostname (#439)"
+    )
     assert "contains '://'" in html, (
-        "external attachment URLs cannot be resized and must pass through "
-        "into the same fixed CSS box"
+        "absolute URLs pass through the fixed-box branch; R2 URLs map to "
+        "the -240.webp object and non-R2 external URLs stay unchanged"
     )
     assert "?v=" in html, (
         "local thumbnail URLs are fixed-URL assets and carry the build token "
@@ -218,10 +254,16 @@ def test_placeholder_and_variants_exist_and_are_fresh():
     for path, source in _expected_posts():
         if source is None:
             continue
-        variant = THUMBS_DIR / Path(source.lstrip("/")).relative_to(
+        local_source = _local_site_path(source)
+        if local_source is None:
+            problems.append(
+                f"{path.name}: source {source} has no local mirror under assets/img/"
+            )
+            continue
+        variant = THUMBS_DIR / Path(local_source.lstrip("/")).relative_to(
             "assets/img"
         ).parent / (
-            Path(source).stem + "-240.webp"
+            Path(local_source).stem + "-240.webp"
         )
         if not variant.is_file():
             problems.append(
@@ -235,10 +277,10 @@ def test_placeholder_and_variants_exist_and_are_fresh():
                     f"{variant.relative_to(REPO_ROOT)} is {im.format} "
                     f"{im.size}, want WEBP {VARIANT_SIZE}"
                 )
-        if variant.stat().st_mtime < (REPO_ROOT / source.lstrip("/")).stat().st_mtime:
+        if variant.stat().st_mtime < (REPO_ROOT / local_source.lstrip("/")).stat().st_mtime:
             problems.append(
                 f"{variant.relative_to(REPO_ROOT)} is older than its source "
-                f"{source} — rerun script/generate-thumbnails"
+                f"{local_source} — rerun script/generate-thumbnails"
             )
     assert not problems, "thumbnail variants missing/stale:\n" + "\n".join(problems)
 
@@ -344,34 +386,39 @@ def _list_placeholder_by_post(built_site, post_href):
 def test_built_thumbnail_source_chain(built_site):
     # Front matter wins over the first body image: the EN coffee post opens
     # with b2.jpg but declares b1.jpg as its thumbnail.
+    b1 = _r2_thumb_url("/assets/img/2022-10-27-cach-pha-ca-phe/b1.jpg")
+    b2 = _r2_thumb_url("/assets/img/2022-10-27-cach-pha-ca-phe/b2.jpg")
     en_coffee = _list_thumb_by_post(
         built_site, "/2022/10/27/brewing-vietnamese-coffee.html"
     )
     assert en_coffee is not None, "EN coffee post missing from every list"
-    assert "b1-240.webp" in en_coffee, (
-        f"front matter thumbnail must win, got {en_coffee}"
+    assert en_coffee == b1, (
+        f"front matter thumbnail must win and map to the R2 thumbnail, got {en_coffee}"
     )
-    assert "b2-240" not in en_coffee
-    # Else the first body image: the VI coffee post has no front matter
-    # image, so its thumbnail is the body lead image variant.
+    assert en_coffee != b2
+    # The VI coffee post shares the same front matter `image:` and maps to
+    # the same R2 thumbnail object.
     vi_thumb = _list_thumb_by_post(
         built_site, "/vi/2022/10/27/cach-pha-ca-phe.html"
     )
     assert vi_thumb is not None, "VI coffee post missing from every list"
-    assert "thumbs/" in vi_thumb and ".webp?" in vi_thumb, (
-        f"VI coffee post must use a small body-image variant, got {vi_thumb}"
+    assert vi_thumb == b1, (
+        f"VI coffee post must use the R2 thumbnail variant, got {vi_thumb}"
     )
     assert "placeholder" not in vi_thumb
     # Else front matter `image:` with no body image: the orchestration posts
-    # share one og card (#310), so their items render its small variant.
+    # share one og card (#310), so their items render its R2 thumbnail.
+    expected_orch = _r2_thumb_url(
+        "/assets/img/2026-10-14-setup-ai-coding-agent-orchestration/orchestration-og.jpg"
+    )
     for href in (
         "/2026/10/14/setting-up-ai-coding-agent-orchestration.html",
         "/2026/10/17/real-world-agent-orchestration-with-free-opencode.html",
     ):
         src = _list_thumb_by_post(built_site, href)
         assert src is not None, f"{href} renders no thumbnail img"
-        assert "orchestration-og-240.webp" in src, (
-            f"{href} must use the shared og variant, got {src}"
+        assert src == expected_orch, (
+            f"{href} must use the shared R2 og thumbnail, got {src}"
         )
         has_div, has_img = _list_placeholder_by_post(built_site, href)
         assert (has_div, has_img) == (False, False), (
@@ -391,12 +438,12 @@ def _viewport(browser, built_site_url, width, height=900, block_images=False):
 
         def _route(route):
             url = route.request.url
-            if urlparse(url).netloc != origin:
+            if block_images and route.request.resource_type == "image":
                 route.abort()
-            elif block_images and route.request.resource_type == "image":
+            elif urlparse(url).netloc != origin and urlparse(url).hostname != "img.mingchen.id.vn":
                 route.abort()
             else:
-                route.continue_()
+                conftest.serve_local_and_r2_mirror(route)
 
         page.route("**/*", _route)
         yield page

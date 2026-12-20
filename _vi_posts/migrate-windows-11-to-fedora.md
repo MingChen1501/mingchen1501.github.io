@@ -6,14 +6,14 @@ date: 2026-01-01
 author: Ming Chen
 title: "Chuyển từ Windows 11 sang Fedora"
 tags: [linux-tooling]
-image: /assets/img/2026-01-01-Migrate-windows-11-to-fedora/desktop-fedora.jpg
+image: https://img.mingchen.id.vn/images/4ec06bd27696d1a790427ff385938c0b80d3cebce58057dc7912a6a36d11ffec.jpg
 description: "Trải nghiệm chuyển laptop cũ từ Windows 11 hay lỗi driver sang Fedora Linux: cài đặt, chỉnh touchpad và gõ tiếng Việt với Bamboo."
 redirect_from:
   - /2026/01/01/migrate-windows-11-to-fedora.html
   - /2026/01/01/migate-windows-11-to-fedora.html
 ---
 
->Windows 11 lỗi quá, chuyển sang Linux cho con máy ở nhà thôi ![Terminal Fedora hiển thị thông tin hệ thống trên nền hình vụ phóng tên lửa dưới ánh trăng](/assets/img/2026-01-01-Migrate-windows-11-to-fedora/desktop-fedora.jpg){: width="1200" height="676" }
+>Windows 11 lỗi quá, chuyển sang Linux cho con máy ở nhà thôi ![Terminal Fedora hiển thị thông tin hệ thống trên nền hình vụ phóng tên lửa dưới ánh trăng](https://img.mingchen.id.vn/images/4ec06bd27696d1a790427ff385938c0b80d3cebce58057dc7912a6a36d11ffec.jpg){: width="1200" height="676" }
 
 ## Hiện trạng
 - Windows 11 trên con laptop ghẻ thời sinh viên của mình đang khá lỗi: lỗi touchpad, lỗi driver, ...
@@ -28,7 +28,7 @@ redirect_from:
 - Òa thấy cái Fedora anh em suggest cũng oke phết, không hardcore lắm. Tải thử về cài lên USB coi
 ## Cài đặt
 - Mở Bios con dell cổ lên, cài mãi theo mấy anh youtube cũng cài xong, nhìn ổn áp phết
-![Màn hình desktop Fedora GNOME mặc định trên laptop sau khi cài đặt](/assets/img/2026-01-01-Migrate-windows-11-to-fedora/desktop-fedora.jpg){: width="1200" height="676" }
+![Màn hình desktop Fedora GNOME mặc định trên laptop sau khi cài đặt](https://img.mingchen.id.vn/images/4ec06bd27696d1a790427ff385938c0b80d3cebce58057dc7912a6a36d11ffec.jpg){: width="1200" height="676" }
 - Mò 1 lúc thấy touchpad bị nhanh, google 1 lúc thì thấy [bài hướng dẫn chỉnh tốc độ cuộn touchpad của UbuntuHandbook](https://ubuntuhandbook.org/index.php/2023/05/adjust-touchpad-scrolling-ubuntu/) này, làm theo cũng fix được 1 tí.
 - Cay 1 cái là GNOME setting nó chưa cho setting scroll touchpad 2 ngón tay, thôi fix đâu dùng tạm.
 - ngồi mò thêm cái Gõ tiếng việt mãi cũng oke, deps gì gì tên là bamboo ấy, tên nghe cũng Vietnamese giống bamboo airways phết chứ

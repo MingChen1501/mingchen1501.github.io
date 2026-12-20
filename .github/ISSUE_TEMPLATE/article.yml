@@ -18,7 +18,8 @@ body:
         file names); `primary-language` selects which draft is written first;
         `tags` must come from the 4 content pillars only; `description` becomes the
         SEO meta description (120-155 characters); `body-outline` is the draft source;
-        `images` lists attachment URLs embedded directly; `publish-date` schedules
+        `images` lists issue-upload handoff URLs that the worker mirrors into
+        `assets/img/` and publishes as Cloudflare R2 URLs; `publish-date` schedules
         the post; `special-instructions` carries anything else (tone, audience,
         links that must be kept).
 
@@ -92,18 +93,23 @@ body:
   - type: textarea
     id: images
     attributes:
-      label: Images (issue attachment URLs, used directly)
+      label: Images (issue uploads for handoff -> R2 hosting)
       description: >
-        Optional. Upload images directly to THIS issue (drag and drop or paste),
-        then list each `https://github.com/user-attachments/assets/...` URL with
-        its alt text and where it belongs. Posts embed these URLs directly.
-        Never download, convert, or commit issue images under `assets/img/`.
-        Direct attachment URLs are a temporary workaround until a dedicated
-        store (Cloudflare R2, Amazon S3, or equivalent) is approved; on
-        migration the worker moves the files and rewrites the URLs.
+        Optional. Upload images to THIS issue (drag and drop or paste) for
+        handoff, then list each URL with alt text and post position. The
+        article worker copies each image into the local mirror
+        `assets/img/<post-slug>/` (lowercase hyphen names, <=500KB,
+        <=1600px), runs `script/generate-thumbnails`, and publishes posts
+        using content-addressed Cloudflare R2 URLs:
+        `https://img.mingchen.id.vn/images/<sha256>.<ext>` (thumbnails:
+        `.../<sha256>-240.webp`). Get a URL with
+        `script/r2-images url assets/img/<post-slug>/<file>`; front matter
+        `image:` / `thumbnail:` uses the same absolute R2 URL. Issue
+        attachment URLs are handoff-only and must not remain in published
+        posts; the old user-attachments workaround is retired.
       placeholder: |
         Example:
-        - Alt "Fedora desktop after setup" -> https://github.com/user-attachments/assets/XXXX (after the setup section)
+        - Alt "Fedora desktop after setup" -> https://github.com/user-attachments/assets/XXXX (handoff only; publish as https://img.mingchen.id.vn/images/<sha256>.jpg after the setup section)
       render: markdown
 
   - type: input

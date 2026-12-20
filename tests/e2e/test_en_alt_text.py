@@ -46,7 +46,9 @@ import pytest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EN_POSTS_DIR = REPO_ROOT / "_posts"
 
-MD_IMG_RE = re.compile(r'!\[([^\]]*)\]\((/assets/[^\s)]+)(?:\s+"([^"]*)")?\)')
+MD_IMG_RE = re.compile(
+    r'!\[([^\]]*)\]\(((?:/assets/|https://img\.mingchen\.id\.vn/images/)[^\s)]+)(?:\s+"([^"]*)")?\)'
+)
 HTML_IMG_RE = re.compile(r'<img\b[^>]*>', re.S)
 EN_POST_PAGE_RE = re.compile(r"^\d{4}/\d{2}/\d{2}/.+\.html$")
 
@@ -111,7 +113,7 @@ def _alt_problem(md_name, lineno, src, alt):
 @pytest.mark.static
 def test_en_informative_images_have_meaningful_alt():
     images = _markdown_images()
-    assert images, "no local content images found in _posts/"
+    assert images, "no content images found in _posts/"
     problems = []
     for md, lineno, line, match in images:
         alt, src = match.group(1), match.group(2)
