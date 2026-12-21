@@ -26,5 +26,14 @@ Status: active. Owns the when-it-breaks playbook.
   render-blocking CSS are the usual suspects.
 - Classifier dispute: run `script/classify-content-only` on the PR diff;
   force the full suite with workflow_dispatch (`full=true`).
+- Interactions locked out / renewal due: this is a public repo; the
+  interaction limit restricts issues, PRs, and comments to
+  `collaborators_only` until `2027-06-20` (GitHub caps each setting at
+  six months — renew it before expiry). The `article` label remains the
+  intake gate. Verify:
+  `gh api repos/MingChen1501/mingchen1501.github.io/interaction-limits`;
+  renew:
+  `gh api -X PUT repos/MingChen1501/mingchen1501.github.io/interaction-limits -f limit=collaborators_only -f expiry=six_months`.
+  Branch protection and rulesets stay OFF (#337/#338).
 - Pages serving stale or Cloudflare issue: not actionable in this repo —
   confirm origin vs edge before filing anything.
