@@ -16,3 +16,4 @@ rationale.
 - #352 — role-footer signing on every artefact.
 
 Template for new records: `docs/architecture/decisions/adr-template.md`.
+- ADR-005 — Cloudflare R2 article images (#439; supersedes ADR-002).

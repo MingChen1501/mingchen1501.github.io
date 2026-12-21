@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
-"""CI guard for #195: external article images (temporary workaround).
+"""CI guard for #195 / #439: external article images (Cloudflare R2).
 
-Article images are embedded by direct GitHub issue-attachment URL
-(`https://github.com/user-attachments/assets/...`) until a dedicated store
-(Cloudflare R2, Amazon S3, or equivalent) is approved. This guard validates
-every external image in `_posts/` and `_vi_posts/`:
+Article images are served from Cloudflare R2 through the allowlisted public
+host (`https://img.mingchen.id.vn/images/<sha256>.<ext>`). Every external
+image URL in `_posts/` and `_vi_posts/` (body markdown/HTML and absolute
+front matter `image:` / `thumbnail:`) is validated offline:
 
 - https only (plain http is rejected);
 - host allowlisted in `_data/image_hosts.yml` (the single source of truth)
-  with an allowlisted attachment path prefix;
-- non-empty alt text (no decorative exception: external article images are
-  informative by convention);
-- explicit `width`/`height` (kramdown `{: width="W" height="H" }` IAL for
-  markdown images, literal attributes for raw-HTML `<img>` blocks) so the
-  CLS aspect-ratio reservation (`img[width][height] { height: auto; }`)
-  applies to off-site bytes too.
+  with an allowlisted path prefix (`/images/`); the retired GitHub
+  `user-attachments` workaround is no longer allowlisted;
+- non-empty alt text and explicit `width`/`height` for body images
+  (kramdown `{: width="W" height="H" }` IAL for markdown images, literal
+  attributes for raw-HTML `<img>` blocks) so the CLS aspect-ratio
+  reservation (`img[width][height] { height: auto; }`) applies to off-site
+  bytes too.
 
-The check is fully offline: it never fetches the URLs (no live network
-dependency in CI). Local files under `assets/img/` are NOT checked here —
-`script/check-images` still owns the local budgets (each file <= 500KB,
-`assets/img/` total <= 6MB).
+The check is fully offline: it never fetches the URLs (live R2 existence is
+verified by `script/check-r2-images` in CI). Local files under `assets/img/`
+are NOT budgeted here — `script/check-images` still owns the local mirror
+budgets (each file <= 500KB, `assets/img/` total <= 6MB).
 
 Usage:
     script/check-external-images [--root DIR] [--config FILE]
@@ -64,7 +64,7 @@ def load_config(path):
             key, value = match.group(1), match.group(2)
             if key == "scheme" and value:
                 scheme = value
-            elif key in ("allowed_hosts", "attachment_path_prefixes"):
+            elif key in ("allowed_hosts", "allowed_path_prefixes", "attachment_path_prefixes"):
                 pass
             else:
                 key = None
@@ -72,7 +72,7 @@ def load_config(path):
         item = re.match(r"^\s*-\s*(\S+)\s*$", line)
         if item and key == "allowed_hosts":
             hosts.append(item.group(1))
-        elif item and key == "attachment_path_prefixes":
+        elif item and key in ("allowed_path_prefixes", "attachment_path_prefixes"):
             prefixes.append(item.group(1))
     if not hosts:
         return None, f"image-host config {path} lists no allowed_hosts"
@@ -113,13 +113,27 @@ def check_posts_dir(posts_dir, config):
         path = os.path.join(posts_dir, name)
         with open(path, encoding="utf-8") as fh:
             text = fh.read()
-        # Skip YAML front matter: external URLs there (if any) are not images.
+        # Validate absolute front matter image/thumbnail URLs, then scan the
+        # body for embedded markdown/HTML images (offline checks).
+        frame = ""
         body = text
         if body.startswith("---"):
             end = body.find("---", 3)
             if end != -1:
+                frame = body[3:end]
                 body = body[end + 3 :]
         base_line = text.count("\n", 0, len(text) - len(body)) + 1
+        for fm_match in re.finditer(
+            r"^(?:image|thumbnail):\s*[\"']?(https?://\S+?)[\"']?\s*$",
+            frame,
+            re.M,
+        ):
+            fm_url = fm_match.group(1)
+            checked += 1
+            reason = check_url(fm_url, config)
+            if reason:
+                fm_lineno = text.count("\n", 0, fm_match.start() + 3) + 1
+                errors.append(f"{name}:{fm_lineno}: {reason}")
         for match in MD_IMG_RE.finditer(body):
             alt, url = match.group(1), match.group(2)
             lineno = base_line + body.count("\n", 0, match.start())

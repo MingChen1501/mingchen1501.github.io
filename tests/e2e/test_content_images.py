@@ -49,6 +49,7 @@ Guarded here:
 
 import re
 import struct
+import sys
 from pathlib import Path
 
 import conftest
@@ -58,7 +59,17 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 POSTS_DIRS = [REPO_ROOT / "_posts", REPO_ROOT / "_vi_posts"]
 HOME_LAYOUT = REPO_ROOT / "_layouts" / "home.html"
 
-MD_IMG_RE = re.compile(r'!\[([^\]]*)\]\((/assets/[^\s)]+)(?:\s+"([^"]*)")?\)')
+sys.path.insert(0, str(REPO_ROOT / "script"))
+import r2_images  # noqa: E402
+
+R2_BASE = "https://img.mingchen.id.vn"
+R2_IMAGE_RE = r"https://img\.mingchen\.id\.vn/images/[^\s)]+"
+
+MD_IMG_RE = re.compile(
+    r'!\[([^\]]*)\]\(((?:/assets/|' + R2_IMAGE_RE + r')[^\s)]*)(?:\s+"([^"]*)")?\)'
+)
+R2_MD_IMG_RE = re.compile(r'!\[([^\]]*)\]\(' + R2_IMAGE_RE + r'(?:\s+"([^"]*)")?\)')
+_LOCAL_INDEX = None
 IAL_RE = re.compile(r'\{\:\s*width="(\d+)"\s+height="(\d+)"[^}]*\}')
 # NB (#147): the IAL may carry extra attributes after the dimensions
 # (e.g. aria-hidden="true" on decorative repeats) — still a valid declaration.
@@ -108,8 +119,19 @@ def _image_size(path):
     raise ValueError(f"unsupported image type: {path}")
 
 
+def _local_source_file(src):
+    """Resolve a local mirror path or R2 URL to its local file."""
+    global _LOCAL_INDEX
+    if src.startswith("/assets/"):
+        return REPO_ROOT / src.lstrip("/")
+    if _LOCAL_INDEX is None:
+        _LOCAL_INDEX = r2_images.build_local_index(REPO_ROOT)
+    key = r2_images.parse_r2_url(src)
+    return _LOCAL_INDEX.get(key)
+
+
 def _markdown_images():
-    """(path, line_no, line, match) for every local markdown image."""
+    """(path, line_no, line, match) for every markdown content image."""
     found = []
     for directory in POSTS_DIRS:
         for md in sorted(directory.glob("*.md")):
@@ -127,7 +149,7 @@ def _markdown_images():
 @pytest.mark.static
 def test_every_content_image_declares_matching_intrinsic_dimensions():
     images = _markdown_images()
-    assert images, "no local content images found in _posts/ or _vi_posts/"
+    assert images, "no content images found in _posts/ or _vi_posts/"
     problems = []
     for md, lineno, line, match in images:
         src = match.group(2)
@@ -136,7 +158,11 @@ def test_every_content_image_declares_matching_intrinsic_dimensions():
         if not ial:
             problems.append(f"{md.name}:{lineno}: {src} has no width/height IAL")
             continue
-        real_width, real_height = _image_size(REPO_ROOT / src.lstrip("/"))
+        local = _local_source_file(src)
+        if local is None or not local.is_file():
+            problems.append(f"{md.name}:{lineno}: {src} has no local mirror file")
+            continue
+        real_width, real_height = _image_size(local)
         if (int(ial.group(1)), int(ial.group(2))) != (real_width, real_height):
             problems.append(
                 f"{md.name}:{lineno}: {src} declares "
@@ -155,7 +181,7 @@ def test_raw_html_content_images_carry_dimensions_and_captions_are_figures():
             text = _read(md)
             for match in HTML_IMG_RE.finditer(text):
                 tag = match.group(0)
-                if "/assets/" not in tag:
+                if "/assets/" not in tag and R2_BASE not in tag:
                     continue
                 width = re.search(r'width="(\d+)"', tag)
                 height = re.search(r'height="(\d+)"', tag)
@@ -313,6 +339,15 @@ def test_built_list_items_contain_only_fixed_size_thumbnails(built_site):
                         f"{path.relative_to(built_site)}: list item loads "
                         f"full-size original {original.group(1)}"
                     )
+                for original in re.finditer(
+                    r'src="(https://img\.mingchen\.id\.vn/images/[^"]*)"',
+                    body,
+                ):
+                    if "-240.webp" not in original.group(1):
+                        problems.append(
+                            f"{path.relative_to(built_site)}: list item loads "
+                            f"full-size R2 original {original.group(1)}"
+                        )
     assert checked > 0, "no post-list items found in the built site"
     assert not problems, (
         "list items without exactly one fixed-size thumbnail:\n"

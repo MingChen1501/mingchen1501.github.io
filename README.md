@@ -487,49 +487,57 @@ one fixed 120x90 (4:3) box, so the list never shifts while images load:
   variant is missing or older than its source, and the #226 E2E guard pins the
   same. The URL mapping (`/assets/img/` -> `/assets/img/thumbs/` plus
   `-240.webp`) lives in both the script and the include — keep them in sync.
-- External attachment URLs cannot be resized: those keep the same fixed CSS
-  box, but the list downloads the full attachment bytes. Prefer a local image
-  (or front matter `thumbnail` pointing at one) for posts that appear on the
-  lists; the bandwidth cost of external list thumbnails is a documented
-  trade-off, not a CI failure.
+- R2-hosted sources map to their content-addressed R2 thumbnail object
+  (`/images/<sha256>.<ext>` -> `/images/<sha256>-240.webp`), so list pages
+  never download full-size article originals from R2 either. External
+  non-R2 URLs keep the fixed CSS box unchanged.
 
-## External attachment images (temporary workaround, #195)
+## Article image hosting on Cloudflare R2 (#439)
 
-Dedicated object storage is unavailable due to billing, so article images
-live as GitHub issue attachments and posts embed them by direct URL
-(`https://github.com/user-attachments/assets/...`). This is explicitly
-temporary: when Cloudflare R2, Amazon S3, or another dedicated store becomes
-available and the owner approves it, the worker moves the files, rewrites
-the post URLs, and removes the workaround.
+Article images are served from Cloudflare R2 through the owner-approved
+custom domain `https://img.mingchen.id.vn`. The earlier GitHub
+`user-attachments` workaround (#195) is retired and is no longer
+allowlisted.
 
-Single source of truth: `_data/image_hosts.yml` (allowed hosts + path
-prefixes). Repointing that one file repoints every check. Rules for new
-article images:
+- Content-addressed keys: `images/<sha256>.<ext>` for originals and
+  `images/<sha256>-240.webp` for generated list thumbnails (`<sha256>` is the
+  hex digest of the local source file). Identical files dedupe, and every
+  object is uploaded with `Cache-Control: public, max-age=31536000,
+  immutable` and the matching `Content-Type`.
+- Local mirror: source images and generated local thumbnails stay under
+  `assets/img/` (owner decision, 2026-12-20) as source of truth and test
+  fixtures. The `script/check-images` 6MB total / 500KB per-file budgets stay
+  in force for that mirror; posts reference the R2 URL, never the local path.
+- URL format:
+  `https://img.mingchen.id.vn/images/<sha256>.<ext>` in post bodies and in
+  front matter `image:` / `thumbnail:` (e.g.
+  `![Fedora desktop after setup](https://img.mingchen.id.vn/images/<sha256>.jpg){: width="1600" height="900" }`).
+- Generating a URL for a local file:
+  `script/r2-images url assets/img/<post-slug>/<name>.jpg` (and `key` for the
+  object key). Add the local mirror image, run
+  `script/generate-thumbnails`, then reference the R2 URL in the post.
 
-- `https://` only — plain `http://` fails CI.
-- Host and path must be allowlisted in `_data/image_hosts.yml`
-  (today: `github.com` + `/user-attachments/assets/`).
-- Non-empty alt text describing the photo.
-- Explicit dimensions for CLS: kramdown
-  `{: width="W" height="H" }` after a markdown image (values are the real
-  pixel size of the attachment), or literal `width`/`height` attributes on
-  raw-HTML `<img>` blocks, e.g.
-  `![Fedora desktop after setup](https://github.com/user-attachments/assets/XXXX){: width="1600" height="900" }`.
+Single source of truth: `_data/image_hosts.yml` (`scheme`, `public_base_url`,
+`object_key_prefix`, `thumbnail_suffix`, `allowed_hosts`,
+`allowed_path_prefixes`). Repointing that one file moves every check.
 
-Enforcement: `script/check-external-images` (the "Check external attachment
-images" step in `.github/workflows/ci.yaml`) validates every external image
-in `_posts/` and `_vi_posts/` fully offline — it never downloads the URLs,
-so CI has no live-network dependency. `script/check-images` still covers
-only local files: external bytes never count toward the 6MB `assets/img/`
-budget. Lighthouse keeps measuring pages with external images (no origin is
-blocked); attachment-hosted bytes carry a documented exemption from the
-local budget instead of a byte threshold, because the site does not control
-their compression.
+CI/CD and guards:
 
-Migration cleanup (owner-approved storage only): repoint
-`_data/image_hosts.yml` to the new store, rewrite the post URLs, remove the
-attachment-host allowlist entry if no longer needed, remove the Lighthouse
-budget exemption, and update this section.
+- `.github/workflows/r2-images.yml` uploads images referenced by changed
+  posts (same-repo PRs and pushes to `master`) using repository variables
+  `R2_ACCOUNT_ID`, `R2_BUCKET`, `R2_PUBLIC_BASE_URL` and Actions secrets
+  `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY`; fork PRs never receive the
+  secrets and only run the oracle.
+- `script/check-external-images` (CI `ci.yaml`) validates every R2 URL
+  offline: `https`, allowlisted host + `/images/`, non-empty alt text, and
+  explicit `width`/`height` for CLS.
+- `script/check-r2-images` (CI `r2-images.yml` after a Jekyll build) is the
+  guard/oracle: every R2 URL referenced by the built site (including
+  thumbnails and `og:image`) must match the local mirror and return HTTP 200
+  from R2. `--offline` checks format/local parity without network I/O.
+- Migration: `script/r2-images migrate` rewrites local `/assets/img/...`
+  references (and optional attachment URL maps) to content-addressed R2 URLs;
+  `script/r2-images upload --all` uploads the full local mirror.
 
 ## Asset cache versioning (#61)
 

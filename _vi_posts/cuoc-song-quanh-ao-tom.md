@@ -7,6 +7,7 @@ author: Ming Chen
 title: "Cuộc sống quanh ao tôm"
 tags: [doi-song]
 description: "Nhịp sống một vụ nuôi tôm ven biển: cữ cho ăn mỗi ngày, nghề canh nước, canh trời trở chứng, và mọi điều ao tôm đã dạy tôi."
+image: https://img.mingchen.id.vn/images/aaab825205112750b2294e1426241df7b378166df489fc95d149e470952bf461.jpg
 ---
 
 Đứng cạnh ao tôm đủ lâu, bạn sẽ bắt đầu đếm thời gian theo một cách khác. Không phải bằng đồng hồ trên điện thoại, mà bằng cữ cho ăn, màu nước, và dàn quạt nước có đang chạy hay không. Tôi đã có thời gian ở quanh một ao tôm như thế, và vụ nuôi ấy để lại trong tôi điều mà công việc văn phòng chưa bao giờ làm được.
@@ -19,7 +20,7 @@ Vụ nuôi không bắt đầu khi tôm giống về, mà từ một cái ao tr�
 
 Từ đó cuốn lịch coi như đã định: những tuần đầu chăm tôm non — cho ăn ít mà nhiều cữ, chạy quạt nhẹ, theo dõi liên tục — rồi đến chặng dài ở giữa, tôm lớn dần và công việc đi vào nhịp. Cuối cùng là thu hoạch — có khi thu tỉa làm nhiều đợt, có khi tháo cạn thu một lần — rồi ao được nghỉ, và mọi thứ lại bắt đầu.
 
-![Nhìn rộng qua ao tôm đang nuôi với những dàn quạt tung bọt nước trắng xóa, chụp từ bờ bê tông có ống van nhựa PVC và dây dẫn phía trước, xa xa là nhà kho và hàng dừa dưới trời trong](https://github.com/user-attachments/assets/00d9ce97-6bca-4af8-b282-dac32c525fd5){: width="960" height="1280" }
+![Nhìn rộng qua ao tôm đang nuôi với những dàn quạt tung bọt nước trắng xóa, chụp từ bờ bê tông có ống van nhựa PVC và dây dẫn phía trước, xa xa là nhà kho và hàng dừa dưới trời trong](https://img.mingchen.id.vn/images/aaab825205112750b2294e1426241df7b378166df489fc95d149e470952bf461.jpg){: width="960" height="1280" }
 
 Người quanh ao chẳng ai tính bằng tuần thứ mấy hay mốc nào: ao này sớm, ao kia muộn, nước còn non, vụ sắp xong. Vụ nuôi là câu chuyện ai cũng đọc được trong một cái nhìn — trừ tôi, hồi mới đến.
 
@@ -31,7 +32,7 @@ Rồi đến lượt kiểm tra nước. Nhìn màu nước — xanh thường l
 
 Máy móc cũng cần chăm: dàn quạt giữ oxy suốt đêm và ngày nóng, máy bơm và cống đưa nước ra vào theo lịch. Chẳng thứ nào phức tạp, nhưng thứ nào cũng phải chạy mỗi ngày, vì ao không nghỉ chờ sửa chữa.
 
-![Nhìn gần bờ ao tôm lót bạt với mặt nước xanh đậm loang bọt trắng, dàn quạt nước nổi màu xanh ở phía phải, xa xa là thêm dàn quạt và hàng cây dưới bầu trời xanh](https://github.com/user-attachments/assets/e5841687-f027-4c8a-aeca-a064cde7f8be){: width="960" height="1280" }
+![Nhìn gần bờ ao tôm lót bạt với mặt nước xanh đậm loang bọt trắng, dàn quạt nước nổi màu xanh ở phía phải, xa xa là thêm dàn quạt và hàng cây dưới bầu trời xanh](https://img.mingchen.id.vn/images/619f6b471938d8b5e59cda3864177009d90c05ec715ba774e27b4105c0d9bca3.jpg){: width="960" height="1280" }
 
 Tôi không biết đo ao bằng héc-ta hay gọi tên con giống, và cũng không giả vờ rành. Tôi chỉ nhớ mặt nước đổi màu theo trời và bờ ao mòn nhẵn sau bao vòng đi mỗi ngày.
 
@@ -69,7 +70,7 @@ Chẳng ai ngồi xuống dạy tôi đọc nước. Bài học đến mà khôn
 
 Tôi chưa từng nghĩ một ao tôm sẽ thành một phần trong thế giới nội tâm của mình. Nhưng mùa vụ có cách bám vào người ta: mùi nước lợ buổi sớm, tiếng quạt nước đêm khuya, cái yên tĩnh rất riêng của bờ ao khi đã cho ăn xong. Tôi mang theo những điều ấy như người ta mang theo bài hát của một năm nào đó.
 
-![Nắng sớm xuyên qua tầng mây thưa trên những mái ngói đỏ, phía dưới là rặng cây và một cây dừa in bóng](https://github.com/user-attachments/assets/7a23d529-7a4b-419b-87b3-596dc86010cd){: width="960" height="1280" }
+![Nắng sớm xuyên qua tầng mây thưa trên những mái ngói đỏ, phía dưới là rặng cây và một cây dừa in bóng](https://img.mingchen.id.vn/images/e414972df9c36520080e5e14f097825fc68420a11be5f25877e3639c74575818.jpg){: width="960" height="1280" }
 
 Nó có ý nghĩa vì nó nối tôi lại với một nhịp sống mà tôi từ đó mà ra. Ngày thường của tôi chạy bằng thông báo và deadline — nhanh, dễ bị ngắt, trừu tượng. Thời gian bên ao thì chậm và cụ thể: sinh vật sống lớn lên theo tốc độ của chính nó, có ai ngắm hay không. Nhớ rằng vẫn còn một nhịp sống như thế, và người ta vẫn đang sống trong đó, giúp tôi thành thật với chính sự vội vã của mình.
 

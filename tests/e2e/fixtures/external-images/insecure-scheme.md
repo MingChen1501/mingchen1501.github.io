@@ -2,4 +2,4 @@
 title: external image fixture (insecure scheme)
 ---
 
-![Fedora workstation after setup](http://github.com/user-attachments/assets/1111111111){: width="800" height="600" }
+![Fedora workstation after setup](http://img.mingchen.id.vn/images/1111111111111111111111111111111111111111111111111111111111111111.jpg){: width="800" height="600" }

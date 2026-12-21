@@ -1,37 +1,41 @@
 #!/usr/bin/env python3
-"""Generate small WebP variants for the fixed-size list thumbnails (#226).
+"""Generate small WebP variants for the fixed-size list thumbnails (#226, #439).
 
 List pages (`_layouts/home.html`, `_layouts/tag.html`) render every item with
 the same 120x90 box through `_includes/post-thumbnail.html`, whose source
 chain is: front matter `thumbnail`/`image`, else the first image of the post
-body, else the built-in `assets/img/placeholder.svg`. Loading the original
-files there would download 1600px images for a 120px box, so this script
-pre-generates a small cover-cropped variant for every local thumbnail source:
+body, else the built-in placeholder. Loading the original files there would
+download full-size images for a 120px box, so this script pre-generates a
+small cover-cropped variant for every local thumbnail source:
 
     /assets/img/<slug>/<name>.jpg  ->  assets/img/thumbs/<slug>/<name>-240.webp
+    https://img.mingchen.id.vn/images/<sha256>.jpg
+      -> resolves to its local mirror under assets/img/ and generates the
+         same local variant (uploaded as images/<sha256>-240.webp)
 
 The variant is 240x180 (exactly 4:3, 2x the 120x90 CSS box for retina) and the
 include maps the original URL to it with the same rule, so the two must never
-drift: the mapping lives here (`variant_relpath`) and in
-`_includes/post-thumbnail.html` (`/assets/img/` -> `/assets/img/thumbs/` plus
-`-240.webp`). External issue-attachment URLs cannot be resized — those keep
-the CSS fixed box and are left untouched by this script (bandwidth note in the
-PR and in the README image conventions).
+drift: the mapping lives here (`variant_relpath`, `r2_images.local_thumb_relpath`)
+and in `_includes/post-thumbnail.html` / `_includes/site-sidebar.html`.
 
 Usage:
     script/generate-thumbnails          # (re)generate every variant
     script/generate-thumbnails --check  # fail when a variant is missing/stale
 
-Run it after adding or changing a post image, then commit the variants (they
-are plain files under `assets/img/`, covered by the `script/check-images`
-budget). The `#226` E2E guard fails with this command in its message when a
-variant is missing.
+Run it after adding or changing a post image or its R2 URL, then commit the
+variants (they are plain files under `assets/img/`, covered by the
+`script/check-images` budget). The #226 E2E guard fails with this command in
+its message when a variant is missing.
 """
 import os
 import re
 import sys
 
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SCRIPT_DIR)
+import r2_images  # noqa: E402
+
+REPO_ROOT = os.path.dirname(SCRIPT_DIR)
 POSTS_DIRS = ("_posts", "_vi_posts")
 THUMBS_PREFIX = "assets/img/thumbs/"
 VARIANT_SUFFIX = "-240.webp"
@@ -40,12 +44,39 @@ WEBP_QUALITY = 70
 
 FRONT_MATTER_RE = re.compile(r"\A---\s*\n(.*?)\n---\s*\n", re.S)
 FRONT_MATTER_IMG_RE = re.compile(r"^(?:thumbnail|image):\s*([^\s#]+)\s*$", re.M)
-MD_IMG_RE = re.compile(r"!\[[^\]]*\]\((/assets/[^\s)]+)(?:\s+\"[^\"]*\")?\)")
+MD_IMG_RE = re.compile(
+    r"!\[[^\]]*\]\(((?:/assets/|https?://[^\s)]+/images/)[^\s)]+)"
+    r"(?:\s+\"[^\"]*\")?\)"
+)
 HTML_IMG_RE = re.compile(r'<img\b[^>]*\bsrc="([^"]+)"', re.S)
+_LOCAL_INDEX = None
+
+
+def _local_index():
+    global _LOCAL_INDEX
+    if _LOCAL_INDEX is None:
+        _LOCAL_INDEX = r2_images.build_local_index(REPO_ROOT)
+    return _LOCAL_INDEX
+
+
+def _is_r2_url(value):
+    return r2_images.parse_r2_url(value) is not None
+
+
+def _local_site_path(value):
+    """Map a local `/assets/...` path or R2 URL to its local `/assets/...`."""
+    if value.startswith("/assets/"):
+        return value
+    key = r2_images.parse_r2_url(value)
+    if key:
+        local = _local_index().get(key)
+        if local is not None and local.is_file():
+            return "/" + local.relative_to(REPO_ROOT).as_posix()
+    return None
 
 
 def post_sources():
-    """Yield (post_path, original_site_path) for every local thumbnail source."""
+    """Yield (post_path, source) for every thumbnail source (local or R2)."""
     seen = {}
     for posts_dir in POSTS_DIRS:
         directory = os.path.join(REPO_ROOT, posts_dir)
@@ -66,7 +97,7 @@ def post_sources():
             fm_match = FRONT_MATTER_IMG_RE.search(front_matter)
             if fm_match:
                 candidate = fm_match.group(1).strip("\"'")
-                if candidate.startswith("/assets/"):
+                if candidate.startswith("/assets/") or _is_r2_url(candidate):
                     src = candidate
             if src is None:
                 candidates = []
@@ -76,16 +107,16 @@ def post_sources():
                     candidates.append((found.start(), found.group(1)))
                 candidates.sort()
                 for _, candidate in candidates:
-                    if candidate.startswith("/assets/"):
+                    if candidate.startswith("/assets/") or _is_r2_url(candidate):
                         src = candidate
                         break
-            if src is not None and "://" not in src:
+            if src is not None:
                 seen.setdefault(src, path)
     return seen
 
 
 def variant_relpath(src):
-    """Map a `/assets/...` site path to its variant repo-relative path."""
+    """Map a local `/assets/...` site path to its variant repo-relative path."""
     rel = src.lstrip("/")
     base, _ext = os.path.splitext(rel)
     variant = base + VARIANT_SUFFIX
@@ -102,10 +133,17 @@ def generate(src):
             file=sys.stderr,
         )
         return False
-    original = os.path.join(REPO_ROOT, src.lstrip("/"))
-    variant = os.path.join(REPO_ROOT, variant_relpath(src))
+    local_src = _local_site_path(src)
+    if local_src is None:
+        print(
+            f"ERROR: no local mirror found for thumbnail source: {src}",
+            file=sys.stderr,
+        )
+        return False
+    original = os.path.join(REPO_ROOT, local_src.lstrip("/"))
+    variant = os.path.join(REPO_ROOT, variant_relpath(local_src))
     if not os.path.isfile(original):
-        print(f"ERROR: thumbnail source not found: {src}", file=sys.stderr)
+        print(f"ERROR: thumbnail source not found: {local_src}", file=sys.stderr)
         return False
     os.makedirs(os.path.dirname(variant), exist_ok=True)
     with Image.open(original) as im:
@@ -124,13 +162,20 @@ def generate(src):
 
 
 def check(src):
-    variant = os.path.join(REPO_ROOT, variant_relpath(src))
-    original = os.path.join(REPO_ROOT, src.lstrip("/"))
+    local_src = _local_site_path(src)
+    if local_src is None:
+        print(f"MISSING: no local mirror found for {src}")
+        return False
+    variant = os.path.join(REPO_ROOT, variant_relpath(local_src))
+    original = os.path.join(REPO_ROOT, local_src.lstrip("/"))
     if not os.path.isfile(variant):
-        print(f"MISSING: {os.path.relpath(variant, REPO_ROOT)} (from {src})")
+        print(f"MISSING: {os.path.relpath(variant, REPO_ROOT)} (from {local_src})")
         return False
     if os.path.getmtime(variant) < os.path.getmtime(original):
-        print(f"STALE: {os.path.relpath(variant, REPO_ROOT)} is older than {src}")
+        print(
+            f"STALE: {os.path.relpath(variant, REPO_ROOT)} is older than "
+            f"{local_src}"
+        )
         return False
     try:
         from PIL import Image
@@ -150,7 +195,7 @@ def main(argv):
     check_only = "--check" in argv
     sources = post_sources()
     if not sources:
-        print("no local thumbnail sources found")
+        print("no thumbnail sources found")
         return 0
     ok = True
     for src in sorted(sources):

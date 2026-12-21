@@ -6,7 +6,7 @@ date: 2026-10-17
 author: Ming Chen
 title: "Áp dụng orchestration thật: viết bài từ bãi biển với OpenCode bản free"
 tags: [ai-agent]
-image: /assets/img/2026-10-14-setup-ai-coding-agent-orchestration/orchestration-og.jpg
+image: https://img.mingchen.id.vn/images/cceb4ccdf89bc48316f144c5e0e3be0875591b47437977301511a55a944dfa15.jpg
 description: "Đem orchestration cho AI coding agent ra xài thật với OpenCode bản free: orchestrator tự nhặt việc, mình chỉ bấm merge nên viết bài được cả từ bãi biển."
 redirect_from:
   - /2026/10/17/agent-orchestration-opencode-free.html

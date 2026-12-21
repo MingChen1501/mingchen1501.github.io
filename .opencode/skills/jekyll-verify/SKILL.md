@@ -71,9 +71,13 @@ trigger: "After editing layout, include, sass, config, or assets — or before o
      needs `JEKYLL_ENV=production` — dev builds gate comments off).
    - Post social image + JSON-LD `image:` (post front matter only, no
      layout/SEO-template change) → `tests/e2e/test_post_social_image.py`
-     (every local-image post declares root-relative `image:`, file exists
-     and stays within budget; never hand-write a second `BlogPosting`
-     block — `jekyll-seo-tag` owns the graph).
+     (every image-bearing post declares `image:` supporting both local
+     root-relative and absolute R2 URLs; never hand-write a second
+     `BlogPosting` block — `jekyll-seo-tag` owns the graph).
+   - R2 image host/migration/upload/oracle → `script/check-r2-images
+     --offline`, `script/r2-images upload --dry-run --all`, and
+     `tests/e2e/test_r2_images.py`; CI runs the live oracle in
+     `.github/workflows/r2-images.yml`.
    - New post only → a build smoke test is enough; verify front matter matches
      the 4-pillar taxonomy template (`tags`, `description`) — see the
      `jekyll-post` skill.

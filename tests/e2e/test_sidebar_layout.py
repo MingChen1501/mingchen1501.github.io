@@ -247,12 +247,7 @@ def _viewport(browser, built_site_url, width, height=900):
     try:
         page = context.new_page()
         origin = urlparse(built_site_url).netloc
-        page.route(
-            "**/*",
-            lambda route: route.continue_()
-            if urlparse(route.request.url).netloc == origin
-            else route.abort(),
-        )
+        page.route("**/*", conftest.serve_local_and_r2_mirror)
         yield page
     finally:
         context.close()

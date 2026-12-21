@@ -18,8 +18,8 @@ keeps captures deterministic if one returns; baselines assert layout space,
 never plugin pixels), waits for
 webfonts (`document.fonts.ready`) and for every same-origin image to decode
 (scrolling once through the page so lazy-loaded images settle; third-party
-images are blocked by design and article attachments stay external by
-policy (#195), so they settle but never gate the shot), then screenshots the
+images are blocked by design, while R2 article images are fulfilled from
+the local mirror (#439) so they settle deterministically), then screenshots the
 full page. Baselines are half-scale JPEG (`SCALE`, `JPEG_QUALITY`) so 36
 captures stay under the 2 MB budget; downscaling plus JPEG encode/decode is
 deterministic for identical pixels, so the threshold only absorbs
@@ -155,13 +155,15 @@ async () => {
       setTimeout(resolve, 5000);
     });
   }));
-  // Third-party requests are aborted by design (see `_stable_page`), and
-  // article attachment images stay at external URLs by policy (#195), so
-  // those can never decode here: only same-origin images gate the shot.
+  // Third-party requests are aborted by design (see `_stable_page`).
+  // Article images are R2-hosted (#439) and fulfilled from the local mirror
+  // at their R2 URLs, so their URLs are cross-origin but their image bytes
+  // are deterministic; only same-origin images gate the shot here.
   const local = images.filter((img) => {
     try {
       const src = img.currentSrc || img.src;
-      return new URL(src, location.href).origin === location.origin;
+      const url = new URL(src, location.href);
+      return url.origin === location.origin || url.hostname === 'img.mingchen.id.vn';
     } catch (e) {
       return true;
     }
@@ -206,13 +208,8 @@ def _stable_page(browser, site_url, width):
     )
     try:
         page = context.new_page()
-        origin = urlparse(site_url).netloc
-        page.route(
-            "**/*",
-            lambda route: route.continue_()
-            if urlparse(route.request.url).netloc == origin
-            else route.abort(),
-        )
+        import conftest
+        page.route("**/*", conftest.serve_local_and_r2_mirror)
         yield page
     finally:
         context.close()

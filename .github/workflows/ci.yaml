@@ -32,8 +32,10 @@ jobs:
         uses: actions/checkout@v7
       - name: Check image sizes
         run: script/check-images
-      - name: Check external attachment images (#195)
+      - name: Check external R2-hosted images (#195/#439)
         run: script/check-external-images
+      - name: Check R2 URL/local mirror parity (offline)
+        run: script/check-r2-images --offline
       - name: Check image alt texts (#87)
         run: |
           if grep -rn '!\[\]' _posts/; then

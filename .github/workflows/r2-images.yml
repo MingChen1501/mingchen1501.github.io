@@ -1,0 +1,65 @@
+name: R2 article images
+
+on:
+  pull_request:
+    branches:
+      - master
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+# Least privilege (#282): checkout, build, upload to R2 from the runner.
+# No GitHub write permission is needed (the upload uses repo secrets only).
+permissions:
+  contents: read
+
+concurrency:
+  group: r2-images-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  upload-and-verify:
+    name: "Upload changed post images + verify R2 oracle"
+    runs-on: "ubuntu-latest"
+    env:
+      R2_PUBLIC_BASE_URL: ${{ vars.R2_PUBLIC_BASE_URL }}
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Set Up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Install R2 upload dependency
+        run: pip install boto3
+      # Trusted-branch-only upload path (#439): secrets are only referenced in
+      # this step's env and GitHub never exposes them to fork PRs. Same-repo
+      # PRs and pushes to master upload; fork PRs still run the oracle below
+      # and fail closed if a referenced R2 object is missing.
+      - name: Upload post images to R2
+        if: >-
+          github.event_name != 'pull_request' ||
+          github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          R2_ACCOUNT_ID: ${{ vars.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            python3 script/r2-images upload --changed-since "origin/${{ github.base_ref }}"
+          else
+            python3 script/r2-images upload --all
+          fi
+      - name: Set Up Ruby 3.3
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Build site with Jekyll
+        run: bundle exec jekyll build --trace
+      - name: Verify R2 oracle (every referenced URL exists)
+        run: python3 script/check-r2-images --built-dir _site

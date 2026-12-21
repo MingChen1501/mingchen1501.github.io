@@ -18,9 +18,11 @@ Purpose: the three `_data/` files — what each owns and who reads it.
   Readers: `tag-label.html`, `tags.md`, `vi/tags.md`, tag pages. Bodies of
   `tags/*.md` + descriptions here must be kept in sync by hand (header
   comment in the file).
-- `image_hosts.yml` — temporary (#195) allowlist for external article
-  images (GitHub issue attachments until dedicated storage exists):
-  `scheme: https`, `allowed_hosts`, `attachment_path_prefixes`. Readers:
+- `image_hosts.yml` — Cloudflare R2 article-image host config (#439,
+  replacing the temporary #195 attachment workaround): `scheme`,
+  `public_base_url`, `object_key_prefix`, `thumbnail_suffix`,
+  `allowed_hosts`, `allowed_path_prefixes`. The local mirror still lives
+  under `assets/img/` and stays subject to the 6MB budget. Readers:
   `script/check-external-images`, `test_external_images.py`, plus the
   README image-conventions section and `docs/conventions-173.md`. The file
   header records the full migration checklist (repoint, rewrite URLs,

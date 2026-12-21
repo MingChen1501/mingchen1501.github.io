@@ -1,7 +1,7 @@
 ---
 name: Article Writer
-description: Turn one chat draft or article issue into a publish-ready EN+VI post pair with direct-attachment images, verification, and one PR. Use when drafting an article from chat or implementing an article issue.
-trigger: "Drafting a site article from a chat draft or an article issue: read this skill first — inputs, clarification, EN+VI authoring, attachment images, verification, one PR."
+description: Turn one chat draft or article issue into a publish-ready EN+VI post pair with Cloudflare R2-hosted images, verification, and one PR. Use when drafting an article from chat or implementing an article issue.
+trigger: "Drafting a site article from a chat draft or an article issue: read this skill first — inputs, clarification, EN+VI authoring, R2 image hosting, verification, one PR."
 ---
 
 # Article writer
@@ -44,7 +44,7 @@ issue is the single source of truth for both paths.
 Read the `article` issue body and collect every field:
 
 - Title, ascii slug, language direction (EN-first or VI-first draft),
-  tags, SEO description, body/outline, image attachment URLs, publish
+  tags, SEO description, body/outline, image handoff URLs, publish
   date, and any owner instructions.
 - For a chat draft (Path B), the same fields come from the chat text;
   missing fields are filled during clarification and recorded when the
@@ -63,7 +63,7 @@ Then record the technical assessment for owner confirmation:
   tags (4 content pillars only: `backend-production`, `ai-agent`,
   `linux-tooling`, `doi-song`), SEO `description` (~120-155 chars), and
   a short outline.
-- Image plan: which attachment URLs map to which post positions (plus
+- Image plan: which handoff images map to which post positions (plus
   alt text for each), or an explicit no-images statement.
 - Bilingual plan: which language is drafted first and what the
   translation must preserve (code, commands, proper nouns).
@@ -87,36 +87,49 @@ Read `.opencode/skills/jekyll-post/SKILL.md` (and its
   translated `description` (~120-155 chars). Keep the opening paragraph
   concise — the homepage shows excerpts (`show_excerpts: true`).
 
-## Step 4 — embed images via direct attachment URLs
+## Step 4 — publish images on Cloudflare R2 (local mirror + R2 URL)
 
-Issue attachment images are embedded DIRECTLY by URL — never
-downloaded, converted, or committed into `assets/img/`. This is an
-explicit workaround (no dedicated image host available; see #193
-"Workaround status / migration"), not the long-term architecture.
-Scope split (canonical): attachment images live at direct URLs and are
-covered here; committed local images live under `assets/img/` and are
-covered by the `jekyll-assets` skill — never mix the two flows.
+Issue-uploaded images are handoff input only; published posts embed
+Cloudflare R2 URLs. The old direct `user-attachments` workaround is
+retired. For each confirmed image:
 
-Validate each URL before embedding; every one must pass all checks:
+1. Download the issue upload into the local mirror
+   `assets/img/<post-slug>/<name>.<ext>` (lowercase hyphenated name,
+   <=500KB, long edge <=1600px, no spaces/diacritics). The local mirror
+   stays committed as source/fixtures and is budgeted by
+   `script/check-images`.
+2. Run `script/generate-thumbnails` to create the local 240x180 WebP
+   variant (`assets/img/thumbs/<post-slug>/<name>-240.webp`).
+3. Get the content-addressed serving URL:
+   `script/r2-images url assets/img/<post-slug>/<name>.<ext>` ->
+   `https://img.mingchen.id.vn/images/<sha256>.<ext>` (thumbnails map to
+   `.../<sha256>-240.webp`).
+4. Embed that absolute R2 URL with alt text + dimensions, and set front
+   matter `image:` / `thumbnail:` to the R2 URL. Read the `jekyll-assets`
+   skill for the full conventions and `script/check-r2-images` oracle.
+5. CI (`.github/workflows/r2-images.yml`) uploads images referenced by
+   changed posts from trusted GitHub branches with immutable
+   `Cache-Control` and correct `Content-Type`; secrets come only from
+   GitHub Actions secrets/variables.
+
+Validate each published URL before embedding; every one must pass:
 
 1. Scheme is `https` (never `http`).
-2. Host is the issue-attachment host only
-   (`github.com/user-attachments/assets/...` or the equivalent
-   `user-attachments` host shown on the issue).
-3. The URL is public (renders logged-out / in an incognito window).
+2. Host/prefix is the allowlisted R2 host/config
+   (`https://img.mingchen.id.vn/images/`, from `_data/image_hosts.yml`);
+   no `github.com/user-attachments` URL remains in the post.
+3. The object key is content-addressed (`images/<sha256>.<ext>` or
+   `-240.webp` thumbnail).
 4. Every image has descriptive alt text (localized to the page language:
-   Vietnamese alt on VI pages, English alt on EN pages).
+   Vietnamese alt on VI pages, English alt on EN pages) and explicit
+   dimensions for CLS.
 5. Any image generated or created for the post (cover images, diagrams,
    annotated screenshots, social cards) uses ENGLISH text only, for
    both the EN and the VI version. Do not generate Vietnamese text
    inside images. The owner may override this per post.
 
-Embed with standard Markdown image syntax carrying the alt text. If a
-URL fails any check, stop and ask the owner for a replacement — do not
-substitute another host, hotlink elsewhere, or commit the file locally
-to work around it. If a local image is genuinely required instead,
-follow the `jekyll-assets` skill (each file <= 500KB, `assets/img/`
-total <= 6MB) and run `script/check-images`.
+If an image cannot be mirrored or its R2 URL/oracle check fails, stop and
+report the blocker instead of hotlinking another host.
 
 ## Step 5 — verify
 
@@ -147,7 +160,7 @@ Fix failures before opening the PR. Never commit `_site/`.
 - **Spawn prompt provides:** the article issue number (Path A) or the
   chat draft text plus an instruction to file the `article` issue first
   (Path B); any owner constraints (publish date, must-include facts,
-  image attachments).
+  image handoff inputs).
 - **Writer reports back:** title/slug/tags as written, the technical
   assessment outcome (what was verified, cut, or left as follow-up),
   verification results (build, E2E tests, `check-images`, leak check),
@@ -160,9 +173,8 @@ Fix failures before opening the PR. Never commit `_site/`.
 
 - **Missing facts after the interview:** do not guess — record the gap
   in the assessment as a risk/follow-up and wait for the owner.
-- **Attachment URL fails validation:** stop, report which check failed,
-  and ask the owner for a replacement. Never hotlink another host or
-  commit the image locally as a silent workaround.
+- **Image/R2 validation fails:** stop, report which check failed (missing
+  mirror, invalid URL, unreachable object), and fix before opening the PR.
 - **Verification red:** fix from the failing step and rerun; do not
   open the PR while red.
 - **Scope creep (second article, unrelated edits):** out of scope — one
@@ -180,6 +192,5 @@ Fix failures before opening the PR. Never commit `_site/`.
 - One article per PR; no unrelated changes.
 - All public repo artifacts (posts, PRs, commits, code comments) in
   English. Vietnamese only in chat and reports.
-- Do not change existing skills, the intake scan (#190), the chat-draft
-  flow docs (#192), or CI guards for external images — those belong to
-  their own issues.
+- Do not change the intake scan (#190) or unrelated CI guards; image
+  hosting conventions live in `jekyll-assets` and `_data/image_hosts.yml`.

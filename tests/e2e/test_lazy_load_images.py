@@ -156,14 +156,7 @@ def page(browser):
     browser_page = context.new_page()
     # Only the site's own files are fetched: third-party requests are
     # aborted so the run stays offline-safe (reader pages make none, #254).
-    browser_page.route(
-        "**/*",
-        lambda route: (
-            route.continue_()
-            if urlparse(route.request.url).hostname in ("127.0.0.1", "localhost")
-            else route.abort()
-        ),
-    )
+    browser_page.route("**/*", conftest.serve_local_and_r2_mirror)
     try:
         yield browser_page
     finally:

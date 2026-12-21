@@ -11,7 +11,10 @@ owned by `requirements/data-dictionary.md`, structural role by
   description_en, description_vi, pillar, order }` (`pillar: true` entries
   are the curated sidebar set, ordered by `order`, capped at 6); per-tag `tags/*.md` and `vi/tags/*.md`
   bodies must be kept in sync by hand (header comment in the file).
-- `image_hosts.yml` (temporary, #195): `{ scheme: https, allowed_hosts,
-  attachment_path_prefixes }`; migration checklist in the file header.
+- `image_hosts.yml` (#439): `{ scheme: https, public_base_url,
+  object_key_prefix, thumbnail_suffix, allowed_hosts, allowed_path_prefixes }`
+  for the Cloudflare R2 article-image host; single source for
+  `script/check-external-images`, `script/check-r2-images`/`script/r2-images`,
+  and the thumbnail includes.
 
 Readers and guard chains per file: `docs/architecture/data-model.md`.

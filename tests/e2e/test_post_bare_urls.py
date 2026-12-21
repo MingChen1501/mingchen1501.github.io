@@ -21,6 +21,7 @@ POSTS_DIRS = [REPO_ROOT / "_posts", REPO_ROOT / "_vi_posts"]
 
 LINK_RE = re.compile(r"!?\[[^\]]*\]\([^)]*\)")
 AUTOLINK_RE = re.compile(r"<https?://[^>]*>")
+HTML_TAG_RE = re.compile(r"<[^>]+>")
 BARE_URL_RE = re.compile(r"https?://\S+")
 
 
@@ -37,6 +38,9 @@ def _body(path):
 def _bare_urls(path):
     body = LINK_RE.sub("", _body(path))
     body = AUTOLINK_RE.sub("", body)
+    # URLs in raw-HTML attributes (e.g. <img src="https://...">) are linked
+    # content, not bare prose URLs.
+    body = HTML_TAG_RE.sub("", body)
     return BARE_URL_RE.findall(body)
 
 

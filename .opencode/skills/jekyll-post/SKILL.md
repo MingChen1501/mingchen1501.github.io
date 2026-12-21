@@ -16,9 +16,12 @@ trigger: "Writing or editing a site post, taxonomy page, front matter, tags, bil
    and `description` (~120-155 chars) per the 4-pillar taxonomy. If the tag has
    no page yet, add `tags/<tag>.md` (+ `vi/tags/<tag>.md`) and the `tags.md`
    entries too (the post page's tag chips link to `/tags/<tag>/`).
-4. If the post adds images, place them under `assets/img/<post-slug>/` and run
-   `script/check-images` — rules live in the `jekyll-assets` skill (each file
-   <= 500KB, `assets/img/` total <= 6MB).
+4. If the post adds images, place the local mirror under
+   `assets/img/<post-slug>/`, run `script/generate-thumbnails` and
+   `script/check-images`, then reference the content-addressed Cloudflare R2
+   URL (`https://img.mingchen.id.vn/images/<sha256>.<ext>`, via
+   `script/r2-images url <file>`) in the body and front matter `image:` /
+   `thumbnail:`. Rules live in the `jekyll-assets` skill.
 5. Run `bundle exec jekyll build --trace` to make sure the post renders.
 6. Open the matching post file under `_site/` to check the title/date. Note the homepage
    has `show_excerpts: true`, so the opening paragraph appears on the homepage — keep

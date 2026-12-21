@@ -33,6 +33,7 @@ import sys
 import threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -42,6 +43,48 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 CUSTOM_SCSS_INDEX = REPO_ROOT / "_sass" / "minima" / "custom-styles.scss"
 CUSTOM_SCSS_DIR = REPO_ROOT / "_sass" / "minima" / "custom"
+
+sys.path.insert(0, str(REPO_ROOT / "script"))
+import r2_images  # noqa: E402
+
+_R2_LOCAL_INDEX = None
+_CONTENT_TYPES = {
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".png": "image/png",
+    ".webp": "image/webp",
+    ".gif": "image/gif",
+}
+
+
+def serve_local_and_r2_mirror(route):
+    """Continue same-origin requests, fulfill R2 URLs from the local mirror,
+    and abort other third-party requests.
+
+    Article images live on R2 in production (#439) while the local mirror
+    stays in `assets/img/`; browser tests stay deterministic and offline by
+    serving the identical bytes from the mirror at the R2 URL.
+    """
+    global _R2_LOCAL_INDEX
+    parsed = urlparse(route.request.url)
+    if parsed.hostname in ("127.0.0.1", "localhost"):
+        route.continue_()
+        return
+    if parsed.hostname == "img.mingchen.id.vn":
+        if _R2_LOCAL_INDEX is None:
+            _R2_LOCAL_INDEX = r2_images.build_local_index(REPO_ROOT)
+        local = _R2_LOCAL_INDEX.get(r2_images.parse_r2_url(route.request.url))
+        if local is not None and local.is_file():
+            route.fulfill(
+                status=200,
+                content_type=_CONTENT_TYPES.get(local.suffix.lower(), "application/octet-stream"),
+                body=local.read_bytes(),
+            )
+            return
+        route.fulfill(status=404, content_type="text/plain", body=b"")
+        return
+    route.abort()
+
 
 
 def custom_styles_text():
