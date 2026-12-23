@@ -8,12 +8,17 @@ title: "Tran Trung's Wedding: From the Pre-Wedding Party to the Karaoke Room"
 tags: [doi-song]
 image: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 thumbnail: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
-description: "A day at my friend since grade 7 Tran Trung's wedding: the pre-wedding party, picking up bride Vi Hien, the ceremony, and karaoke."
+description: "A look at my friend since grade 7 Tran Trung's wedding: the pre-wedding party, picking up bride Vi Hien, the ceremony, and karaoke."
 ---
 
-Tran Trung and I have been friends since grade 7, and this year we are both 26. That is long enough to go from sharing classrooms to watching him get married. The wedding stretched across two days, with a pre-wedding party that went all out and a ceremony worth remembering.
+Tran Trung and I have been friends since grade 7, and this year we are both 26. That is long enough to go from sharing classrooms to watching him get married. The wedding had a pre-wedding party that went all out, and on December 13, 2026 both the bride pickup and the ceremony took place on the same day.
 
-![The groom's friend ttslt standing in front of the wedding banner of Tran Trung and Vi Hien](https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg){: width="1200" height="1600" }
+The first photo shows Ông anh Ttslt, an older teammate of mine, standing in front of the wedding banner.
+
+<figure class="post-figure">
+<img src="https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg" alt="Ông anh Ttslt, an older teammate of mine, standing in front of the Tran Trung and Vi Hien wedding banner" width="1200" height="1600">
+<figcaption>Ông anh Ttslt, my teammate, standing in front of the wedding banner</figcaption>
+</figure>
 
 ## The pre-wedding party went full send
 
@@ -27,9 +32,9 @@ When your close friend gets married, you dress up. I wore a dark blazer and sung
 
 ![Me in a dark blazer and sunglasses in front of the outdoor wedding tent](https://img.mingchen.id.vn/images/27fde1843f372551135141798ae644658b99827a84840185003c72ff7eed0661.jpg){: width="1200" height="1600" }
 
-## Picking up the bride on 12/12/2026
+## Picking up the bride on 13/12/2026
 
-December 12, 2026 was the bride's pick-up day. Groom Tran Trung stood beside the red wedding car holding a bouquet, looking every bit the groom. Bride Vi Hien and the groom also posed in front of the red rose gate — a great-looking pair.
+December 13, 2026 was the bride pickup day. Groom Tran Trung stood beside the red wedding car holding a bouquet, looking every bit the groom. Bride Vi Hien and the groom also posed in front of the red rose gate — a great-looking pair.
 
 ![Groom Tran Trung holding a bouquet beside the red wedding car on the bride pick-up day](https://img.mingchen.id.vn/images/e04abc47a8d942e7404902bf19adb14a19ddcdfa331ceecbcd2aedaf98e25dd4.jpg){: width="1200" height="1600" }
 
@@ -37,7 +42,7 @@ December 12, 2026 was the bride's pick-up day. Groom Tran Trung stood beside the
 
 ## The wedding ceremony on 13/12/2026
 
-The next day, December 13, 2026, was the wedding ceremony. The banner read `Lễ Thành Hôn Trần Trung & Vi Hiền 12-13/12/2026`, and it looked grand. Bride and groom walked into the ceremony hall for a beautiful, solemn moment.
+The wedding ceremony on stage also took place on December 13, 2026, the same day. The banner read `Lễ Thành Hôn Trần Trung & Vi Hiền 12-13/12/2026`, and it looked grand. Bride and groom walked into the ceremony hall for a beautiful, solemn moment.
 
 ![Bride and groom walking into the aisle on the wedding ceremony day](https://img.mingchen.id.vn/images/641edc22ca4b05aab49e1b6e5ffc4aa0aa32c67474a794d396dd0b6994ff3659.jpg){: width="1200" height="1600" }
 
@@ -55,4 +60,4 @@ After the ceremony, the group headed into the KTV room and sang until everyone w
 
 ## Closing thoughts
 
-Two days at Tran Trung and Vi Hien's wedding were fun from start to finish. From grade 7 to age 26, watching a close friend get married is something special to remember. Wishing Tran Trung and Vi Hien a lifetime of happiness!
+Attending Tran Trung and Vi Hien's wedding was fun from start to finish. From grade 7 to age 26, watching a close friend get married is something special to remember. Wishing Tran Trung and Vi Hien a lifetime of happiness!
