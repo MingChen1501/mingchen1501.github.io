@@ -171,7 +171,11 @@ def check(src):
     if not os.path.isfile(variant):
         print(f"MISSING: {os.path.relpath(variant, REPO_ROOT)} (from {local_src})")
         return False
-    if os.path.getmtime(variant) < os.path.getmtime(original):
+    # Git checkout writes files in index order without preserving mtimes, so a
+    # variant under `assets/img/thumbs/` can be written milliseconds before a
+    # source directory that sorts after `thumbs` (e.g. `tran-trung-wedding`).
+    # A 1-second tolerance still catches a stale local edit.
+    if os.path.getmtime(variant) < os.path.getmtime(original) - 1.0:
         print(
             f"STALE: {os.path.relpath(variant, REPO_ROOT)} is older than "
             f"{local_src}"
