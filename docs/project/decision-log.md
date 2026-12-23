@@ -17,3 +17,5 @@ rationale.
 
 Template for new records: `docs/architecture/decisions/adr-template.md`.
 - ADR-005 — Cloudflare R2 article images (#439; supersedes ADR-002).
+- ADR-006 — tag -> topic taxonomy rename (#444; proposed, owner accepts
+  before implementation merges).
