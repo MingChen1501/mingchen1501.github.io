@@ -8,12 +8,17 @@ title: "Đám cưới Trần Trung: từ hôm áp rạp đến phòng karaoke"
 tags: [doi-song]
 image: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 thumbnail: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
-description: "Ghi lại một ngày dự đám cưới người bạn học từ lớp 7 Trần Trung: hôm áp rạp, đón dâu Vi Hiền, lễ thành hôn và phòng karaoke."
+description: "Ghi lại đám cưới của người bạn học từ lớp 7 Trần Trung: hôm áp rạp, đón dâu Vi Hiền, lễ thành hôn trên sân khấu và phòng karaoke."
 ---
 
-Tôi với Trần Trung quen nhau từ hồi lớp 7, năm nay cả hai đứa 26 tuổi. Có nghĩa là đủ lâu để đi từ thời cắp sách tới ngày nhìn ông anh lên xe hoa — à nhầm, rước dâu. Đám cưới kéo dài hai ngày, với một tiệc áp rạp đã đời và một lễ thành hôn đáng nhớ.
+Tôi với Trần Trung quen nhau từ hồi lớp 7, năm nay cả hai đứa 26 tuổi. Có nghĩa là đủ lâu để đi từ thời cắp sách tới ngày nhìn ông anh lên xe hoa — à nhầm, rước dâu. Đám cưới có một tiệc áp rạp đã đời, rồi ngày 13/12/2026 là đón dâu và lễ thành hôn trong cùng một ngày.
 
-![Ông anh ttslt đứng trước backdrop lễ thành hôn Trần Trung & Vi Hiền](https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg){: width="1200" height="1600" }
+Trong khung hình đầu tiên là ông anh Ttslt, người chơi cùng team với tôi, đứng trước backdrop lễ thành hôn.
+
+<figure class="post-figure">
+<img src="https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg" alt="Ông anh Ttslt chơi cùng team đứng trước backdrop lễ thành hôn Trần Trung và Vi Hiền" width="1200" height="1600">
+<figcaption>Ông anh Ttslt chơi cùng team đứng trước backdrop lễ thành hôn</figcaption>
+</figure>
 
 ## Hôm áp rạp cứ gọi là cháy hết nấc
 
@@ -27,9 +32,9 @@ Dự đám cưới bạn thân thì phải chỉn chu. Tôi diện bộ vest t�
 
 ![Tôi trong bộ vest tối màu và kính râm trước rạp cưới](https://img.mingchen.id.vn/images/27fde1843f372551135141798ae644658b99827a84840185003c72ff7eed0661.jpg){: width="1200" height="1600" }
 
-## Đón dâu ngày 12/12/2026
+## Đón dâu ngày 13/12/2026
 
-Ngày 12/12/2026 là hôm vu quy. Chú rể Trần Trung cầm bó hoa đứng bên chiếc xe hoa màu đỏ, thần thái đúng chuẩn chú rể. Còn cô dâu Vi Hiền cùng chú rể đứng trước cổng hoa hồng đỏ, cặp đôi nhìn xứng ghê.
+Ngày 13/12/2026 là hôm đón dâu. Chú rể Trần Trung cầm bó hoa đứng bên chiếc xe hoa màu đỏ, thần thái đúng chuẩn chú rể. Còn cô dâu Vi Hiền cùng chú rể đứng trước cổng hoa hồng đỏ, cặp đôi nhìn xứng ghê.
 
 ![Chú rể Trần Trung cầm bó hoa bên xe hoa màu đỏ ngày đón dâu](https://img.mingchen.id.vn/images/e04abc47a8d942e7404902bf19adb14a19ddcdfa331ceecbcd2aedaf98e25dd4.jpg){: width="1200" height="1600" }
 
@@ -37,7 +42,7 @@ Ngày 12/12/2026 là hôm vu quy. Chú rể Trần Trung cầm bó hoa đứng b
 
 ## Lễ thành hôn ngày 13/12/2026
 
-Hôm sau, ngày 13/12/2026, là lễ thành hôn. Tấm backdrop ghi rõ `Lễ Thành Hôn Trần Trung & Vi Hiền 12-13/12/2026` nhìn là thấy hoành tráng. Cô dâu chú rể bước vào lễ đường, khoảnh khắc đẹp và trang trọng không tả nổi.
+Cũng trong ngày 13/12/2026 là lễ thành hôn trên sân khấu. Tấm backdrop ghi rõ `Lễ Thành Hôn Trần Trung & Vi Hiền 12-13/12/2026` nhìn là thấy hoành tráng. Cô dâu chú rể bước vào lễ đường, khoảnh khắc đẹp và trang trọng không tả nổi.
 
 ![Cô dâu chú rể bước vào lễ đường ngày thành hôn](https://img.mingchen.id.vn/images/641edc22ca4b05aab49e1b6e5ffc4aa0aa32c67474a794d396dd0b6994ff3659.jpg){: width="1200" height="1600" }
 
@@ -55,4 +60,4 @@ Sau lễ thành hôn, cả nhóm kéo vào phòng KTV hát cho tới khi khản 
 
 ## Lời kết
 
-Hai ngày dự đám cưới Trần Trung và Vi Hiền vui từ đầu tới cuối. Từ lớp 7 tới năm 26 tuổi, được thấy ông bạn thân lên đời là điều gì đó rất đáng nhớ. Chúc Trần Trung và Vi Hiền trăm năm hạnh phúc nhé!
+Dự đám cưới Trần Trung và Vi Hiền vui từ đầu tới cuối. Từ lớp 7 tới năm 26 tuổi, được thấy ông bạn thân lên đời là điều gì đó rất đáng nhớ. Chúc Trần Trung và Vi Hiền trăm năm hạnh phúc nhé!
