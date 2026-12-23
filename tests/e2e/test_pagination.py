@@ -70,17 +70,29 @@ def test_home_head_carries_rel_next(built_site):
 
 
 def test_page2_pager_links_back_with_rel_prev(built_site):
-    """`/page2/` links back via rel=prev in both the nav and `<head>` (#89)."""
+    """`/page2/` links back via rel=prev and forward only when page 3 exists (#89)."""
     html = (built_site / "page2" / "index.html").read_text(encoding="utf-8")
     nav = _nav_block(html)
     assert "Newer posts" in nav, "the pager must show a visible 'Newer posts' control"
     prev_link = re.search(r'<a[^>]*rel="prev"[^>]*>', nav)
     assert prev_link is not None, "the previous-page control must carry rel=\"prev\""
-    assert 'rel="next"' not in nav, "the last page has no next page to link"
+    assert 'href="/"' in prev_link.group(0), "`/page2/` must link back to `/`"
     head = html.split("</head>")[0]
-    assert re.search(r'<link[^>]*rel="prev"', head), (
+    assert re.search(r'<link[^>]*rel="prev"[^>]*href="[^"]*"', head), (
         "`/page2/` must carry <link rel=\"prev\"> in <head>"
     )
+    if (built_site / "page3" / "index.html").is_file():
+        next_link = re.search(r'<a[^>]*rel="next"[^>]*>', nav)
+        assert next_link is not None, "a non-last page must link to the next page"
+        assert 'href="/page3/"' in next_link.group(0)
+        assert re.search(r'<link[^>]*rel="next"[^>]*href="[^"]*/page3/"', head), (
+            "`/page2/` must carry <link rel=\"next\"> to page 3 in <head>"
+        )
+    else:
+        assert 'rel="next"' not in nav, "the last page has no next page to link"
+        assert not re.search(r'<link[^>]*rel="next"', head), (
+            "the last page must not carry <link rel=\"next\">"
+        )
 
 
 def test_vietnamese_home_shows_newest_five_with_localized_pager(built_site):
@@ -110,7 +122,7 @@ def test_vietnamese_home_lists_newest_first(built_site):
 
 
 def test_vietnamese_page2_shows_remainder_with_newer_link_back(built_site):
-    """`/vi/page2/` shows the remaining VI posts with a localized link back (#155)."""
+    """`/vi/page2/` shows the next window with a localized link back (#155)."""
     page1 = (built_site / "vi" / "index.html").read_text(encoding="utf-8")
     page1_links = _post_links(page1)
     html = (built_site / "vi" / "page2" / "index.html").read_text(encoding="utf-8")
@@ -127,7 +139,12 @@ def test_vietnamese_page2_shows_remainder_with_newer_link_back(built_site):
     prev_link = re.search(r'<a[^>]*rel="prev"[^>]*>', nav)
     assert prev_link is not None, "the VI previous-page control must carry rel=\"prev\""
     assert 'href="/vi/"' in prev_link.group(0)
-    assert 'rel="next"' not in nav, "the last VI page has no next page to link"
+    if (built_site / "vi" / "page3" / "index.html").is_file():
+        next_link = re.search(r'<a[^>]*rel="next"[^>]*>', nav)
+        assert next_link is not None, "a non-last VI page must link to the next page"
+        assert 'href="/vi/page3/"' in next_link.group(0)
+    else:
+        assert 'rel="next"' not in nav, "the last VI page has no next page to link"
     assert '<div class="current-page">2</div>' in nav
 
 
@@ -136,10 +153,16 @@ def test_vietnamese_pagination_covers_every_post_exactly_once(built_site):
     import xml.etree.ElementTree as ET
 
     shown = []
-    for name in ("index.html", "page2/index.html"):
-        html = (built_site / "vi" / name).read_text(encoding="utf-8")
+    vi_pages = [built_site / "vi" / "index.html"] + sorted(
+        (built_site / "vi").glob("page*/index.html")
+    )
+    for page in vi_pages:
+        html = page.read_text(encoding="utf-8")
         shown.extend(_post_links(html))
     assert len(shown) == len(set(shown)), f"a VI post appears twice: {shown}"
+    assert len(shown) == len(_published_vi_posts()), (
+        "the paginated VI pages must cover every published VI post"
+    )
 
     feed = ET.fromstring((built_site / "vi" / "feed.xml").read_text(encoding="utf-8"))
     ns = "{http://www.w3.org/2005/Atom}"
@@ -150,13 +173,13 @@ def test_vietnamese_pagination_covers_every_post_exactly_once(built_site):
     shown_absolute = {
         href if href.startswith("http") else f"{site_url}{href}" for href in shown
     }
-    assert shown_absolute == feed_hrefs, (
-        "the paginated VI pages must cover exactly the published VI posts"
+    assert feed_hrefs <= shown_absolute, (
+        "every VI feed entry must appear on a paginated VI page"
     )
 
 
 def test_vietnamese_head_carries_prev_next(built_site):
-    """`/vi/` and `/vi/page2/` advertise each other via head prev/next (#155)."""
+    """`/vi/` and its later pages advertise each other via head prev/next (#155)."""
     page1_head = (built_site / "vi" / "index.html").read_text(encoding="utf-8").split("</head>")[0]
     assert re.search(r'<link[^>]*rel="next"[^>]*href="[^"]*/vi/page2/"', page1_head), (
         "`/vi/` must carry <link rel=\"next\"> to /vi/page2/ in <head>"
@@ -168,6 +191,17 @@ def test_vietnamese_head_carries_prev_next(built_site):
     assert re.search(r'<link[^>]*rel="prev"[^>]*href="[^"]*/vi/"', page2_head), (
         "`/vi/page2/` must carry <link rel=\"prev\"> to /vi/ in <head>"
     )
+    page3 = built_site / "vi" / "page3" / "index.html"
+    if page3.is_file():
+        page2_next = re.search(r'<link[^>]*rel="next"[^>]*href="[^"]*/vi/page3/"', page2_head)
+        assert page2_next, "`/vi/page2/` must link its next page in <head>"
+        page3_head = page3.read_text(encoding="utf-8").split("</head>")[0]
+        assert re.search(r'<link[^>]*rel="prev"[^>]*href="[^"]*/vi/page2/"', page3_head), (
+            "`/vi/page3/` must carry <link rel=\"prev\"> to /vi/page2/ in <head>"
+        )
+        assert not re.search(r'<link[^>]*rel="next"', page3_head), (
+            "the last VI page must not carry <link rel=\"next\">"
+        )
 
 
 def test_vietnamese_pager_hidden_when_collection_fits_on_one_page():

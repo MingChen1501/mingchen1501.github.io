@@ -304,9 +304,13 @@ def test_feeds_split_by_language(built_site):
     assert vi_self == f"{SITE_URL}/vi/feed.xml", f"VI feed self link is {vi_self}"
     assert vi_root.attrib.get("{http://www.w3.org/XML/1998/namespace}lang", "vi") == "vi"
     vi_posts = _published_posts(REPO_ROOT / "_vi_posts")
-    assert len(vi_entries) == len(vi_posts), (
+    # Both feeds mirror jekyll-feed's default `posts_limit` (10 entries);
+    # the oldest posts still appear on the paginated and tag/search pages.
+    feed_limit = 10
+    assert len(vi_entries) == min(len(vi_posts), feed_limit), (
         f"the VI feed lists {len(vi_entries)} entries "
-        f"but there are {len(vi_posts)} Vietnamese posts"
+        f"but there are {len(vi_posts)} Vietnamese posts "
+        f"(feed limit {feed_limit})"
     )
     for href in vi_entries:
         assert href.startswith(f"{SITE_URL}/vi/"), (

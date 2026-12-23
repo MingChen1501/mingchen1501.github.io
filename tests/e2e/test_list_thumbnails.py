@@ -277,7 +277,12 @@ def test_placeholder_and_variants_exist_and_are_fresh():
                     f"{variant.relative_to(REPO_ROOT)} is {im.format} "
                     f"{im.size}, want WEBP {VARIANT_SIZE}"
                 )
-        if variant.stat().st_mtime < (REPO_ROOT / local_source.lstrip("/")).stat().st_mtime:
+        # Checkout order can write a variant under `assets/img/thumbs/`
+        # milliseconds before a source dir sorting after `thumbs`; allow a
+        # 1-second tolerance while still catching stale local edits.
+        if variant.stat().st_mtime < (
+            REPO_ROOT / local_source.lstrip("/")
+        ).stat().st_mtime - 1.0:
             problems.append(
                 f"{variant.relative_to(REPO_ROOT)} is older than its source "
                 f"{local_source} — rerun script/generate-thumbnails"

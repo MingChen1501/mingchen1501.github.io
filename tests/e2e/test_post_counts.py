@@ -285,21 +285,29 @@ def test_homes_state_their_language_specific_totals(built_site):
 
 
 def test_second_pages_state_the_remainder_of_their_total(built_site):
-    """Page 2 of each home shows the leftover window against the same total."""
+    """Page 2 (and later pages) show their window against the same total."""
     en_total = len(_published_posts(REPO_ROOT / "_posts"))
     vi_total = len(_published_posts(REPO_ROOT / "_vi_posts"))
     if en_total > EN_PER_PAGE:
-        page2 = _home_count(
-            (built_site / "page2" / "index.html").read_text(encoding="utf-8")
-        )
-        assert page2 == (
-            f"Showing {en_total - EN_PER_PAGE} of {en_total} "
-            f"{'post' if en_total == 1 else 'posts'}"
-        ), f"`/page2/` states the wrong window/total: {page2!r}"
+        page_num = 2
+        while (built_site / f"page{page_num}" / "index.html").is_file():
+            page_html = (
+                built_site / f"page{page_num}" / "index.html"
+            ).read_text(encoding="utf-8")
+            window = min(EN_PER_PAGE, en_total - EN_PER_PAGE * (page_num - 1))
+            assert _home_count(page_html) == (
+                f"Showing {window} of {en_total} "
+                f"{'post' if en_total == 1 else 'posts'}"
+            ), f"`/page{page_num}/` states the wrong window/total"
+            page_num += 1
     if vi_total > VI_PER_PAGE:
-        vi_page2 = _home_count(
-            (built_site / "vi" / "page2" / "index.html").read_text(encoding="utf-8")
-        )
-        assert vi_page2 == (
-            f"Hiển thị {vi_total - VI_PER_PAGE} trong {vi_total} bài"
-        ), f"`/vi/page2/` states the wrong window/total: {vi_page2!r}"
+        page_num = 2
+        while (built_site / "vi" / f"page{page_num}" / "index.html").is_file():
+            page_html = (
+                built_site / "vi" / f"page{page_num}" / "index.html"
+            ).read_text(encoding="utf-8")
+            window = min(VI_PER_PAGE, vi_total - VI_PER_PAGE * (page_num - 1))
+            assert _home_count(page_html) == (
+                f"Hiển thị {window} trong {vi_total} bài"
+            ), f"`/vi/page{page_num}/` states the wrong window/total"
+            page_num += 1
