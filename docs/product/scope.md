@@ -11,8 +11,10 @@ forked from the Jekyll minima theme and deployed with GitHub Pages from
 - Bilingual essays and notes: English posts in `_posts/`, Vietnamese
   translations in the `_vi_posts` collection (`/vi/...`), cross-linked by
   `lang`/`ref` front matter.
-- Tag taxonomy driven by `_data/tag_labels.yml`, tag index pages, and the
-  home sidebar highlights (`_data/highlights.yml`).
+- Four-pillar topic taxonomy (renamed from tag in #444; spec:
+  `product/topic-taxonomy-rename.md`), driven by the topic labels data
+  file and topic index pages, plus the home sidebar highlights
+  (`_data/highlights.yml`).
 - Reader experience: theme toggle, lazy images, lightbox, copy-code,
   reading progress, share intents, Giscus comments on posts.
 - Feeds and discovery: `jekyll-feed`, `jekyll-seo-tag`, sitemap, `llms.txt`.
