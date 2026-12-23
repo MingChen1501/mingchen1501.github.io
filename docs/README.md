@@ -46,6 +46,7 @@ sets, and the gate procedure live in the `spec-gate` skill
 | User stories | `product/user-stories.md` | stub (not needed yet) | story-sized work — issues suffice |
 | Acceptance criteria | `product/acceptance-criteria.md` | active | what "done" means (CI gates, review flow) |
 | Scope | `product/scope.md` | active | in/out of scope of the blog |
+| Topic taxonomy rename | `product/topic-taxonomy-rename.md` | active | #444 tag -> topic rename: scope, owner naming, acceptance criteria |
 
 ## Requirements
 
