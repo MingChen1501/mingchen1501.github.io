@@ -51,8 +51,8 @@ Counting convention: raw `wc -l` per area; the E2E headline counts `test_*.py` l
 
 ## Follow-up refactor issues (from #290)
 
-1. #293 — shared post-card include for home/tag lists (duplicated card
-   markup in `_layouts/home.html` / `_layouts/tag.html`).
+1. #293 — shared post-card include for home/topic lists (duplicated card
+   markup in `_layouts/home.html` / `_layouts/topic.html`).
 2. #294 — implemented: orphan one-offs removed per owner decision
    (2026-10-21, delete all, no redirects) — `gift.html`, `fullmonth/`,
    and the two stale root PDFs; kept `assets/resume-tran-cong-minh.pdf`
