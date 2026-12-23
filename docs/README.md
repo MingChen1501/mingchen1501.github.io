@@ -56,7 +56,7 @@ sets, and the gate procedure live in the `spec-gate` skill
 | NFR | `requirements/nfr.md` | active | budgets and quality bars, each with its guard |
 | SRD | `requirements/srd.md` | stub (not needed yet) | stakeholder system requirements — no stakeholder |
 | SRS | `requirements/srs.md` | stub (not needed yet) | formal spec — behaviour pinned by tests |
-| Business rules | `requirements/business-rules.md` | stub (not needed yet) | domain policy — no rule-driven behaviour |
+| Business rules | `requirements/business-rules.md` | active | domain policy — topic taxonomy allowed keys and cardinality |
 | Use case | `requirements/use-case.md` | stub (not needed yet) | multi-actor flows — none |
 | Data dictionary | `requirements/data-dictionary.md` | active | front-matter field reference |
 
