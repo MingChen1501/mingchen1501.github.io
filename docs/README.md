@@ -97,11 +97,11 @@ sets, and the gate procedure live in the `spec-gate` skill
 
 | Type | Path | Status | Purpose |
 |---|---|---|---|
-| Test strategy | `testing/test-strategy.md` | active | two-layer guard strategy |
-| Test plan | `testing/test-plan.md` | active | per-change test selection |
-| Test cases | `testing/test-cases.md` | active | pointer to guards and ownership |
-| Test data | `testing/test-data.md` | active | fixtures and baselines inventory |
-| Traceability | `testing/traceability.md` | active | FR/NFR id to guard-file map |
+| Test strategy | `testing/test-strategy.md` | active | two-layer guard strategy, incl. #444 topic-rename layers |
+| Test plan | `testing/test-plan.md` | active | per-change test selection, incl. #444 topic-rename selection |
+| Test cases | `testing/test-cases.md` | active | pointer to guards and ownership, plus #444 planned cases |
+| Test data | `testing/test-data.md` | active | fixtures, baselines, and #444 topic test data |
+| Traceability | `testing/traceability.md` | active | FR/NFR id to guard-file map (#444 topic-rename delta) |
 | Test report | `testing/test-report.md` | stub (not needed yet) | point-in-time report — CI runs are the report |
 
 ## DevOps
