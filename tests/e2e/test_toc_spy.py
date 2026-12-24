@@ -1180,12 +1180,26 @@ def _settle_layout(page):
     """Wait out late image boxes before measuring heading positions.
 
     Aborted or slow images resize their boxes after load; any scroll
-    measured before that goes stale when the headings move. Waiting for
-    every image to finish keeps the scroll targets fresh.
+    measured before that goes stale when the headings move. `complete`
+    is already true for off-screen `loading="lazy"` images that have not
+    started fetching, so force them eager first: the blocked R2 images
+    then fail and settle before measurement instead of resizing mid-test
+    (Firefox scroll anchoring moved the page 13px on #451). Two frames
+    let the settled boxes lay out.
     """
+    page.evaluate(
+        """() => document.querySelectorAll('img[loading="lazy"]').forEach(
+          (img) => { img.loading = 'eager'; })"""
+    )
     page.wait_for_function(
-        "() => Array.from(document.images).every(i => i.complete)",
+        """() => Array.from(document.images).every(i => i.complete)
+          && !document.querySelector('img[loading="lazy"]')""",
         timeout=15_000,
+    )
+    page.evaluate(
+        """() => new Promise((resolve) => {
+          requestAnimationFrame(() => requestAnimationFrame(resolve));
+        })"""
     )
 
 
@@ -1556,10 +1570,7 @@ def _phone_page(browser, site_url, width, scheme="light"):
         else route.abort(),
     )
     page.goto(site_url.rstrip("/") + EN_LONG_POST, wait_until="load")
-    page.wait_for_function(
-        "() => Array.from(document.images).every(i => i.complete)",
-        timeout=15_000,
-    )
+    _settle_layout(page)
     return context, page
 
 
@@ -2043,10 +2054,7 @@ def _comments_phone_page(browser, site_url, width):
     # Playwright matches the most recently registered route first.
     test_giscus_comments._stub_giscus_client(page, [])
     page.goto(site_url.rstrip("/") + EN_LONG_POST, wait_until="load")
-    page.wait_for_function(
-        "() => Array.from(document.images).every(i => i.complete)",
-        timeout=15_000,
-    )
+    _settle_layout(page)
     return context, page
 
 
