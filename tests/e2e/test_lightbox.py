@@ -570,6 +570,18 @@ def test_axe_clean_with_the_overlay_open(built_site_url, browser):
         origin = urlparse(built_site_url).netloc
         scan.route("**/*", conftest.serve_local_and_r2_mirror)
         _open_first(scan, built_site_url, EN_POST)
+        # #451: `motion-pop` fades the dialog in from opacity 0.4 over
+        # 180ms. Scanning mid-fade reports the transient frame (~1.28:1),
+        # not the resting overlay (white on translucent black over the
+        # dark backdrop, > 4.5:1); slow engines can reach axe inside that
+        # window. Wait for the enter animations to finish before scanning.
+        scan.wait_for_function(
+            """() => document.getAnimations().every(
+              (animation) => animation.playState === 'finished')
+              && getComputedStyle(document.querySelector(
+                '.lightbox__dialog')).opacity === '1'""",
+            timeout=5_000,
+        )
         violations = _run_axe(scan)
     finally:
         context.close()
