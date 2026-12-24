@@ -21,6 +21,14 @@ Status: active. Owns the when-it-breaks playbook.
 - E2E guard red: reproduce with `python -m pytest tests/e2e/<file> -v`
   against a local build; browser tests reuse the shared build via
   `E2E_PREBUILT_SITE`.
+- Browser E2E install red (#421/#451): the smoke launch proves the
+  engine's OS libs; a failed smoke runs bounded `install-deps` twice
+  and then fails fast with the missing-library log. The apt cache is
+  keyed by runner `ImageOS`/`ImageVersion` + engine + Playwright
+  version, so an `ubuntu-latest` image migration starts with fresh debs
+  (never restore the old cross-image key). If a timed-out attempt
+  leaves an orphaned `apt-get`, the retry TERMs it only after verifying
+  PPID 1; no manual lock removal.
 - LHCI red: fetch the report artifact (`.lighthouseci/`, uploaded per
   `e2e.yml` run) and check which category regressed; images and
   render-blocking CSS are the usual suspects.
