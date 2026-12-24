@@ -41,9 +41,10 @@
   the upstream `_config_theme-dev.yml` CI build), matching the existing
   pattern. Topic-name discovery for dynamic lists uses
   `source | map: "topics" | join: "," | split: "," | uniq | sort`. A scalar
-  `topics:` value, an empty list, >4 keys, duplicates, or a key outside
-  `_data/topic_labels.yml` is invalid authored content and is guarded
-  (`test_topic_front_matter.py`).
+  `topics:` value, an empty list, >4 keys, duplicates, or a key that is
+  not a canonical pillar key in `_data/topic_labels.yml`
+  (`entry.pillar is True`; non-pillar label keys are rejected) is invalid
+  authored content and is guarded (`test_topic_front_matter.py`).
 
 ### 2. Data model and identifiers
 
@@ -79,7 +80,8 @@
 - Config/supporting surfaces renamed in the same change: `_config.yml`
   `minima.nav_pages` (`tags.md` -> `topics.md`), `_includes/header.html`
   Vietnamese path list (`vi/tags.md` -> `vi/topics.md`), `404.html` links and
-  labels, `sitemap.xml` layout checks, `README.md` authoring sections,
+  labels, `sitemap.xml` layout checks, root `AGENTS.md` skill pointer table
+  (`tags` -> `topics`), `README.md` authoring sections,
   `.opencode` skills/agents/front-matter reference, `.github` issue/PR
   templates and workflow comments, `lighthouserc*.json` URL
   (`/tags/` -> `/topics/`), `script/generate-thumbnails` comments, and
@@ -216,9 +218,10 @@ links keep one well-known destination:
 - New guards (required by FR-11..FR-15 / NFR-8):
   - `test_topic_front_matter.py` — every published and unpublished post in
     both collections has `topics:` as a non-empty 1–4 key list of unique
-    keys from `topic_labels.yml`; no post uses `tags:`; migration keeps
+    canonical pillar keys from `topic_labels.yml` (`entry.pillar is True`;
+    non-pillar label keys rejected); no post uses `tags:`; migration keeps
     values unchanged (including wedding pair and unpublished sample);
-    scalar/empty/duplicate/unknown keys fail.
+    scalar/empty/duplicate/unknown/non-pillar keys fail.
   - `test_topic_redirects.py` — every old URL in the map exists as a built
     redirect stub whose target is the exact new URL (EN vs VI correct,
     including `/tags/doi-song/` -> `/topics/life/`); no redirect chain/loop;
@@ -230,8 +233,12 @@ links keep one well-known destination:
     (`tag_labels`, `layout: tag`, `tag:`, `tags:`, `tag-label`,
     `post-tags`, `.tag-`, `/tags/`, `Tag:`, `>Tags<`, `tagged with`,
     `bài viết với tag`, `rel="tag"`), scoped to implementation files and
-    rendered pages and exempting the historical/migration documents listed
-    in section 5. It checks topic wording (`Topics`/`Chủ đề`) on nav,
+    rendered pages, including root `AGENTS.md` (its skill pointer table is
+    an active source surface even though the file is excluded from the
+    built site), and exempting the historical/migration/spec documents
+    listed in section 5 (immutable ADR-001..005, release notes,
+    point-in-time working notes, product/requirements specs, and ADR-006
+    itself). It checks topic wording (`Topics`/`Chủ đề`) on nav,
     home chips, post sidebar, indexes, pillar pages, 404 and titles.
 - Renamed guards (same behaviour, new vocabulary/paths):
   `test_tag_localization.py` -> `test_topic_localization.py`;
@@ -255,8 +262,11 @@ links keep one well-known destination:
   `test_post_counts.py`, `test_post_layout_markup.py`, `test_post_only_js.py`,
   `test_post_toc.py`, `test_reading_progress.py` (page paths),
   `test_reading_time.py`, `test_related_posts_fallback.py`,
-  `test_robots_sitemap_llms.py`, `test_seo_bilingual.py` (both feed sources
-  read `topics`, root feed override, sitemap/llms use `/topics/`),
+  `test_robots_sitemap_llms.py`, `test_same_day_post_order.py` (old
+  `/tags/ai-agent/` and `/vi/tags/ai-agent/` paths ->
+  `/topics/ai-agent/` and `/vi/topics/ai-agent/`), `test_seo_bilingual.py`
+  (both feed sources read `topics`, root feed override, sitemap/llms use
+  `/topics/`),
   `test_share_buttons.py` (page path if any), `test_sidebar_layout.py`,
   `test_small_text_legibility.py`, `test_stylesheet_cache_version.py`,
   `test_syntax_highlight_css.py`, `test_tap_targets.py`,

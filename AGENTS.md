@@ -79,7 +79,7 @@ doc group.
 
 | Need | Read |
 |---|---|
-| Write/edit a post, taxonomy page, front matter, tags, bilingual `lang`/`ref`, post URLs, comments, list sidebar | `jekyll-post` skill |
+| Write/edit a post, taxonomy page, front matter, topics, bilingual `lang`/`ref`, post URLs, comments, list sidebar | `jekyll-post` skill |
 | Add images, touch `assets/`, change asset caching/serving or lazy-load | `jekyll-assets` skill |
 | Verify before a PR: build, which guard test for which touch, leak check, CI | `jekyll-verify` skill |
 | Review a diff/PR: checklist, risk label, merge policy, English artifacts | `jekyll-review` skill |
