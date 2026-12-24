@@ -1,14 +1,19 @@
-"""Static guard for the E2E browser-install reliability policy (#421).
+"""Static guard for the E2E browser-install reliability policy (#421, #451).
 
 Pins the workflow contract: the slow layer is `playwright install
 --with-deps` (apt stalls of 10-40 min on warm caches), never the suite
 itself, so the workflow (1) skips apt on a Playwright cache hit, (2)
 proves the engine launches with a real headless smoke test before
 deciding about OS dependencies, and (3) fails fast with evidence
-otherwise. A missing pytest log (setup/install died first) warns, and
-the suite rollup pins the head SHA while failing closed.
+otherwise. The apt cache is scoped to the runner image
+(`ImageOS`/`ImageVersion`) so an OS/image upgrade cannot restore stale
+debs (#451), and orphaned `apt-get` lock holders are detected after
+trimming `ps` padding so the bounded retry can actually repair missing
+libs. A missing pytest log (setup/install died first) warns, and the
+suite rollup pins the head SHA while failing closed.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -86,6 +91,13 @@ def test_install_steps_release_lock_only_from_verified_upgraders():
         assert "-o comm=" in run and "-o args=" in run
         assert "kill -TERM" in run
         assert "kill -9" not in run
+        # `ps -o ppid=` pads with spaces; without trimming, an orphaned
+        # apt-get (PPID 1) fell through as "unknown holder", held the
+        # lock through the retry, and broke the repair path (#451).
+        assert re.search(
+            r"ps -p \"\$pid\" -o ppid=[^\n]*\|\s*tr -d '\[:space:\]'",
+            run,
+        ), f"{prefix} must trim `ps -o ppid=` before the PPID 1 check"
 
 
 def test_quiesce_step_disables_periodic_triggers_and_verifies():
@@ -117,6 +129,22 @@ def test_apt_package_cache_straddles_install():
     assert cache_with["path"] == "/var/cache/apt/archives/*.deb"
     assert "matrix.browser" in cache_with["key"]
     assert "playwright.outputs.version" in cache_with["key"]
+    # #451: an apt cache keyed only by browser + Playwright version
+    # restored 111 MB of stale ubuntu-24.04 debs on ubuntu-26.04. Pin
+    # both the key and its restore prefix to the resolved runner image.
+    image_step = _step("Resolve runner image (")
+    assert image_step.get("id") == "runner-image"
+    assert "ImageOS" in image_step["run"]
+    assert "ImageVersion" in image_step["run"]
+    image_at = [
+        s.get("name", "") for s in _steps()
+    ].index("Resolve runner image (#451)")
+    assert image_at < cache_at, "runner image must resolve before the apt cache"
+    assert "steps.runner-image.outputs.os" in cache_with["key"]
+    assert "steps.runner-image.outputs.version" in cache_with["key"]
+    restore_keys = cache_with.get("restore-keys", "")
+    assert "steps.runner-image.outputs.os" in restore_keys
+    assert "steps.runner-image.outputs.version" in restore_keys
     fix_step = _steps()[fix_at]
     assert fix_step.get("if") == "always()"
     assert "chown" in fix_step["run"]

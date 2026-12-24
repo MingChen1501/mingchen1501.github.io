@@ -647,14 +647,20 @@ without a `bundle` executable they skip themselves with an explicit reason.
   unattended-upgrades/apt-daily up front — never kill -9 a running
   apt); a dead attempt re-stops the periodic workers and TERMs the
   lock holder only after identifying it by full command line as an
-  unattended-upgrades worker, never unknown processes — so a red reads
+  unattended-upgrades worker or an orphaned `apt-get` (PPID 1), never
+  unknown processes — so a red reads
   as mirror stall (~360 s attempts) vs lock contention; the 117 MB of
-  webkit system debs (measured) is cached per engine + Playwright
-  version at `/var/cache/apt/archives/*.deb` (glob: finished debs
-  only — partial downloads and lock files stay out, so root-owned
-  partials can never break the save; restored before install, saved
-  post-job, with a final always-run ownership fix), with the mirror
-  path as the slow-but-correct fallback on cache miss;
+  webkit system debs (measured) is cached per runner image (`ImageOS`
+  + `ImageVersion`) + engine + Playwright version at
+  `/var/cache/apt/archives/*.deb` (glob: finished debs only — partial
+  downloads and lock files stay out, so root-owned partials can never
+  break the save; restored before install, saved post-job, with a final
+  always-run ownership fix), with the mirror path as the slow-but-correct
+  fallback on cache miss. Scoping the key and its restore prefix to the
+  runner image prevents stale debs from an older image (e.g.
+  ubuntu-24.04 restored on ubuntu-26.04, #451), and the orphaned
+  `apt-get` lock-holder check trims `ps`-padded PPIDs so the bounded
+  retry can actually repair a timed-out attempt;
 - `Lighthouse CI (desktop)` (`lighthouserc.json`, `preset: desktop`) and
   `Lighthouse CI (mobile)` (`lighthouserc.mobile.json`, default mobile
   emulation, `numberOfRuns: 3` with median assertion) — both served from

@@ -206,6 +206,17 @@ jobs:
       - name: Resolve Playwright version
         id: playwright
         run: echo "version=$(python -m pip show playwright | awk '/^Version:/ {print $2}')" >> "$GITHUB_OUTPUT"
+      - name: Resolve runner image (#451)
+        id: runner-image
+        # Hosted-runner OS/image upgrades rotate apt package versions:
+        # the old `Linux-apt-webkit-1.64.0` key restored 111 MB of stale
+        # ubuntu-24.04 debs on the ubuntu-26.04 image (run 51413361658).
+        # Capture the default runner identity vars once so the apt cache
+        # key (and its restore prefix) is scoped to this exact image.
+        run: |
+          echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "version=${ImageVersion:-unknown}" >> "$GITHUB_OUTPUT"
+          echo "runner image: ${ImageOS:-unknown} ${ImageVersion:-unknown}"
       - name: Prepare apt package cache dir (#421)
         # actions/cache restores as the runner user, but apt writes
         # root-owned files here — take ownership first so restore and
@@ -219,18 +230,20 @@ jobs:
         # download every job cannot win. Cache only finished *.deb files
         # (glob: partial/ downloads and lock files stay out, so root-
         # owned partials can never break the save with a tar permission
-        # error — dispatch #1 lesson) keyed per engine + Playwright
-        # version (restore-keys span version bumps, debs barely change);
-        # a cache miss falls back to the old mirror path (slow but
-        # correct). actions/cache restores here and saves in its
-        # post-step. ~117 MB for webkit, far less for the other engines
-        # — well within the 10 GB repo cache budget.
+        # error — dispatch #1 lesson) keyed per runner image + engine +
+        # Playwright version (restore-keys span Playwright version bumps
+        # within the same image, debs barely change, but never across
+        # runner image/OS upgrades — #451); a cache miss falls back to
+        # the old mirror path (slow but correct). actions/cache restores
+        # here and saves in its post-step. ~117 MB for webkit, far less
+        # for the other engines — well within the 10 GB repo cache
+        # budget.
         uses: actions/cache@v6
         with:
           path: /var/cache/apt/archives/*.deb
-          key: ${{ runner.os }}-apt-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
+          key: ${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ steps.runner-image.outputs.version }}-apt-${{ matrix.browser }}-${{ steps.playwright.outputs.version }}
           restore-keys: |
-            ${{ runner.os }}-apt-${{ matrix.browser }}-
+            ${{ runner.os }}-${{ runner.arch }}-${{ steps.runner-image.outputs.os }}-${{ steps.runner-image.outputs.version }}-apt-${{ matrix.browser }}-
       - name: Cache Playwright browsers
         id: playwright-cache
         uses: actions/cache@v6
@@ -327,7 +340,9 @@ jobs:
               for pid in $holder; do
                 comm=$(ps -p "$pid" -o comm= 2>/dev/null || true)
                 args=$(ps -p "$pid" -o args= 2>/dev/null || true)
-                ppid=$(ps -p "$pid" -o ppid= 2>/dev/null || true)
+                # `ps -o ppid=` pads with spaces; trim before the PPID 1
+                # orphan check or an orphaned apt-get slips through (#451).
+                ppid=$(ps -p "$pid" -o ppid= 2>/dev/null | tr -d '[:space:]' || true)
                 if [ -z "$comm" ]; then
                   echo "lock holder PID $pid already exited."
                   continue
@@ -448,7 +463,9 @@ jobs:
               for pid in $holder; do
                 comm=$(ps -p "$pid" -o comm= 2>/dev/null || true)
                 args=$(ps -p "$pid" -o args= 2>/dev/null || true)
-                ppid=$(ps -p "$pid" -o ppid= 2>/dev/null || true)
+                # `ps -o ppid=` pads with spaces; trim before the PPID 1
+                # orphan check or an orphaned apt-get slips through (#451).
+                ppid=$(ps -p "$pid" -o ppid= 2>/dev/null | tr -d '[:space:]' || true)
                 if [ -z "$comm" ]; then
                   echo "lock holder PID $pid already exited."
                   continue
