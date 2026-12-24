@@ -75,13 +75,16 @@ here.
   - `test_scoped_active_sources_have_no_stale_tag_taxonomy_tokens` —
     scans scoped active sources (ADR-006 §2: data, layouts, includes,
     config, header/404, sitemap/llms/feeds, Lighthouse configs,
-    README/author templates, `.opencode`, `.github` templates/workflows,
-    script comments, current docs/tests; `AGENTS.md` pending the
-    cross-owner item in traceability) for the stale identifiers/copy in
-    ADR-006 §6 (`tag_labels`, `layout: tag`, `tag:`, `tags:`,
-    `tag-label`, `post-tags`, `.tag-`, `/tags/`, `Tag:`, `>Tags<`,
+    README/author templates, root `AGENTS.md` skill pointer table,
+    `.opencode`, `.github` templates/workflows, script comments, current
+    docs/tests; root `AGENTS.md` is an active source surface even though it
+    is excluded from the built site per FR-9) for the stale
+    identifiers/copy in ADR-006 §6 (`tag_labels`, `layout: tag`, `tag:`,
+    `tags:`, `tag-label`, `post-tags`, `.tag-`, `/tags/`, `Tag:`, `>Tags<`,
     `tagged with`, `bài viết với tag`, `rel="tag"`), with explicit
-    exemptions for historical/migration/spec records per ADR-006 §5.
+    exemptions per ADR-006 §5 (immutable ADR-001..005, release notes,
+    point-in-time working notes, product/requirements specs, and ADR-006
+    itself).
   - `test_rendered_taxonomy_surfaces_use_topic_and_chu_de` — built nav,
     home chips, post sidebar heading, `/topics/` and `/vi/topics/`
     indexes, four EN+VI pillar pages, 404, page titles/meta descriptions
@@ -100,36 +103,48 @@ here.
 ### Renamed guards (same behaviour, topic names/paths)
 
 - `tests/e2e/test_topic_localization.py` (renamed from
-  `test_tag_localization.py`): `test_topic_labels_is_the_single_source_of_truth`,
+  `test_tag_localization.py`, 14 functions):
+  `test_topic_labels_is_the_single_source_of_truth`,
   `test_english_life_page_replaces_doi_song_with_a_redirect`,
   `test_vietnamese_doi_song_page_keeps_slug_with_localized_title`,
   `test_post_taxonomy_keeps_the_canonical_doi_song_key`,
   `test_topic_label_partial_is_the_single_source_of_truth`,
+  `test_topic_index_pages_keep_their_direct_label_read`,
+  `test_topic_label_partial_renders_labels_and_falls_back_to_the_key`,
+  `test_english_life_page_renders_and_old_url_redirects`,
+  `test_vietnamese_doi_song_page_renders_localized_label`,
   `test_post_chips_link_the_topic_page_of_the_current_language`,
   `test_topic_hreflang_pairs_english_life_with_vietnamese_doi_song`,
   `test_sitemap_lists_life_and_not_the_old_url`,
+  `test_technical_topics_are_unchanged_in_both_languages`,
   `test_feeds_never_list_topic_page_urls`.
 - `tests/e2e/test_topic_index_descriptions.py` (renamed from
-  `test_tag_index_descriptions.py`):
+  `test_tag_index_descriptions.py`, 6 functions):
+  `test_every_pillar_has_a_one_line_description_per_language`,
+  `test_descriptions_reuse_the_topic_page_copy_without_drift`,
   `test_topic_indexes_render_descriptions_from_topic_labels_yml`,
   `test_english_index_lists_the_published_descriptions`,
   `test_vietnamese_index_lists_the_published_descriptions`,
   `test_topic_index_chips_and_urls_are_unchanged`.
-- `tests/e2e/test_pillar_topics.py` (renamed from `test_pillar_tags.py`):
-  `test_topic_labels_declares_pillar_and_order_per_topic`,
+- `tests/e2e/test_pillar_topics.py` (renamed from `test_pillar_tags.py`,
+  9 functions): `test_topic_labels_declares_pillar_and_order_per_topic`,
   `test_topic_label_partial_returns_curation_metadata`,
   `test_sidebar_renders_only_pillars_capped_at_six`,
   `test_topic_indexes_are_data_driven_with_more_topics_group`,
   `test_sidebar_lists_pillars_in_order_with_all_topics_link`,
+  `test_topic_indexes_list_pillars_in_order_without_more_group`,
   `test_brand_new_topics_reach_the_more_topics_group`,
-  `test_sidebar_cap_binds_at_six_pillars` (plus phone-width no-overflow
-  case).
+  `test_sidebar_cap_binds_at_six_pillars`,
+  `test_capped_sidebar_has_no_overflow_at_phone_widths`.
 - `tests/e2e/test_multi_topic_posts.py` (renamed from
-  `test_multi_tag_posts.py`):
+  `test_multi_tag_posts.py`, 10 functions):
   `test_layout_unions_every_topic_in_the_pages_language`,
   `test_layout_latest_section_excludes_related_and_current`,
   `test_sidebar_topic_groups_key_off_membership`,
   `test_topic_pages_key_off_membership`,
+  `test_chip_list_wraps_two_chips_plus_counts`,
+  `test_en_multi_topic_post_unions_both_topics`,
+  `test_vi_multi_topic_post_unions_both_topics`,
   `test_multi_topic_post_appears_on_both_topic_pages`,
   `test_multi_topic_post_renders_two_chips`,
   `test_two_chips_fit_at_320px`.
@@ -150,6 +165,24 @@ here.
   `test_post_layout_markup.py` (reads `topics`, topic pages
   `layout: topic`/`topic:`), `test_post_counts.py` (topic page intro
   count copy), `test_related_posts_fallback.py` (union over `topics`).
+- Rendering/ordering: `test_reading_time.py` (cases move to
+  `/topics/life/`, `/topics/backend-production/`, `/vi/topics/doi-song/`,
+  `/vi/topics/backend-production/`; layout `_layouts/topic.html`; label
+  `lang=topic_lang`; functions
+  `test_post_header_renders_reading_time_from_page_content`,
+  `test_list_layouts_render_reading_time_from_full_post_content`,
+  `test_list_layouts_keep_the_page_language_for_the_label`,
+  `test_post_page_shows_a_localized_reading_time_of_at_least_one_minute`,
+  `test_list_and_post_page_agree_on_the_reading_time`),
+  `test_same_day_post_order.py`
+  (`test_built_topic_pages_list_newer_same_day_post_first` moves to
+  `/topics/ai-agent/` and `/vi/topics/ai-agent/`;
+  `test_no_duplicate_effective_timestamps_within_a_language`,
+  `test_same_day_pairs_follow_true_publish_order`,
+  `test_built_home_lists_newer_same_day_post_first`,
+  `test_built_feeds_emit_newer_same_day_entry_first`,
+  `test_built_sitemap_emits_newer_same_day_post_first` keep their
+  ordering assertions).
 - Naming/copy: `test_post_chrome_i18n.py`
   (`test_post_sidebar_topics_heading_matches_the_page_language`: EN
   `Topics`, VI `Chủ đề`), `test_404.py`

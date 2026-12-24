@@ -13,11 +13,11 @@ and function names are in `testing/test-cases.md`.
 |---|---|---|
 | FR-1 | `test_i18n.py`, `test_lang_switcher.py`, `test_post_chrome_i18n.py` | Unchanged bilingual contract; `test_i18n.py` updates its front-matter field to `topics:` and topic-page paths/copy. |
 | FR-2 | `test_topic_localization.py` (renamed from `test_tag_localization.py`), `test_topic_index_descriptions.py` (renamed from `test_tag_index_descriptions.py`), `test_pillar_topics.py` (renamed from `test_pillar_tags.py`) | Same guards under topic names: `_data/topic_labels.yml` schema/labels/slugs/descriptions/curation, canonical keys in both languages, localized labels/slugs per page language. |
-| FR-3 | `test_sidebar_layout.py`, `test_home_topic_chips.py` (renamed from `test_home_tag_chips.py`), `test_list_thumbnails.py`, `test_pillar_topics.py`, `test_multi_topic_posts.py` | Shared post cards, home chips and curated pillar sidebar rows (`pillar: true`, order, cap 6, `All topics`/`Tất cả chủ đề` links) keep behaviour with `/topics/` links in the current language. |
+| FR-3 | `test_sidebar_layout.py`, `test_home_topic_chips.py` (renamed from `test_home_tag_chips.py`), `test_list_thumbnails.py`, `test_pillar_topics.py`, `test_multi_topic_posts.py`, `test_reading_time.py`, `test_same_day_post_order.py` | Shared post cards, home chips and curated pillar sidebar rows (`pillar: true`, order, cap 6, `All topics`/`Tất cả chủ đề` links) keep behaviour with `/topics/` links in the current language; post cards/list pages keep localized reading-time labels (`topic_lang`, `/topics/` paths) and same-day newest-first ordering on home/topic lists. |
 | FR-4 | `test_giscus_comments.py`, `test_comments.py`, `test_comments_markup.py` | Unchanged. |
-| FR-5 | `test_robots_sitemap_llms.py`, `test_seo_bilingual.py`, `test_topic_localization.py`, `test_topic_redirects.py` **[new]** | Expected QA interpretation after #444 (see wording note below): feeds list post URLs only, with `<category>` terms read from `post.topics` (canonical keys; root `/feed.xml` plus `vi/feed.xml`); `sitemap.xml` lists the new `/topics/` + `/vi/topics/` indexes and the four EN+VI pillar pages with alternates; `llms.txt` keeps its page+post scope (new topic indexes, not pillar pages); old `/tags/...` redirect stubs are excluded from sitemap, llms, and both feeds. |
+| FR-5 | `test_robots_sitemap_llms.py`, `test_seo_bilingual.py`, `test_topic_localization.py`, `test_topic_redirects.py` **[new]** | Aligned with fixed FR-5 wording (#453): feeds list post URLs only, with `<category>` terms read from `post.topics` (canonical keys; root `/feed.xml` plus `vi/feed.xml`); `sitemap.xml` lists the new `/topics/` + `/vi/topics/` indexes and the four EN+VI pillar pages with alternates; `llms.txt` keeps its page+post scope (new topic indexes, not pillar pages); only old `/tags/...` redirect stubs are excluded from sitemap, llms, and both feeds. |
 | FR-6 | `test_lightbox.py`, `test_copy_code.py`, `test_lazy_load_images.py` | Unchanged. |
-| FR-7 | `test_pagination.py`, `test_resume_h1.py`, `test_about_privacy.py` | Existing guards; migration must keep post counts/pagination and every published VI post on exactly one hand-paginated VI page (`test_post_counts.py` also reads front matter). |
+| FR-7 | `test_pagination.py`, `test_resume_h1.py`, `test_about_privacy.py`, `test_reading_time.py`, `test_same_day_post_order.py` | Existing guards; migration must keep post counts/pagination and every published VI post on exactly one hand-paginated VI page (`test_post_counts.py` also reads front matter); list/post reading-time figures agree and same-day newest-first order holds on rendered home/topic pages (`/topics/ai-agent/` and `/vi/topics/ai-agent/` on topic pages). |
 | FR-8 | `test_site_utils.py` (+ `docs/architecture/javascript.md`) | Unchanged. |
 | FR-9 | `test_excluded_paths.py` | Unchanged: `AGENTS.md`, `.opencode/`, `tests/`, `script/`, `docs/` still never ship. |
 | FR-10 | `test_lang_switch_fragment.py`, `test_about_privacy.py` | Unchanged. |
@@ -48,32 +48,20 @@ and function names are in `testing/test-cases.md`.
   atomic implementation PR; no guard deletion or relaxed assertion.
 - **FR-15 / ADR-006 §1+§6 guard precision:** FR-11/FR-15 and the product
   spec require every post `topics:` entry to be a canonical pillar key.
-  `test_topic_front_matter.py` therefore validates against
-  `{key for key, entry in topic_labels.yml.items() if entry.pillar is True}`,
+  ADR-006 §1/§6 now pin canonical pillar keys (`entry.pillar is True`;
+  non-pillar label keys rejected). `test_topic_front_matter.py` validates
+  against `{key for key, entry in topic_labels.yml.items() if entry.pillar is True}`,
   not every key present in the labels file; a synthetic `pillar: false`
-  label key must be rejected. ADR-006 §1/§6 wording ("keys from
-  `topic_labels.yml`") should be tightened by the architect to say
-  pillar key.
-- **FR-5 wording vs FR-12/NFR-8/ADR-006 §3:** `fr.md` FR-5 currently
-  reads as if "topic-page URLs never enter feeds, sitemap, or llms".
-  QA's binding traceability expectation is the FR-5 row above: feed
-  entries are post URLs only (no topic-page URLs); `sitemap.xml` **does**
-  list the new topic indexes and pillar pages (FR-12/NFR-8/ADR-006 §3);
-  `llms.txt` lists only the new topic indexes, not pillar pages; only the
-  old `/tags/...` redirect stubs are excluded everywhere. Business-analyst
-  wording clarification remains for the spec-reviewer gate.
-
-## Open cross-role items (not qa-lead-owned; spec-reviewer gate)
-
-- **Architect — `schema-spec.md` cross-reference:**
-  `docs/technical/schema-spec.md:17-18` points topic-page front matter
-  keys to `architecture/content-pipeline.md`, but the explicit
-  `layout: topic`, `topic: <key>`, `ref: topic-<key>` contract lives in
-  `docs/architecture/data-model.md:52-53` and ADR-006 §2. Architect
-  should point the cross-reference at `data-model.md` (or add the keys
-  to `content-pipeline.md`) so the contract has one home.
-- **Architect — `AGENTS.md` surface item:** ADR-006 §2 lists README and
-  `.opencode` but omits root `AGENTS.md` (its skill pointer table names
-  `tags`). Either add `AGENTS.md` to the rename scope and to the
-  `test_topic_surfaces.py` scan, or record why it is out of scope for the
-  implementation PR.
+  label key must be rejected.
+- **FR-5 wording (resolved #453):** `fr.md` FR-5 now matches the FR-5 row
+  above and FR-12/NFR-8/ADR-006 §3: feed entries are post URLs only with
+  `<category>` terms from `post.topics`; `sitemap.xml` lists the new topic
+  indexes and pillar pages with alternates; `llms.txt` keeps its page+post
+  scope and lists only the new topic indexes; only old `/tags/...` redirect
+  stubs are excluded everywhere.
+- **Cross-role alignment:** ADR-006 §2/§6 include root `AGENTS.md` in the
+  rename scope and `test_topic_surfaces.py` source scan (it is an active
+  source surface even though FR-9 excludes it from the built site), with
+  the historical/spec exemptions in ADR-006 §5; `technical/schema-spec.md`
+  points topic-page front matter (`layout: topic`, `topic: <key>`,
+  `ref: topic-<key>`) to `architecture/data-model.md` + ADR-006 §2.
