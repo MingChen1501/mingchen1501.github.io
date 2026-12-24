@@ -15,7 +15,7 @@ owned by `requirements/data-dictionary.md`, structural role by
   kept in sync by hand (header comment in the file). Post front matter owns
   `topics:` (`requirements/data-dictionary.md`); topic page front matter
   (`layout: topic`, `topic: <key>`, `ref: topic-<key>`) lives in
-  `architecture/content-pipeline.md`.
+  `docs/architecture/data-model.md` (with ADR-006 §2).
 - `image_hosts.yml` (#439): `{ scheme: https, public_base_url,
   object_key_prefix, thumbnail_suffix, allowed_hosts, allowed_path_prefixes }`
   for the Cloudflare R2 article-image host; single source for
