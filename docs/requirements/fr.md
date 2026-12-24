@@ -34,13 +34,15 @@ the ADR.
   Guards: `test_giscus_comments.py`, `test_comments.py`,
   `test_comments_markup.py`.
 - FR-5 Feeds and discovery: Atom feed (EN `/feed.xml`, VI `/vi/feed.xml`),
-  sitemap with hreflang alternates, `llms.txt`. After #444 feed entries
-  remain the post URLs and their category terms resolve from `topics`;
-  sitemap/llms expose only the new `/topics/` URLs (and post/page URLs);
-  old `/tags/...` redirect stubs and topic-page URLs never enter feeds,
-  sitemap, or llms. Guards: `test_robots_sitemap_llms.py`,
-  `test_seo_bilingual.py`, `test_topic_localization.py`,
-  `test_topic_redirects.py` **[new]**.
+  sitemap with hreflang alternates, `llms.txt`. After #444 feeds list post
+  URLs only (no topic-page URLs) and their `<category>` terms resolve from
+  `post.topics` canonical keys; `sitemap.xml` lists the new topic indexes
+  (`/topics/`, `/vi/topics/`) and the four EN + four VI pillar pages with
+  language alternates; `llms.txt` keeps its page+post scope and lists the
+  new topic indexes only (layout `page` scope, not pillar pages); only old
+  `/tags/...` redirect stubs are excluded from feeds, sitemap, and llms.
+  Guards: `test_robots_sitemap_llms.py`, `test_seo_bilingual.py`,
+  `test_topic_localization.py`, `test_topic_redirects.py` **[new]**.
 - FR-6 Reader tools: theme toggle, lazy images, lightbox, copy-code,
   reading progress, share intents. Guards: `test_lightbox.py`,
   `test_copy_code.py`, `test_lazy_load_images.py`.
