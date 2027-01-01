@@ -1,7 +1,7 @@
 # ADR-006: Rename the tag taxonomy to topic (front matter, URLs, templates)
 
-- Status: proposed (T3; owner accepts `proposed -> accepted` before the
-  implementation PR merges)
+- Status: accepted (2027-01-02; owner accepted `proposed -> accepted` per the
+  issue #444 decision; T3 implementation PR gate satisfied)
 - Date: 2026-12-24
 - Context: #444 owner decision (2026-12-23): rename **everything** from the
   4-pillar "tag" taxonomy to "topic" — concept, front matter key, pages and

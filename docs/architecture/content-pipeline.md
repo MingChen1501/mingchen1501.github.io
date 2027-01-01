@@ -148,7 +148,7 @@ no build-time `loading="lazy"`.
   (2.4MB), and the two stale root PDFs; kept the live resume PDF.
 - I18n switches and `vi_posts` nil-guards are scattered, not hoisted
   (no issue filed; below the #293-#297 bar, noted for the next audit).
-- #444 (ADR-006, proposed) renames every taxonomy identifier/word and moves
+- #444 (ADR-006, accepted) renames every taxonomy identifier/word and moves
   topic URLs under `/topics/`; the implementation must keep the nil-guard
   pattern and the guard/redirect mapping in that ADR in sync.
 
