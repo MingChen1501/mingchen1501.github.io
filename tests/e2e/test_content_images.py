@@ -43,7 +43,7 @@ Guarded here:
 - (built HTML) every ``.post-content`` image has numeric ``width``/``height``,
   every ``img[title]`` sits inside a ``<blockquote>``, the long post renders
   ``figure.post-figure`` + ``figcaption``, and every ``ul.post-list > li`` on
-  the home / Vietnamese home / img_tag pages contains exactly one fixed-size
+  the home / Vietnamese home / topic pages contains exactly one fixed-size
   thumbnail (the #226 ``post-thumb`` variant, never a full-size original).
 """
 
@@ -220,7 +220,7 @@ def test_home_list_prefers_description_over_raw_excerpt():
     card = _read(REPO_ROOT / "_includes" / "post-card.html")
     desc = card.index("{{ include.post.description")
     excerpt = card.index("{{ include.post.excerpt }}")
-    # The description branch comes first (the img_tag list renders this same
+    # The description branch comes first (the topic list renders this same
     # card); the raw excerpt survives only as the fallback for
     # pre-taxonomy posts.
     assert desc < excerpt, (
