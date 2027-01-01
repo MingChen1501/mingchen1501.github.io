@@ -1,13 +1,13 @@
 """Guards for #148: secondary UI text is readable on small screens.
 
-A reader-UX audit follow-up (#112, P2): sidebar blocks, tag chips and the
+A reader-UX audit follow-up (#112, P2): sidebar blocks, topic chips and the
 language switcher rendered at 14px (`$small-font-size`), which is hard to read
 as grey-on-white text on phones.
 
 Acceptance guarded here (risk-low, SCSS-only, no markup changes):
 
-- at 360px the sidebar base text, the sidebar meta/count rows, the tag chips,
-  the tag index topic summaries (#341) and the language switcher all render
+- at 360px the sidebar base text, the sidebar meta/count rows, the topic chips,
+  the topic index topic summaries (#341) and the language switcher all render
   at >= 15px effective size (browser);
 - at desktop width the hierarchy is unchanged: the sidebar base, the chips
   and the language pill still render at 14px (browser);
@@ -38,14 +38,14 @@ PHONE_WIDTH = 360
 DESKTOP_WIDTH = 1280
 
 # Selectors measured on the home list: the sidebar shell, a highlight title
-# (inherits the sidebar base), the dimmed highlight date, a collapsed tag-row
+# (inherits the sidebar base), the dimmed highlight date, a collapsed topic-row
 # count, a home list chip and the header language pill.
 PHONE_SELECTORS = [
     "aside.site-sidebar",
     "a.sidebar-post__title",
     "time.sidebar-post__meta",
-    ".sidebar-tag__summary .tag-index__count",
-    "a.tag-chip",
+    ".sidebar-topic__summary .topic-index__count",
+    "a.topic-chip",
     "a.lang-switcher",
 ]
 
@@ -90,7 +90,7 @@ def _px(value):
 def test_desktop_bases_still_use_the_small_font_size():
     """The lift is mobile-only: desktop keeps its 14px hierarchy."""
     head, _ = _split_legibility_block(conftest.custom_styles_text())
-    for selector in (".post-sidebar", ".tag-chip", ".lang-switcher"):
+    for selector in (".post-sidebar", ".topic-chip", ".lang-switcher"):
         # The first `}` after the opening brace may close a nested `&:hover`
         # block, but the base declarations (including the font size) always
         # come first, so they are inside the captured group either way.
@@ -121,17 +121,17 @@ def test_mobile_block_raises_the_secondary_text():
         tail,
     ), "the sidebar meta must render 15px with line-height 1.5 on phones"
     assert re.search(
-        r"\.tag-index__count\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.5;",
+        r"\.topic-index__count\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.5;",
         tail,
-    ), "the tag counts must render 15px with line-height 1.5 on phones"
+    ), "the topic counts must render 15px with line-height 1.5 on phones"
     assert re.search(
-        r"\.tag-index__desc\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.5;",
+        r"\.topic-index__desc\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.5;",
         tail,
-    ), "the tag index topic summaries must render 15px with line-height 1.5 on phones (#341)"
+    ), "the topic index topic summaries must render 15px with line-height 1.5 on phones (#341)"
     assert re.search(
-        r"\.tag-chip\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.6;",
+        r"\.topic-chip\s*\{[^}]*font-size: 15px;[^}]*line-height: 1\.6;",
         tail,
-    ), "the tag chips must render 15px with line-height 1.6 on phones"
+    ), "the topic chips must render 15px with line-height 1.6 on phones"
     assert re.search(
         r"\.lang-switcher\s*\{[^}]*font-size: 15px;",
         tail,
@@ -193,24 +193,24 @@ def test_secondary_text_meets_the_minimum_at_360px(built_site_url, browser):
             )
 
 
-def test_tag_index_summaries_meet_the_minimum_at_360px(built_site_url, browser):
-    """The tag index topic summaries (#341) read at >= 15px on phones.
+def test_topic_index_summaries_meet_the_minimum_at_360px(built_site_url, browser):
+    """The topic index topic summaries (#341) read at >= 15px on phones.
 
     The one-line descriptions (#140/#157) are dimmed sentence text, the same
     category as the count rows the #148 lift already covers — but they were
-    added after that lift and stayed at the 14px desktop size. The tag index
+    added after that lift and stayed at the 14px desktop size. The topic index
     pages use `layout: page` (no sidebar), so this opens them directly instead
     of reusing `_open`'s sidebar wait.
     """
-    selectors = ["a.tag-chip", ".tag-index__count", ".tag-index__desc"]
-    for path in ("/tags/", "/vi/tags/"):
+    selectors = ["a.topic-chip", ".topic-index__count", ".topic-index__desc"]
+    for path in ("/topics/", "/vi/topics/"):
         with _viewport(browser, built_site_url, PHONE_WIDTH) as page:
             response = page.goto(f"{built_site_url}{path}", wait_until="load")
             assert response is not None and response.status == 200, (
                 f"{path} did not load "
                 f"(status {response.status if response else 'none'})"
             )
-            page.wait_for_selector(".tag-index", state="attached", timeout=10_000)
+            page.wait_for_selector(".topic-index", state="attached", timeout=10_000)
             measured = page.evaluate(_MEASURE_JS, selectors)
             for selector in selectors:
                 entry = measured[selector]
@@ -227,7 +227,7 @@ def test_desktop_hierarchy_is_unchanged(built_site_url, browser):
     """Above the mobile breakpoint the secondary text stays 14px."""
     expected = {
         "aside.site-sidebar": 14,
-        "a.tag-chip": 14,
+        "a.topic-chip": 14,
         "a.lang-switcher": 14,
     }
     with _viewport(browser, built_site_url, DESKTOP_WIDTH) as page:

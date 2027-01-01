@@ -1,0 +1,82 @@
+---
+layout: base
+---
+{%- assign topic_name = page.topic -%}
+{%- comment -%}
+  Language-aware topic page (#93): English pillars filter the English-only
+  `site.posts`; Vietnamese pillars (`/vi/topics/<topic>/`) filter
+  `site.vi_posts`. `topic_base` keeps the chips and the back link inside the
+  page's language.
+{%- endcomment -%}
+{%- assign topic_lang = page.lang | default: site.lang | default: 'en' -%}
+{%- comment -%}
+  `site.vi_posts` is nil when the collection is undefined (e.g. the upstream
+  `_config_theme-dev.yml` CI build, which must keep passing); degrade to an
+  empty list instead of crashing `sort` on nil.
+{%- endcomment -%}
+{%- assign topic_vi_source = site.vi_posts -%}
+{%- if topic_vi_source == nil -%}
+  {%- assign topic_vi_source = "" | split: "" -%}
+{%- endif -%}
+{%- if topic_lang == 'vi' -%}
+  {%- assign date_format = site.minima.date_format | default: "%b %-d, %Y" -%}
+  {%- assign topic_posts = topic_vi_source | where_exp: "topic_post", "topic_post.topics contains topic_name" | sort: "date" | reverse -%}
+  {%- assign topic_base = '/vi/topics/' -%}
+{%- else -%}
+  {%- assign date_format = "%b %-d, %Y" -%}
+  {%- assign topic_posts = site.posts | where_exp: "topic_post", "topic_post.topics contains topic_name" | sort: "date" | reverse -%}
+  {%- assign topic_base = '/topics/' -%}
+{%- endif -%}
+{%- comment -%}
+  Display label and URL slug via the shared `_includes/topic-label.html`
+  (#129, #175): "Life" / `/topics/life/` on English pages, "Đời sống" /
+  `/vi/topics/doi-song/` on Vietnamese ones; technical topics keep their English
+  label and slug in both. Unknown keys degrade to the canonical topic key.
+{%- endcomment -%}
+{%- include topic-label.html key=topic_name lang=topic_lang -%}
+
+{%- comment -%}
+  Same two-column shell as the home list (#58): `.site-main` keeps this topic's
+  list, `.site-sidebar` renders the shared `_includes/site-sidebar.html` after
+  it in the DOM (single column below the desktop breakpoint).
+{%- endcomment -%}
+<div class="topic-page">
+  <div class="site-layout">
+    <div class="site-main">
+      <h1 class="page-heading">{{ topic_label | default: page.title | default: topic_name | escape }}</h1>
+
+      {{ content }}
+
+      <p class="topic-page__intro">
+        {%- comment -%}
+          Localized singular/plural (#149): English inflects ("1 post" /
+          "N posts"); Vietnamese nouns do not inflect, so "N bài viết"
+          already reads correctly for N = 1.
+        {%- endcomment -%}
+        {% if topic_lang == 'vi' %}{{ topic_posts | size }} bài viết với chủ đề{% else %}{{ topic_posts | size }} post{% if topic_posts.size != 1 %}s{% endif %} in topic{% endif %}
+        <a class="topic-chip" href="{{ topic_base | append: topic_slug | append: '/' | relative_url }}">{{ topic_label | escape }}</a>
+      </p>
+
+      {%- if topic_posts.size > 0 -%}
+      <ul class="post-list">
+        {%- for post in topic_posts -%}
+        {%- comment -%}
+          Post card (#293): the single shared `_includes/post-card.html` —
+          the same card the home list renders. Topic cards keep no chips
+          (`show_topics=false`), as before: no visual change.
+        {%- endcomment -%}
+        {%- include post-card.html post=post lang=topic_lang show_topics=false -%}
+        {%- endfor -%}
+      </ul>
+      {%- endif -%}
+
+      <p class="topic-page__back">
+        <a href="{{ topic_base | relative_url }}">&larr; {% if topic_lang == 'vi' %}Tất cả chủ đề{% else %}All topics{% endif %}</a>
+      </p>
+    </div>
+
+    <aside class="site-sidebar" aria-label="{% if topic_lang == 'vi' %}Bài nổi bật và chủ đề{% else %}Featured posts and topics{% endif %}">
+      {%- include site-sidebar.html -%}
+    </aside>
+  </div>
+</div>

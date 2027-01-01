@@ -16,7 +16,7 @@ body:
 
         Field contract: `article-title` and `slug` become the post identity (`ref`,
         file names); `primary-language` selects which draft is written first;
-        `tags` must come from the 4 content pillars only; `description` becomes the
+        `topics` must come from the 4 content pillars only; `description` becomes the
         SEO meta description (120-155 characters); `body-outline` is the draft source;
         `images` lists issue-upload handoff URLs that the worker mirrors into
         `assets/img/` and publishes as Cloudflare R2 URLs; `publish-date` schedules
@@ -54,10 +54,10 @@ body:
       required: true
 
   - type: dropdown
-    id: tags
+    id: topics
     attributes:
-      label: Tags
-      description: Pick 1-4 tags from the 4 content pillars only (canonical keys from `_data/tag_labels.yml`). No new tags.
+      label: Topics
+      description: Pick 1-4 topics from the 4 content pillars only (canonical keys from `_data/topic_labels.yml`). No new topics.
       multiple: true
       options:
         - backend-production

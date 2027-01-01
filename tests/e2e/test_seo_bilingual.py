@@ -1,7 +1,8 @@
 """Bilingual SEO surface, phase 3 (#98, after #93/#96/#97).
 
-English default at `/` (`_posts/`, jekyll-feed `/feed.xml`), Vietnamese under
-`/vi/` (the `site.vi_posts` collection, the Liquid-mirrored `/vi/feed.xml`).
+English default at `/` (`_posts/`, the repo-owned Liquid `/feed.xml`),
+Vietnamese under `/vi/` (the `site.vi_posts` collection, the Liquid-mirrored
+`/vi/feed.xml`).
 Every sitemap entry links its counterpart via `xhtml:link` alternates (same
 `ref` resolution as the head `hreflang` links); `llms.txt` maps each language
 in its own section; each language's pages advertise their own feed in `head`.
@@ -127,6 +128,21 @@ def _published_posts(posts_dir):
     )
 
 
+def _front_matter_topics(path):
+    front_matter = _front_matter(path)
+    inline = re.search(r"^topics:\s*\[(.*?)\]", front_matter, re.M)
+    if inline:
+        return [t.strip().strip("'\"") for t in inline.group(1).split(",") if t.strip()]
+    block = re.search(r"^topics:\s*\n((?:[ \t]*-[ \t]*.+?\n)+)", front_matter, re.M)
+    if block:
+        return [
+            line.strip()[1:].strip().strip("'\"")
+            for line in block.group(1).splitlines()
+            if line.strip()
+        ]
+    return []
+
+
 def _post_url(path):
     """Built URL of a published post source."""
     if path.parent == REPO_ROOT / "_posts":
@@ -180,6 +196,28 @@ def test_vi_feed_source_mirrors_jekyll_feed_and_is_nil_safe():
     assert 'rel="self"' in source
     assert "<entry" in source and "</entry>" in source
     assert "posts_limit" in source and "default: 10" in source
+    # #444: category terms come from the `topics` front matter (canonical
+    # keys, never the raw labels or the retired `tags` field).
+    assert "post.topics" in source
+    assert "topic_label" not in source
+    assert "post.tags" not in source
+
+
+@pytest.mark.static
+def test_root_feed_source_reads_topics_and_overrides_plugin():
+    feed = REPO_ROOT / "feed.xml"
+    assert feed.is_file(), "feed.xml (the English Liquid Atom feed) is missing"
+    source = _read(feed)
+    assert "layout: null" in _front_matter(feed)
+    assert "site.posts" in source
+    assert "site.vi_posts" not in source
+    assert "posts_limit" in source and "default: 10" in source
+    assert "post.topics" in source
+    assert "topic_label" not in source
+    assert "post.tags" not in source
+    assert 'xmlns="http://www.w3.org/2005/Atom"' in source
+    assert 'rel="self"' in source
+    assert "<entry" in source and "</entry>" in source
 
 
 @pytest.mark.static
@@ -280,6 +318,19 @@ def test_llms_txt_has_two_language_sections_with_resolving_urls(built_site):
     for path in _published_posts(REPO_ROOT / "_vi_posts"):
         assert f"{SITE_URL}{_post_url(path)}" in vi_urls
 
+    # #444 FR-5: llms keeps its page+post scope and lists the new topic
+    # indexes only (layout page); pillar pages are not listed, and no legacy
+    # tag URL appears.
+    assert f"{SITE_URL}/topics/" in en_urls
+    assert f"{SITE_URL}/vi/topics/" in vi_urls
+    for bad in (
+        f"{SITE_URL}/topics/life/",
+        f"{SITE_URL}/vi/topics/doi-song/",
+        f"{SITE_URL}/" + "tags/",
+        f"{SITE_URL}/vi/" + "tags/",
+    ):
+        assert bad not in en_urls + vi_urls, f"llms.txt lists {bad}"
+
     # Non-section site URLs (the `Canonical:` header) must resolve too;
     # owned here so every llms.txt URL has exactly one build guard (#297).
     content = llms_path.read_text(encoding="utf-8")
@@ -304,14 +355,24 @@ def test_feeds_split_by_language(built_site):
     assert vi_self == f"{SITE_URL}/vi/feed.xml", f"VI feed self link is {vi_self}"
     assert vi_root.attrib.get("{http://www.w3.org/XML/1998/namespace}lang", "vi") == "vi"
     vi_posts = _published_posts(REPO_ROOT / "_vi_posts")
+    en_posts = _published_posts(REPO_ROOT / "_posts")
     # Both feeds mirror jekyll-feed's default `posts_limit` (10 entries);
-    # the oldest posts still appear on the paginated and tag/search pages.
+    # the oldest posts still appear on the paginated and topic/search pages.
     feed_limit = 10
+    assert len(en_entries) == min(len(en_posts), feed_limit), (
+        f"the EN feed lists {len(en_entries)} entries "
+        f"but there are {len(en_posts)} English posts "
+        f"(feed limit {feed_limit})"
+    )
     assert len(vi_entries) == min(len(vi_posts), feed_limit), (
         f"the VI feed lists {len(vi_entries)} entries "
         f"but there are {len(vi_posts)} Vietnamese posts "
         f"(feed limit {feed_limit})"
     )
+    for href in en_entries + vi_entries:
+        assert "/topics/" not in href and "/" + "tags/" not in href, (
+            f"feeds must list post URLs only, not taxonomy pages: {href}"
+        )
     for href in vi_entries:
         assert href.startswith(f"{SITE_URL}/vi/"), (
             f"VI feed entry must live under /vi/: {href}"
@@ -319,6 +380,32 @@ def test_feeds_split_by_language(built_site):
         assert _file_for(built_site, href).is_file(), (
             f"VI feed entry {href} is not in the build"
         )
+    # #444 FR-5: feed <category> terms are canonical topic keys from
+    # `post.topics`, not localized labels.
+    for feed_path, posts in (
+        (built_site / "feed.xml", en_posts),
+        (built_site / "vi" / "feed.xml", vi_posts),
+    ):
+        root, _, entries = _feed_entries(feed_path)
+        by_url = {
+            f"{SITE_URL}{_post_url(path)}": _front_matter_topics(path)
+            for path in posts
+        }
+        entry_categories = {}
+        for entry in root.findall(f"{{{ATOM_NS}}}entry"):
+            link = entry.find(f"{{{ATOM_NS}}}link")
+            href = link.attrib.get("href")
+            entry_categories[href] = sorted(
+                c.attrib.get("term")
+                for c in entry.findall(f"{{{ATOM_NS}}}category")
+                if c.attrib.get("term") != ""
+            )
+        assert entries, f"{feed_path} lists no entries"
+        for href in entries:
+            assert entry_categories[href] == sorted(by_url[href]), (
+                f"{feed_path}: category terms for {href} are "
+                f"{entry_categories[href]}, expected {sorted(by_url[href])}"
+            )
 
 
 def _atom_feed_hrefs(html):

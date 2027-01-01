@@ -9,11 +9,11 @@
   }
 }
 
-// The list pages with a sidebar (#58: home + tag pages) need the same room, so
+// The list pages with a sidebar (#58: home + topic pages) need the same room, so
 // the 300px sidebar fits beside the list instead of squeezing it.
 @media screen and (min-width: $two-column-breakpoint) {
   .layout-home main .wrapper,
-  .layout-tag main .wrapper {
+  .layout-topic main .wrapper {
     max-width: $wide-content-width;
   }
 }

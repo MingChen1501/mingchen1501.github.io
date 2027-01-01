@@ -5,7 +5,7 @@ this module runs the pinned, vendored axe-core scanner (`axe-core/axe.min.js`,
 offline, no CDN) over the key templates and fails on `serious`/`critical`
 violations. `minor`/`moderate` findings are reported but non-blocking.
 
-Coverage: `/`, one EN post plus its VI counterpart (same `ref`), the `/tags/`
+Coverage: `/`, one EN post plus its VI counterpart (same `ref`), the `/topics/`
 index, `/vi/`, `/about/`, `/resume/` — each at phone width (375px) and one
 desktop viewport (1280px), in the light colour scheme.
 
@@ -65,7 +65,7 @@ VIEWPORT_HEIGHT = 800
 EN_POST = "/2022/10/27/brewing-vietnamese-coffee.html"
 VI_POST = "/vi/2022/10/27/cach-pha-ca-phe.html"
 
-PAGES = ["/", EN_POST, VI_POST, "/tags/", "/vi/", "/about/", "/resume/"]
+PAGES = ["/", EN_POST, VI_POST, "/topics/", "/vi/", "/about/", "/resume/"]
 VIEWPORTS = (PHONE_WIDTH, DESKTOP_WIDTH)
 
 # Rule ids whose `serious`/`critical` findings fail the suite outright.

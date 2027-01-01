@@ -5,7 +5,7 @@ ref: tran-trung-wedding
 date: 2026-12-23
 author: Ming Chen
 title: "Tran Trung's Wedding: From the Pre-Wedding Party to the Karaoke Room"
-tags: [doi-song]
+topics: [doi-song]
 image: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 thumbnail: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 description: "A look at my friend since grade 7 Tran Trung's wedding: the pre-wedding party, picking up bride Vi Hien, the ceremony, and karaoke."

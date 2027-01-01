@@ -49,7 +49,7 @@ wording: `docs/requirements/fr.md` (FR-2/3/5/7, FR-11..FR-15) and
   Existing guards keep their assertions under the new names; no guard is
   deleted or relaxed (FR-14).
 - Failure policy: invalid authored topic content (scalar, empty,
-  duplicate, >4 keys, unknown or non-pillar key, legacy `tags:`) and any
+  duplicate, >4 keys, unknown or non-pillar key, legacy tag front-matter key) and any
   stale in-scope surface fail a guard. No new silent fallback is added.
   Human-verifiable acceptance checks and the full redirect map live in
   the ADR and product spec, linked rather than duplicated here.

@@ -5,7 +5,7 @@ ref: lessons-opencode-subscription-multiple-coding-agents
 date: 2026-10-20 11:00 +0700
 author: Ming Chen
 title: "What I Learned Buying an OpenCode Subscription and Running Multiple Coding Agents"
-tags: [ai-agent]
+topics: [ai-agent]
 description: "Lessons from paying for OpenCode and running several coding agents at once: model rotation, review fallback, and cost discipline."
 ---
 

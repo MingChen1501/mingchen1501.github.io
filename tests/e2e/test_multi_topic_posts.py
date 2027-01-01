@@ -1,21 +1,21 @@
-"""Guards for #343: posts may carry more than one pillar tag.
+"""Guards for #343: posts may carry more than one pillar topic.
 
 Covered here:
 
 - (static) the post layout builds Related posts as the union of same-language
-  posts sharing ANY of the page's tags — newest first across the union
+  posts sharing ANY of the page's topics — newest first across the union
   (same-date ties broken by URL), de-duplicated, current page excluded,
   capped at five — and keys the Latest-posts fallback off that union;
-- (static) the list sidebar's tag groups and the tag pages filter by tag
-  membership, so a two-tag post appears under both groups without row
+- (static) the list sidebar's topic groups and the topic pages filter by topic
+  membership, so a two-topic post appears under both groups without row
   duplication, and the chip list wraps (two chips + counts fit at 320px);
-- (overlay build) a throwaway copy of the repo plus synthetic two-tag posts
+- (overlay build) a throwaway copy of the repo plus synthetic two-topic posts
   (EN + VI) proves the union behaviour in real built HTML: the main fixture
-  lists siblings from BOTH tags, newest first, with no duplicates and without
+  lists siblings from BOTH topics, newest first, with no duplicates and without
   itself — while the pre-existing singleton-fallback guards in
   `test_related_posts_fallback.py` keep pinning the no-sibling pillar case.
 
-The overlay build is deliberate: no published multi-tag post exists yet, and
+The overlay build is deliberate: no published multi-topic post exists yet, and
 adding a fixture post to the real tree would leak into every other guard
 (counts, feeds, pagination). The overlay copies the working tree (never
 `_site`/`.git`), adds the fixtures, and builds into its own destination, so
@@ -37,38 +37,38 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 POST_LAYOUT = REPO_ROOT / "_layouts" / "post.html"
-TAG_LAYOUT = REPO_ROOT / "_layouts" / "tag.html"
+TOPIC_LAYOUT = REPO_ROOT / "_layouts" / "topic.html"
 SIDEBAR_INCLUDE = REPO_ROOT / "_includes" / "site-sidebar.html"
-POST_TAGS_INCLUDE = REPO_ROOT / "_includes" / "post-tags.html"
+POST_TOPICS_INCLUDE = REPO_ROOT / "_includes" / "post-topics.html"
 
-EN_MAIN_URL = "/2026/10/20/multi-tag-fixture-main.html"
-EN_ALPHA_URL = "/2026/10/18/multi-tag-fixture-alpha.html"
-EN_BETA_URL = "/2026/10/19/multi-tag-fixture-beta.html"
+EN_MAIN_URL = "/2026/10/20/multi-topic-fixture-main.html"
+EN_ALPHA_URL = "/2026/10/18/multi-topic-fixture-alpha.html"
+EN_BETA_URL = "/2026/10/19/multi-topic-fixture-beta.html"
 
-VI_MAIN_URL = "/vi/2026/10/20/multi-tag-fixture-chinh.html"
-VI_SIB_A_URL = "/vi/2026/10/18/multi-tag-fixture-sib-a.html"
-VI_SIB_B_URL = "/vi/2026/10/19/multi-tag-fixture-sib-b.html"
+VI_MAIN_URL = "/vi/2026/10/20/multi-topic-fixture-chinh.html"
+VI_SIB_A_URL = "/vi/2026/10/18/multi-topic-fixture-sib-a.html"
+VI_SIB_B_URL = "/vi/2026/10/19/multi-topic-fixture-sib-b.html"
 
 EN_FIXTURES = {
-    # Stem -> (tags, body title). Dates come from the file-name prefix.
-    # Alpha deliberately carries BOTH tags: it enters the raw union twice,
+    # Stem -> (topics, body title). Dates come from the file-name prefix.
+    # Alpha deliberately carries BOTH topics: it enters the raw union twice,
     # so the built-HTML no-duplicate assertion below is meaningful.
-    "2026-10-18-multi-tag-fixture-alpha": (
+    "2026-10-18-multi-topic-fixture-alpha": (
         ["ai-agent", "linux-tooling"],
-        "Multi-tag fixture alpha",
+        "Multi-topic fixture alpha",
     ),
-    "2026-10-19-multi-tag-fixture-beta": (["linux-tooling"], "Multi-tag fixture beta"),
-    "2026-10-20-multi-tag-fixture-main": (
+    "2026-10-19-multi-topic-fixture-beta": (["linux-tooling"], "Multi-topic fixture beta"),
+    "2026-10-20-multi-topic-fixture-main": (
         ["ai-agent", "linux-tooling"],
-        "Multi-tag fixture main",
+        "Multi-topic fixture main",
     ),
 }
 
 VI_FIXTURES = {
-    # Stem -> (date, tags, title). VI URLs embed the front-matter date.
-    "multi-tag-fixture-sib-a": ("2026-10-18", ["ai-agent"], "Fixture sib A"),
-    "multi-tag-fixture-sib-b": ("2026-10-19", ["linux-tooling"], "Fixture sib B"),
-    "multi-tag-fixture-chinh": (
+    # Stem -> (date, topics, title). VI URLs embed the front-matter date.
+    "multi-topic-fixture-sib-a": ("2026-10-18", ["ai-agent"], "Fixture sib A"),
+    "multi-topic-fixture-sib-b": ("2026-10-19", ["linux-tooling"], "Fixture sib B"),
+    "multi-topic-fixture-chinh": (
         "2026-10-20",
         ["ai-agent", "linux-tooling"],
         "Fixture chinh",
@@ -98,21 +98,21 @@ def _sidebar_sections(html):
 
 
 @pytest.mark.static
-def test_layout_unions_every_tag_in_the_pages_language():
+def test_layout_unions_every_topic_in_the_pages_language():
     text = _read(POST_LAYOUT)
-    # One pass per tag of the page, concatenated into a single union —
-    # English from `site.tags`, Vietnamese from a nil-safe `site.vi_posts`
-    # membership filter on the loop variable (never the first tag alone).
-    assert "for rel_tag in post_tags" in text
-    assert "site.tags[rel_tag]" in text
-    assert '"rel_post.tags contains rel_tag"' in text
+    # One pass per topic of the page, concatenated into a single union —
+    # English from `site.posts`, Vietnamese from a nil-safe `site.vi_posts`
+    # membership filter on the loop variable (never the first topic alone).
+    assert "for rel_topic in post_topics" in text
+    assert '"rel_post.topics contains rel_topic"' in text
+    assert "site.tags[" not in text
     assert "rel_union" in text and "concat" in text
     # Ordering rule (#343): newest first across the union; the URL pre-sort
     # breaks same-date ties deterministically before the date sort.
     assert 'sort: "url"' in text
     assert 'sort: "date"' in text
     assert "reverse" in text
-    # A post carrying two of the page's tags renders once (first/newest
+    # A post carrying two of the page's topics renders once (first/newest
     # occurrence wins the seen-set); the current page is still excluded and
     # the list still caps at five.
     assert "push: rel_post" in text
@@ -139,41 +139,41 @@ def test_layout_latest_section_excludes_related_and_current():
 
 
 @pytest.mark.static
-def test_sidebar_tag_groups_key_off_membership():
+def test_sidebar_topic_groups_key_off_membership():
     text = _read(SIDEBAR_INCLUDE)
-    # Every tag group lists the posts carrying that tag (EN via the tag
-    # index, VI via a membership filter), so a two-tag post shows up under
-    # both of its groups; the inner loop walks posts (capped at three), so
-    # it can never repeat a row inside one group.
-    assert "site.tags[sidebar_tag_name]" in text
-    assert '"sidebar_tag_post.tags contains sidebar_tag_name"' in text
-    assert "for sidebar_tag_post in sidebar_tag_posts limit: 3" in text
+    # Every topic group lists the posts carrying that topic via a membership
+    # filter, so a two-topic post shows up under both of its groups; the
+    # inner loop walks posts (capped at three), so it can never repeat a row
+    # inside one group.
+    assert '"sidebar_topic_post.topics contains sidebar_topic_name"' in text
+    assert "site.tags[" not in text
+    assert "for sidebar_topic_post in sidebar_topic_posts limit: 3" in text
 
 
 @pytest.mark.static
-def test_tag_pages_key_off_membership():
-    text = _read(TAG_LAYOUT)
-    # EN tag pages read Jekyll's per-tag index (a multi-tag post is indexed
-    # under every tag it carries); VI pages filter by membership.
-    assert "site.tags[tag_name]" in text
-    assert '"tag_post.tags contains tag_name"' in text
+def test_topic_pages_key_off_membership():
+    text = _read(TOPIC_LAYOUT)
+    # Both languages filter by membership: a multi-topic post appears on
+    # every topic page it carries.
+    assert '"topic_post.topics contains topic_name"' in text
+    assert "site.tags[" not in text
 
 
 @pytest.mark.static
 def test_chip_list_wraps_two_chips_plus_counts():
-    # Both chips render from the shared include (one `<li>` per tag) inside
+    # Both chips render from the shared include (one `<li>` per topic) inside
     # a flex container that wraps, so two chips plus counts fit at 320px
     # without overflow; the browser guard below proves it on built HTML.
-    assert "for tag in chips" in _read(POST_TAGS_INCLUDE)
+    assert "for topic in chips" in _read(POST_TOPICS_INCLUDE)
     assert re.search(
-        r"ul\.tag-chip-list\s*\{[^}]*flex-wrap:\s*wrap;", conftest.custom_styles_text(), re.S
+        r"ul\.topic-chip-list\s*\{[^}]*flex-wrap:\s*wrap;", conftest.custom_styles_text(), re.S
     )
 
 
-# --- overlay build (throwaway copy + synthetic two-tag posts) ----------------
+# --- overlay build (throwaway copy + synthetic two-topic posts) ---------------
 
 
-def _write_en_fixture(posts_dir, stem, tags, title):
+def _write_en_fixture(posts_dir, stem, topics, title):
     ref = stem[11:]  # strip the YYYY-MM-DD- prefix
     (posts_dir / f"{stem}.md").write_text(
         "---\n"
@@ -182,15 +182,15 @@ def _write_en_fixture(posts_dir, stem, tags, title):
         f"ref: {ref}\n"
         "author: Ming Chen\n"
         f'title: "{title}"\n'
-        f"tags: [{', '.join(tags)}]\n"
-        'description: "Synthetic #343 fixture post proving multi-tag union behaviour in an isolated overlay build."\n'
+        f"topics: [{', '.join(topics)}]\n"
+        'description: "Synthetic #343 fixture post proving multi-topic union behaviour in an isolated overlay build."\n'
         "---\n\n"
         "Fixture body.\n",
         encoding="utf-8",
     )
 
 
-def _write_vi_fixture(posts_dir, stem, date, tags, title):
+def _write_vi_fixture(posts_dir, stem, date, topics, title):
     (posts_dir / f"{stem}.md").write_text(
         "---\n"
         "layout: post\n"
@@ -199,23 +199,23 @@ def _write_vi_fixture(posts_dir, stem, date, tags, title):
         f"date: {date}\n"
         "author: Ming Chen\n"
         f'title: "{title}"\n'
-        f"tags: [{', '.join(tags)}]\n"
-        'description: "Bai fixture tong hop cho #343: bai viet hai tag trong build overlay tach biet."\n'
+        f"topics: [{', '.join(topics)}]\n"
+        'description: "Bai fixture tong hop cho #343: bai viet hai chu de trong build overlay tach biet."\n'
         "---\n\n"
         "Noi dung fixture.\n",
         encoding="utf-8",
     )
 
 
-def _post_tag_catalog(posts_dir, pattern, date_re):
-    """Post URL -> set of tags, from fixture + real post sources."""
+def _post_topic_catalog(posts_dir, pattern, date_re):
+    """Post URL -> set of topics, from fixture + real post sources."""
     catalog = {}
     for path in sorted(posts_dir.glob(pattern)):
         front_matter = path.read_text(encoding="utf-8")
         if re.search(r"^published:\s*false", front_matter, re.M):
             continue
-        match = re.search(r"^tags:\s*\[(.*?)\]", front_matter, re.M)
-        tags = (
+        match = re.search(r"^topics:\s*\[(.*?)\]", front_matter, re.M)
+        topics = (
             [t.strip().strip("'\"") for t in match.group(1).split(",") if t.strip()]
             if match
             else []
@@ -223,27 +223,27 @@ def _post_tag_catalog(posts_dir, pattern, date_re):
         date_match = date_re(path, front_matter)
         if date_match is None:
             continue
-        catalog[date_match] = set(tags)
+        catalog[date_match] = set(topics)
     return catalog
 
 
 @pytest.fixture(scope="module")
 def overlay_site(tmp_path_factory):
-    """Build an isolated copy of the repo plus synthetic two-tag posts."""
+    """Build an isolated copy of the repo plus synthetic two-topic posts."""
     bundle = shutil.which("bundle")
     if bundle is None:
         pytest.skip("`bundle` not found: the overlay build needs Ruby + Jekyll")
-    overlay = tmp_path_factory.getbasetemp() / "multi-tag-overlay"
+    overlay = tmp_path_factory.getbasetemp() / "multi-topic-overlay"
     shutil.copytree(
         REPO_ROOT,
         overlay,
         ignore=shutil.ignore_patterns(".git", "_site", ".jekyll-cache"),
     )
-    for stem, (tags, title) in EN_FIXTURES.items():
-        _write_en_fixture(overlay / "_posts", stem, tags, title)
-    for stem, (date, tags, title) in VI_FIXTURES.items():
-        _write_vi_fixture(overlay / "_vi_posts", stem, date, tags, title)
-    destination = tmp_path_factory.mktemp("multi-tag-overlay-build")
+    for stem, (topics, title) in EN_FIXTURES.items():
+        _write_en_fixture(overlay / "_posts", stem, topics, title)
+    for stem, (date, topics, title) in VI_FIXTURES.items():
+        _write_vi_fixture(overlay / "_vi_posts", stem, date, topics, title)
+    destination = tmp_path_factory.mktemp("multi-topic-overlay-build")
     env = {k: v for k, v in os.environ.items() if k != "JEKYLL_ENV"}
     env["PATH"] = os.pathsep.join(
         [str(Path(bundle).parent), env.get("PATH", "")]
@@ -266,7 +266,7 @@ def overlay_site(tmp_path_factory):
 @pytest.fixture(scope="module")
 def overlay_catalogs(overlay_site):
     overlay, _ = overlay_site
-    en = _post_tag_catalog(
+    en = _post_topic_catalog(
         overlay / "_posts",
         "*.md",
         lambda path, _fm: re.match(
@@ -274,7 +274,7 @@ def overlay_catalogs(overlay_site):
         )
         and f"/{path.name[0:4]}/{path.name[5:7]}/{path.name[8:10]}/{path.name[11:-3]}.html",
     )
-    vi = _post_tag_catalog(
+    vi = _post_topic_catalog(
         overlay / "_vi_posts",
         "*.md",
         lambda path, fm: (
@@ -286,7 +286,7 @@ def overlay_catalogs(overlay_site):
     return en, vi
 
 
-def _assert_union_section(html, main_url, main_tags, catalog, heading, latest_heading):
+def _assert_union_section(html, main_url, main_topics, catalog, heading, latest_heading):
     sections = _sidebar_sections(html)
     assert len(sections) == 2, f"{main_url}: want Related + Latest, got {sections}"
     (section_heading, links), (second_heading, latest_links) = sections
@@ -302,30 +302,30 @@ def _assert_union_section(html, main_url, main_tags, catalog, heading, latest_he
     assert not (set(links) & set(latest_links)), (
         f"{main_url}: Related and Latest must not overlap: {links} vs {latest_links}"
     )
-    # Every Related link shares at least one tag with the page: union proof.
+    # Every Related link shares at least one topic with the page: union proof.
     for link in links:
         assert link in catalog, f"{main_url}: links to unknown post {link}"
-        assert catalog[link] & main_tags, (
-            f"{main_url}: {link} shares no tag with {sorted(main_tags)}"
+        assert catalog[link] & main_topics, (
+            f"{main_url}: {link} shares no topic with {sorted(main_topics)}"
         )
     return links
 
 
-def test_en_multi_tag_post_unions_both_tags(overlay_site, overlay_catalogs):
+def test_en_multi_topic_post_unions_both_topics(overlay_site, overlay_catalogs):
     _, destination = overlay_site
     en_catalog, _ = overlay_catalogs
     html = _read(destination / EN_MAIN_URL.lstrip("/"))
     links = _assert_union_section(
         html, EN_MAIN_URL, {"ai-agent", "linux-tooling"}, en_catalog, "Related posts", "Latest posts"
     )
-    # Siblings from EACH tag appear: alpha via ai-agent, beta via linux-tooling.
+    # Siblings from EACH topic appear: alpha via ai-agent, beta via linux-tooling.
     assert EN_ALPHA_URL in links, f"missing ai-agent sibling: {links}"
     assert EN_BETA_URL in links, f"missing linux-tooling sibling: {links}"
     # Newest first across the union: beta (10-19) outranks alpha (10-18).
     assert links.index(EN_BETA_URL) < links.index(EN_ALPHA_URL), links
 
 
-def test_vi_multi_tag_post_unions_both_tags(overlay_site, overlay_catalogs):
+def test_vi_multi_topic_post_unions_both_topics(overlay_site, overlay_catalogs):
     _, destination = overlay_site
     _, vi_catalog = overlay_catalogs
     html = _read(destination / VI_MAIN_URL.lstrip("/"))
@@ -342,21 +342,21 @@ def test_vi_multi_tag_post_unions_both_tags(overlay_site, overlay_catalogs):
     assert links.index(VI_SIB_B_URL) < links.index(VI_SIB_A_URL), links
 
 
-def test_multi_tag_post_appears_on_both_tag_pages(overlay_site):
+def test_multi_topic_post_appears_on_both_topic_pages(overlay_site):
     _, destination = overlay_site
-    for tag_page, main_url in (
-        ("tags/ai-agent/index.html", EN_MAIN_URL),
-        ("tags/linux-tooling/index.html", EN_MAIN_URL),
-        ("vi/tags/ai-agent/index.html", VI_MAIN_URL),
-        ("vi/tags/linux-tooling/index.html", VI_MAIN_URL),
+    for topic_page, main_url in (
+        ("topics/ai-agent/index.html", EN_MAIN_URL),
+        ("topics/linux-tooling/index.html", EN_MAIN_URL),
+        ("vi/topics/ai-agent/index.html", VI_MAIN_URL),
+        ("vi/topics/linux-tooling/index.html", VI_MAIN_URL),
     ):
-        html = _read(destination / tag_page)
+        html = _read(destination / topic_page)
         assert f'href="{main_url}"' in html, (
-            f"{tag_page} does not list the two-tag post {main_url}"
+            f"{topic_page} does not list the two-topic post {main_url}"
         )
 
 
-def test_multi_tag_post_renders_two_chips(overlay_site):
+def test_multi_topic_post_renders_two_chips(overlay_site):
     _, destination = overlay_site
     for main_url, chips in (
         (EN_MAIN_URL, ("ai-agent", "linux-tooling")),
@@ -366,7 +366,7 @@ def test_multi_tag_post_renders_two_chips(overlay_site):
         aside = re.search(
             r'<aside class="post-sidebar".*?</aside>', html, re.S
         ).group(0)
-        rendered = re.findall(r'<a class="tag-chip"[^>]*>(.*?)</a>', aside)
+        rendered = re.findall(r'<a class="topic-chip"[^>]*>(.*?)</a>', aside)
         assert len(rendered) == len(chips), (
             f"{main_url}: want {len(chips)} chips, got {rendered}"
         )
@@ -420,7 +420,7 @@ def test_two_chips_fit_at_320px(overlay_site, browser):
                     """() => {
                       const vw = window.innerWidth;
                       const chips = [];
-                      for (const el of document.querySelectorAll('.post-sidebar a.tag-chip')) {
+                      for (const el of document.querySelectorAll('.post-sidebar a.topic-chip')) {
                         const r = el.getBoundingClientRect();
                         chips.push({left: r.left, right: r.right});
                       }

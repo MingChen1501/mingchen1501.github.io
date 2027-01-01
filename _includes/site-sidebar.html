@@ -1,7 +1,7 @@
 {%- comment -%}
   Sidebar shared by the list pages (#58, reworked in #63): the home list
   (`/`, `/page2/`…) in `_layouts/home.html`, the Vietnamese home (`/vi/`) and
-  the tag pages (`/tags/<tag>/`, `/vi/tags/<tag>/`) in `_layouts/tag.html`.
+  the topic pages (`/topics/<topic>/`, `/vi/topics/<topic>/`) in `_layouts/topic.html`.
   All layouts render this same include, so the two blocks exist once:
 
   1. the highlighted posts: the slugs listed in `_data/highlights.yml`
@@ -9,22 +9,22 @@
      against the page's language post source in file order, at most five,
      each with its thumbnail (when it has one), its title and its publication
      date,
-  2. the curated pillar tags (`pillar: true` in `_data/tag_labels.yml`,
+  2. the curated pillar topics (`pillar: true` in `_data/topic_labels.yml`,
      #344) as rows collapsed by default (`<details>` without `open`):
-     pillars in `order` (capped at 6), each showing the tag name as a
-     chip-styled label plus its post count. Non-pillar tags stay reachable
-     only through the tag index and their own pages.
+     pillars in `order` (capped at 6), each showing the topic name as a
+     chip-styled label plus its post count. Non-pillar topics stay reachable
+     only through the topic index and their own pages.
       The label is a plain span, never a link: interactive content inside summary is invalid and breaks keyboard/AT behaviour (#114). Once open,
-      the row shows at most three post links plus a link to that tag's page.
+      the row shows at most three post links plus a link to that topic's page.
 
-  Language (#93): English pages read `site.posts` + `site.tags` and render
-  English labels; Vietnamese pages read `site.vi_posts` (tags derived from
-  the docs) and render Vietnamese labels. Tag display labels and URL slugs
-  come from `_data/tag_labels.yml` (#129), so the lifestyle pillar reads
-  "Life" at `/tags/life/` on English pages and "Đời sống" at
-  `/vi/tags/doi-song/` on Vietnamese ones. Chips still come from
-  `_includes/post-tags.html`, which links inside the page's language, so the
-  sidebar can never leak a cross-language URL.
+  Language (#93): English pages read `site.posts` and render English labels;
+  Vietnamese pages read `site.vi_posts` and render Vietnamese labels. Topic
+  names are discovered from the `topics` front matter of the page's post
+  source. Topic display labels and URL slugs come from `_data/topic_labels.yml`
+  (#129), so the lifestyle pillar reads "Life" at `/topics/life/` on English
+  pages and "Đời sống" at `/vi/topics/doi-song/` on Vietnamese ones. Chips
+  still come from `_includes/post-topics.html`, which links inside the page's
+  language, so the sidebar can never leak a cross-language URL.
 
   `site.posts` — not `paginator.posts` — on purpose: the highlights are the
   same on every page, so the sidebar does not change while paging.
@@ -36,7 +36,7 @@
 
   Height budget (#63): the sidebar has to fit beside the list without a
   scrollbar of its own, so every row here is deliberately short — a capped
-  thumbnail with a two-line title, and collapsed tag rows. The styles that
+  thumbnail with a two-line title, and collapsed topic rows. The styles that
   bound it are in `_sass/minima/custom-styles.scss`;
   `tests/e2e/test_sidebar_layout.py` guards both this content and the absent
   inner scroll, and the dates use the compact `%d-%m-%Y` because
@@ -53,11 +53,11 @@
   matching `width="120" height="90"` so the browser reserves the box before
   the first byte arrives (no CLS).
 
-  List, post and tag-page chips come from the shared include, the single
+  List, post and topic-page chips come from the shared include, the single
   source of the chip markup (#45/#47). The summary label below reuses only
-  the tag-chip class on a plain span for identical visuals: a link inside
+  the topic-chip class on a plain span for identical visuals: a link inside
   the summary element would be nested interactive content (#114), so this
-  row's tag-page link lives in the opened panel instead. Locals are
+  row's topic-page link lives in the opened panel instead. Locals are
   `sidebar_*`-prefixed so nothing this include assigns can collide with the
   caller's variables.
 {%- endcomment -%}
@@ -74,7 +74,7 @@
     {%- assign sidebar_source = "" | split: "" -%}
   {%- endif -%}
   {%- assign sidebar_dir = "_vi_posts/" -%}
-  {%- assign sidebar_tag_base = "/vi/tags/" -%}
+  {%- assign sidebar_topic_base = "/vi/topics/" -%}
   {%- assign sidebar_topics_heading = "Chủ đề" -%}
   {%- assign sidebar_more_link = "Xem tất cả" -%}
   {%- assign sidebar_highlights_hit = "Bài nổi bật" -%}
@@ -82,7 +82,7 @@
 {%- else -%}
   {%- assign sidebar_source = site.posts -%}
   {%- assign sidebar_dir = "_posts/" -%}
-  {%- assign sidebar_tag_base = "/tags/" -%}
+  {%- assign sidebar_topic_base = "/topics/" -%}
   {%- assign sidebar_topics_heading = "Topics" -%}
   {%- assign sidebar_more_link = "View all" -%}
   {%- assign sidebar_highlights_hit = "Featured" -%}
@@ -223,7 +223,7 @@
 
 {%- comment -%}
   Sidebar topics heading + all-topics link (#344, #378): the heading is plain
-  text (a link there duplicated the footer entry point to the tag index);
+  text (a link there duplicated the footer entry point to the topic index);
   the footer repeats the way out as an explicit "All topics" /
   "Tất cả chủ đề" link so the capped list always offers the full index.
 {%- endcomment -%}
@@ -234,82 +234,68 @@
 {%- endif -%}
 <section class="sidebar__section">
   <h2 class="sidebar__heading">{{ sidebar_topics_heading }}</h2>
-  <ul class="sidebar-tags">
+  <ul class="sidebar-topics">
     {%- comment -%}
-      Curated pillars only (#344): every tag with at least one published
+      Curated pillars only (#344): every topic with at least one published
       post resolves its curation metadata through the shared
-      `_includes/tag-label.html` partial (this include never reads the data
-      file itself, #175); only `pillar: true` tags are kept. The sortable `order|label|key` strings put pillars in `order`
+      `_includes/topic-label.html` partial (this include never reads the data
+      file itself, #175); only `pillar: true` topics are kept. The sortable `order|label|key` strings put pillars in `order`
       (zero-padded so the string sort stays numeric, orders stay below
       1000) with the localized label — never the raw key — as the
-      tiebreaker; unknown keys (order 999) would sort last. English names
-      come from `site.tags` keys; Vietnamese names are derived from the
-      `site.vi_posts` docs (collections never populate `site.tags`).
+      tiebreaker; unknown keys (order 999) would sort last. Topic names are
+      derived from the `topics` front matter of the page's post source.
     {%- endcomment -%}
-    {%- if sidebar_lang == 'vi' -%}
-      {%- assign sidebar_tag_names = sidebar_source | map: "tags" | join: "," | split: "," | uniq | sort -%}
-    {%- else -%}
-      {%- assign sidebar_tag_pairs = site.tags | sort -%}
-      {%- assign sidebar_tag_names_str = "" -%}
-      {%- for sidebar_pair in sidebar_tag_pairs -%}
-        {%- assign sidebar_tag_names_str = sidebar_tag_names_str | append: sidebar_pair[0] | append: "," -%}
-      {%- endfor -%}
-      {%- assign sidebar_tag_names = sidebar_tag_names_str | split: "," -%}
-    {%- endif -%}
+    {%- assign sidebar_topic_names = sidebar_source | map: "topics" | join: "," | split: "," | uniq | sort -%}
     {%- assign sidebar_pillar_keys = "" | split: "" -%}
-    {%- for sidebar_tag_name in sidebar_tag_names -%}
-      {%- include tag-label.html key=sidebar_tag_name lang=sidebar_lang -%}
-      {%- if tag_pillar == true -%}
-        {%- assign sidebar_order_pad = "000" | append: tag_order | slice: -3, 3 -%}
-        {%- assign sidebar_sort_key = sidebar_order_pad | append: "|" | append: tag_label | append: "|" | append: sidebar_tag_name -%}
+    {%- for sidebar_topic_name in sidebar_topic_names -%}
+      {%- include topic-label.html key=sidebar_topic_name lang=sidebar_lang -%}
+      {%- if topic_pillar == true -%}
+        {%- assign sidebar_order_pad = "000" | append: topic_order | slice: -3, 3 -%}
+        {%- assign sidebar_sort_key = sidebar_order_pad | append: "|" | append: topic_label | append: "|" | append: sidebar_topic_name -%}
         {%- assign sidebar_pillar_keys = sidebar_pillar_keys | push: sidebar_sort_key -%}
       {%- endif -%}
     {%- endfor -%}
     {%- assign sidebar_pillar_keys = sidebar_pillar_keys | sort -%}
     {%- comment -%}
       Capped at 6 (#344): a 7th pillar never grows the column — it stays
-      reachable through the tag index and its own page.
+      reachable through the topic index and its own page.
     {%- endcomment -%}
     {%- for sidebar_sort_key in sidebar_pillar_keys limit: 6 -%}
       {%- assign sidebar_parts = sidebar_sort_key | split: "|" -%}
-      {%- assign sidebar_tag_name = sidebar_parts[2] -%}
-      {%- if sidebar_lang == 'vi' -%}
-        {%- assign sidebar_tag_posts = sidebar_source | where_exp: "sidebar_tag_post", "sidebar_tag_post.tags contains sidebar_tag_name" | sort: "date" | reverse -%}
-      {%- else -%}
-        {%- assign sidebar_tag_posts = site.tags[sidebar_tag_name] | sort: "date" | reverse -%}
-      {%- endif -%}
+      {%- assign sidebar_topic_name = sidebar_parts[2] -%}
+      {%- assign sidebar_topic_posts = sidebar_source | where_exp: "sidebar_topic_post", "sidebar_topic_post.topics contains sidebar_topic_name" | sort: "date" | reverse -%}
       {%- comment -%}
-        Display label and URL slug via the shared `_includes/tag-label.html`
-        (#129, #175): the row reads "Life" and links `/tags/life/` on English
-        pages, "Đời sống" and `/vi/tags/doi-song/` on Vietnamese ones;
-        technical tags keep their English label and slug in both. Unknown
-        keys degrade to the canonical tag key.
+        Display label and URL slug via the shared `_includes/topic-label.html`
+        (#129, #175): the row reads "Life" and links `/topics/life/` on English
+        pages, "Đời sống" and `/vi/topics/doi-song/` on Vietnamese ones;
+        technical topics keep their English label and slug in both. Unknown
+        keys degrade to the canonical topic key.
       {%- endcomment -%}
-      {%- include tag-label.html key=sidebar_tag_name lang=sidebar_lang -%}
-      {%- assign sidebar_tag_label = tag_label -%}
-      {%- assign sidebar_tag_slug = tag_slug -%}
-      <li class="sidebar-tag">
-        <details class="sidebar-tag__group">
-          <summary class="sidebar-tag__summary">
-            <span class="tag-chip">{{ sidebar_tag_label | escape }}</span>
+      {%- include topic-label.html key=sidebar_topic_name lang=sidebar_lang -%}
+      {%- assign sidebar_topic_label = topic_label -%}
+      {%- assign sidebar_topic_slug = topic_slug -%}
+      <li class="sidebar-topic">
+        <details class="sidebar-topic__group">
+          <summary class="sidebar-topic__summary">
+            <span class="topic-chip">{{ sidebar_topic_label | escape }}</span>
             {%- comment -%}
               Localized singular/plural (#149): English inflects ("1 post" /
               "N posts"); Vietnamese nouns do not inflect, so "N bài" is
               already correct for N = 1.
             {%- endcomment -%}
-            <span class="tag-index__count">{{ sidebar_tag_posts | size }} {% if sidebar_lang == 'vi' %}bài{% else %}post{% if sidebar_tag_posts.size != 1 %}s{% endif %}{% endif %}</span>
+            <span class="topic-index__count">{{ sidebar_topic_posts | size }} {% if sidebar_lang == 'vi' %}bài{% else %}post{% if sidebar_topic_posts.size != 1 %}s{% endif %}{% endif %}</span>
           </summary>
-          <ul class="sidebar-tag__posts">
-            {%- for sidebar_tag_post in sidebar_tag_posts limit: 3 -%}
-            <li><a href="{{ sidebar_tag_post.url | relative_url }}">{{ sidebar_tag_post.title | escape }}</a></li>
+          <ul class="sidebar-topic__posts">
+            {%- for sidebar_topic_post in sidebar_topic_posts limit: 3 -%}
+            <li><a href="{{ sidebar_topic_post.url | relative_url }}">{{ sidebar_topic_post.title | escape }}</a></li>
             {%- endfor -%}
           </ul>
-          <a class="sidebar-tag__more" href="{{ sidebar_tag_base | append: sidebar_tag_slug | append: '/' | relative_url }}">
-            {{ sidebar_more_link }} ({{ sidebar_tag_posts | size }})
+          <a class="sidebar-topic__more" href="{{ sidebar_topic_base | append: sidebar_topic_slug | append: '/' | relative_url }}">
+            {{ sidebar_more_link }} ({{ sidebar_topic_posts | size }})
           </a>
         </details>
       </li>
     {%- endfor -%}
   </ul>
-  <a class="sidebar-tags__all" href="{{ sidebar_tag_base | relative_url }}">{{ sidebar_all_topics }}</a>
+  <a class="sidebar-topics__all" href="{{ sidebar_topic_base | relative_url }}">{{ sidebar_all_topics }}</a>
 </section>

@@ -6,7 +6,7 @@ English ones. The footer is now language-aware: English pages (`lang: en`,
 the default) render `site.description_en` and `site.author.name_en`,
 Vietnamese pages (`lang: vi`) keep `site.description` and `site.author.name`.
 The footer lives in `_layouts/base.html`, so the single conditional covers
-every layout (home, page, post, tag).
+every layout (home, page, post, topic).
 
 Static guards (no Ruby) cover the source contract; build guards (need Ruby,
 no browser) assert the rendered footer on EN and VI homes, pages and posts,
@@ -158,7 +158,7 @@ def test_footer_description_matches_the_page_language(built_site):
         "index.html",
         "about/index.html",
         "resume/index.html",
-        "tags/index.html",
+        "topics/index.html",
         en_post_rel,
     ]
     for rel in en_pages:
@@ -176,7 +176,7 @@ def test_footer_description_matches_the_page_language(built_site):
         "vi/index.html",
         "vi/about/index.html",
         "vi/resume/index.html",
-        "vi/tags/index.html",
+        "vi/topics/index.html",
         vi_post_rel,
     ]
     for rel in vi_pages:

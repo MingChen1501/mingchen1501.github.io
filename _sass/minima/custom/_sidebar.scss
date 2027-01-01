@@ -1,7 +1,7 @@
 // #174: list-page sidebar blocks (#58/#63). Cascade slot 4 of 11.
 // ---------------------------------------------------------------------------
 // List-page sidebar (#58, reworked in #63): the two blocks of
-// `_includes/site-sidebar.html` — the highlighted posts and the collapsed tag
+// `_includes/site-sidebar.html` — the highlighted posts and the collapsed topic
 // rows. The block and heading styles are shared with the post sidebar above, so
 // the two sidebars cannot drift apart.
 //
@@ -10,12 +10,12 @@
 // the sidebar free of a scrollbar of its own (the media query above only
 // pins the column from 740px of viewport height). Hence the short rows
 // below: a thumbnail capped to 96x60, a title clamped to two lines, and a
-// tag row collapsed until the reader opens it.
+// topic row collapsed until the reader opens it.
 // ---------------------------------------------------------------------------
 
 ul.sidebar-posts,
-ul.sidebar-tags,
-ul.sidebar-tag__posts {
+ul.sidebar-topics,
+ul.sidebar-topic__posts {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -98,11 +98,11 @@ ul.sidebar-tag__posts {
   color: $brand-color-dimmed;
 }
 
-.sidebar-tag + .sidebar-tag {
+.sidebar-topic + .sidebar-topic {
   margin-top: 2px;
 }
 
-.sidebar-tag__summary {
+.sidebar-topic__summary {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -118,24 +118,24 @@ ul.sidebar-tag__posts {
 
   // The row toggles the group (#114): the summary holds a chip-styled
   // label (a span, never a link — interactive content inside `<summary>`
-  // is invalid) and the count; the tag-page link lives in the panel.
-  &:hover .tag-index__count {
+  // is invalid) and the count; the topic-page link lives in the panel.
+  &:hover .topic-index__count {
     color: $brand-color-dark;
   }
 }
 
-// The count sits at the far right, so the tag names line up down the column.
-.sidebar-tag__summary .tag-index__count {
+// The count sits at the far right, so the topic names line up down the column.
+.sidebar-topic__summary .topic-index__count {
   margin-left: auto;
 }
 
-.sidebar-tag__group[open] > .sidebar-tag__summary::before {
+.sidebar-topic__group[open] > .sidebar-topic__summary::before {
   content: "▾";
 }
 
-// The posts are nested under their tag row: opening a group must stay readable
+// The posts are nested under their topic row: opening a group must stay readable
 // as a child of it, not as another row of the column.
-ul.sidebar-tag__posts {
+ul.sidebar-topic__posts {
   margin-top: $spacing-unit * 0.3;
   padding-left: 14px;
 
@@ -144,14 +144,14 @@ ul.sidebar-tag__posts {
   }
 }
 
-.sidebar-tag__more {
+.sidebar-topic__more {
   display: inline-block;
   margin: 6px 0 4px 14px;
 }
 
 // All-topics link below the capped pillar list (#344): the dimmed tone of
 // the heading link, so the way out to the full index reads as navigation.
-.sidebar-tags__all {
+.sidebar-topics__all {
   display: inline-block;
   margin-top: 8px;
   font-size: $small-font-size;

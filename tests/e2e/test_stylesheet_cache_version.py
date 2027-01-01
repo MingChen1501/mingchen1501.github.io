@@ -280,23 +280,23 @@ def test_the_matcher_rejects_an_unversioned_stylesheet_url():
 
 
 def _page_urls(built_site):
-    """A representative page per template: home, page 2, tag index, tag, post —
+    """A representative page per template: home, page 2, topic index, topic, post —
     in both languages (#93)."""
-    pages = ["index.html", "page2/index.html", "tags/index.html"]
-    tag_pages = sorted(built_site.glob("tags/*/index.html"))
-    assert tag_pages, "no tag pages in the build"
-    pages.append(tag_pages[0].relative_to(built_site).as_posix())
+    pages = ["index.html", "page2/index.html", "topics/index.html"]
+    topic_pages = sorted(built_site.glob("topics/*/index.html"))
+    assert topic_pages, "no topic pages in the build"
+    pages.append(topic_pages[0].relative_to(built_site).as_posix())
     home = _read(built_site / "index.html")
     post = re.search(r'class="post-link" href="([^"]+)"', home)
     assert post, "the home list links no post"
     pages.append(post.group(1).lstrip("/"))
-    # Vietnamese representatives: the `/vi/` home, its tag index, its first
-    # tag page and the first post it lists.
+    # Vietnamese representatives: the `/vi/` home, its topic index, its first
+    # topic page and the first post it lists.
     pages.append("vi/index.html")
-    pages.append("vi/tags/index.html")
-    vi_tag_pages = sorted(built_site.glob("vi/tags/*/index.html"))
-    assert vi_tag_pages, "no Vietnamese tag pages in the build"
-    pages.append(vi_tag_pages[0].relative_to(built_site).as_posix())
+    pages.append("vi/topics/index.html")
+    vi_topic_pages = sorted(built_site.glob("vi/topics/*/index.html"))
+    assert vi_topic_pages, "no Vietnamese topic pages in the build"
+    pages.append(vi_topic_pages[0].relative_to(built_site).as_posix())
     vi_home = _read(built_site / "vi" / "index.html")
     vi_post = re.search(r'class="post-link" href="([^"]+)"', vi_home)
     assert vi_post, "the Vietnamese home list links no post"
@@ -344,7 +344,7 @@ def test_a_rebuild_with_another_build_identity_publishes_another_url(built_site,
         pytest.skip("`bundle` not found: this guard rebuilds the site with Ruby")
 
     # Far in the future so no post counts as unpublished (`future: false` would
-    # drop posts dated after `time` and the tag layout needs them).
+    # drop posts dated after `time` and the topic layout needs them).
     extra = tmp_path / "build-identity.yml"
     extra.write_text("time: 2099-01-01T00:00:00Z\n", encoding="utf-8")
     destination = tmp_path / "rebuild"

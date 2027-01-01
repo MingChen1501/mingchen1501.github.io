@@ -15,9 +15,9 @@ same reason - they cannot affect layout, which is fully defined by the local
 `style.css`.
 
 Covered page kinds (acceptance from #50): a post page, the home list, the
-`/tags/` index, and every `/tags/<tag>/` page present in the build — each in
-both languages since #93 (`/`, `/vi/`, `/tags/`, `/vi/tags/`, …). The
-per-tag pages are added by PR #48; until they exist in the build the
+`/topics/` index, and every `/topics/<topic>/` page present in the build — each
+in both languages since #93 (`/`, `/vi/`, `/topics/`, `/vi/topics/`, …). The
+per-topic pages are added by PR #48; until they exist in the build the
 corresponding case skips with an explicit reason instead of passing silently.
 """
 
@@ -33,7 +33,7 @@ BASE_SCSS = REPO_ROOT / "_sass" / "minima" / "_base.scss"
 
 PHONE_WIDTH = 375
 SCHEMES = ("light", "dark")
-PAGE_KINDS = ("post", "home-list", "tags-index", "tag-page")
+PAGE_KINDS = ("post", "home-list", "topics-index", "topic-page")
 
 # Interactive elements of the layout: `document.documentElement` must not be
 # wider than the viewport, and no image may overhang it or lose its ratio.
@@ -79,10 +79,10 @@ def site_pages(built_site):
             continue
         if 'class="post h-entry"' in text:
             pages["post"].append(rel)
-        elif rel in ("/tags/index.html", "/vi/tags/index.html"):
-            pages["tags-index"].append(rel)
-        elif rel.startswith("/tags/") or re.fullmatch(r"/vi/tags/[^/]+/index.html", rel):
-            pages["tag-page"].append(rel)
+        elif rel in ("/topics/index.html", "/vi/topics/index.html"):
+            pages["topics-index"].append(rel)
+        elif rel.startswith("/topics/") or re.fullmatch(r"/vi/topics/[^/]+/index.html", rel):
+            pages["topic-page"].append(rel)
         elif (
             rel == "/index.html"
             or re.fullmatch(r"/page\d+/index.html", rel)
@@ -147,9 +147,9 @@ def _check_page(page, site_url, path, scheme):
 def test_no_horizontal_scroll_at_375px(kind, scheme, site_pages, built_site_url, browser):
     paths = site_pages[kind]
     if not paths:
-        if kind == "tag-page":
+        if kind == "topic-page":
             pytest.skip(
-                "no `/tags/<tag>/` page in this build - the per-tag pages are "
+                "no `/topics/<topic>/` page in this build - the per-topic pages are "
                 "added by PR #48; this case measures them as soon as they exist"
             )
         pytest.fail(f"no built page found for the {kind!r} #50 acceptance case")

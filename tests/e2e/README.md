@@ -2,7 +2,7 @@
 
 Browser end-to-end coverage for the post comments feature
 (`_layouts/post.html` + `_includes/comments.html`), the site layout, the
-home-list tag chips (#47, `test_home_tag_chips.py`), the list-page sidebar
+home-list topic chips (#47, `test_home_topic_chips.py`), the list-page sidebar
 (#58, reworked in #63, `test_sidebar_layout.py`) and asset cache versioning
 (#61, `test_stylesheet_cache_version.py`).
 
@@ -23,7 +23,7 @@ home-list tag chips (#47, `test_home_tag_chips.py`), the list-page sidebar
 browser and guard the real Jekyll templates against drifting away from what
 the fixtures and the rendered pages assume.
 
-## Home list tag chips (`test_home_tag_chips.py`)
+## Home list topic chips (`test_home_topic_chips.py`)
 
 Guard for #47 (epic #44). The chips come from a Liquid include, so this guard
 needs the real site: it uses the session's shared `built_site` build and
@@ -31,10 +31,10 @@ needs the real site: it uses the session's shared `built_site` build and
 HTTP (dev environment, so the external giscus embed is never fetched;
 third-party requests are aborted).
 
-- Every home list item shows its post's tags as chips linking to
-  `/tags/<tag>/`, in the same order and with the same labels as the post
-  page's sidebar chips (`_includes/post-tags.html` is the single source).
-- Every chip href resolves to a `tags/<tag>.md` page that exists in the build
+- Every home list item shows its post's topics as chips linking to
+  `/topics/<topic>/`, in the same order and with the same labels as the post
+  page's sidebar chips (`_includes/post-topics.html` is the single source).
+- Every chip href resolves to a `topics/<topic>.md` page that exists in the build
   (and returns HTTP 200 from the served build).
 - The home chip's computed style (size, padding, pill radius, colour) equals
   the post sidebar chip's.
@@ -45,7 +45,7 @@ third-party requests are aborted).
 
 ## List thumbnails (`test_list_thumbnails.py`)
 
-Guard for #226. The home/tag lists show post imagery again, but every item
+Guard for #226. The home/topic lists show post imagery again, but every item
 shares one fixed 120x90 (4:3) box (`_includes/post-thumbnail.html`), so the
 list never shifts while images load.
 
@@ -65,12 +65,12 @@ list never shifts while images load.
   `object-fit: cover` box, and the freshness of every expected variant; the
   tile artwork stays byte-identical to `assets/img/placeholder(-dark).svg`
   and repaints per theme while light mode stays unchanged (#245).
-- Built HTML: every list item on the EN/VI homes and tag pages carries exactly
+- Built HTML: every list item on the EN/VI homes and topic pages carries exactly
   one thumbnail resolving to a file in the build (placeholder items carry
   the single CSS tile and no `img`); the three source cases
   hold (front matter wins, else first body image, else placeholder).
 - Browser: every thumbnail box renders at an identical 120x90 CSS px at
-  375/768/1280px on the EN/VI homes and tag pages — including with images
+  375/768/1280px on the EN/VI homes and topic pages — including with images
   blocked, so the reserved box alone already has the final size (no CLS).
   The single placeholder tile keeps the box in both themes, and the dark tile
   meters comfortably darker than the light one
@@ -89,10 +89,10 @@ and every page showing one scrolled ~40px sideways at phone widths.
   matching `built_site_url` server. Third-party requests are blocked; the
   local `style.css` fully defines the layout.
 - Asserts `document.documentElement.scrollWidth <= window.innerWidth` at 375px
-  for a post page, the home list, the `/tags/` index and every `/tags/<tag>/`
+  for a post page, the home list, the `/topics/` index and every `/topics/<topic>/`
   page, in the light and dark colour scheme, and that no image overhangs the
   viewport or loses its aspect ratio.
-- The `/tags/<tag>/` case skips with an explicit reason while those pages are
+- The `/topics/<topic>/` case skips with an explicit reason while those pages are
   absent from the build (PR #48 adds them); it starts measuring them as soon as
   they exist.
 - `test_img_rule_keeps_padding_inside_max_width` is a static backstop for the
@@ -164,7 +164,7 @@ an explicit choice persists in `localStorage`. The name/tooltip follow the
 page language, the control is a real 44px keyboard-operable `<button>`
 with visible focus, transitions respect `prefers-reduced-motion`, and
 contrast stays >= 4.5:1 in both modes (axe `color-contrast`, home + post +
-tag pages, phone + desktop, EN + VI). Dark mode has no visual baselines:
+topic pages, phone + desktop, EN + VI). Dark mode has no visual baselines:
 `test_visual_regression.py` pins the light colour scheme, so dark-only
 changes never touch baselines.
 
@@ -215,7 +215,7 @@ Guard for #253, extended by #318. `_includes/sub-footer.html` wraps the
 (in that order, all after `site-utils.js`, each with the `?v=` build
 token) in a single `page.layout == 'post'` conditional; the five scripts
 every page needs stay unconditional. Built non-post pages (home EN/VI,
-tag index + one tag page, about, resume) link none of
+topic index + one topic page, about, resume) link none of
 the four scripts (9 → 5 sub-footer requests) while EN/VI post pages still
 link all four.
 
@@ -302,7 +302,7 @@ assert disjoint DOM:
 - Description + author-name language (`site.description_en` /
   `author.name_en` vs the Vietnamese defaults, with cross-language leak
   checks): `test_footer_i18n.py` (owns `_includes/footer.html` language
-  branching; description walks home/page/tag/post in both languages, author
+  branching; description walks home/page/topic/post in both languages, author
   name walks home/post).
 - Email accessible name (#150/#213, visually-hidden span, no `aria-label`,
   mailto + visible address): `test_footer_email_a11y.py` (owns the
@@ -319,21 +319,21 @@ repeated first-post discovery preamble in `test_footer_i18n.py` is now one
 ### i18n (`test_i18n.py` + `test_seo_bilingual.py` + `test_post_chrome_i18n.py` + `test_footer_i18n.py`)
 
 - Post/collection language plumbing (`lang`/`ref`/pillars, switcher +
-  alternates + fallback notice, canonicals, sidebar/tag language, EN/VI
+  alternates + fallback notice, canonicals, sidebar/topic language, EN/VI
   pagination): `test_i18n.py`.
 - Bilingual SEO surface (sitemap alternates per entry + head agreement,
   llms.txt language sections + URL resolution, feed language split, feed
   discovery link per language): `test_seo_bilingual.py`.
 - Sitemap structure (parses, unique locs, exclusions, paginated coverage)
   + `robots.txt`: `test_robots_sitemap_llms.py`.
-- Post chrome headings (sidebar tags heading, comments heading branches):
+- Post chrome headings (sidebar topics heading, comments heading branches):
   `test_post_chrome_i18n.py` (static); comments heading production render in
   `test_giscus_comments.py` (see above).
 - Footer description/author language: `test_footer_i18n.py` (footer-only,
   not `test_i18n.py`); feed language split: `test_seo_bilingual.py` (not
   `test_i18n.py`).
 
-Deliberately duplicated (kept): sidebar/tag language (`test_i18n.py`, list
+Deliberately duplicated (kept): sidebar/topic language (`test_i18n.py`, list
 pages) versus footer language (`test_footer_i18n.py`) versus chrome
 headings (`test_post_chrome_i18n.py`) assert different DOM on different page
 kinds. Merged: per-loc file resolution removed from
@@ -400,8 +400,8 @@ locally and in their own CI job.
 
 ## List-page sidebar (`test_sidebar_layout.py`)
 
-Guard for #58, reworked for #63. The home list (`/`, `/page2/`…) and the tag
-pages (`/tags/<tag>/`) wrap their list in one shell (`.site-layout` > `.site-main`
+Guard for #58, reworked for #63. The home list (`/`, `/page2/`…) and the topic
+pages (`/topics/<topic>/`) wrap their list in one shell (`.site-layout` > `.site-main`
 + `aside.site-sidebar`) fed by the shared `_includes/site-sidebar.html`.
 
 - Static: both layouts render the shell with the include, the sidebar comes after
@@ -409,20 +409,20 @@ pages (`/tags/<tag>/`) wrap their list in one shell (`.site-layout` > `.site-mai
   block reads `_data/highlights.yml` (an ordered list of post slugs, rendered in
   file order; unknown and unpublished slugs are skipped silently; at most five
   rows; an empty or missing file falls back to the five newest posts under
-  "Bài mới nhất"), the tag block reuses
-  `_includes/post-tags.html` (no forked chip markup) and is collapsed with at
+  "Bài mới nhất"), the topic block reuses
+  `_includes/post-topics.html` (no forked chip markup) and is collapsed with at
   most three posts, and the styles define the `minmax(0, 1fr) [300px]` grid, the
   capped thumbnail and a sidebar pinned only where it fits (desktop width *and*
   `>=720px` of viewport height), never a `max-height`/`overflow-y` cap of its
   own.
 - Browser (needs Ruby + a browser): the same highlighted posts (title, compact
-  date, URL from the front matter) on `/`, `/page2/` and a tag page; every tag
-  row collapsed, bounded to at most three posts, matching the tag page's own list
+  date, URL from the front matter) on `/`, `/page2/` and a topic page; every topic
+  row collapsed, bounded to at most three posts, matching the topic page's own list
   and count, opening on one click with every link returning HTTP 200; two columns
   beside each other with a sticky 300px sidebar at 1280px, not sticky at 1280x600
   or 375px, and one column with the sidebar under the list at 375px; the sidebar
-  never scrolls inside itself (not even with a tag row open); no horizontal
-  overflow at 375px on `/` and on a `/tags/<tag>/` page, with the sidebar
+  never scrolls inside itself (not even with a topic row open); no horizontal
+  overflow at 375px on `/` and on a `/topics/<topic>/` page, with the sidebar
   thumbnail decoded, undistorted and never upscaled.
 
 ## Asset cache versioning (`test_stylesheet_cache_version.py`)
@@ -444,8 +444,8 @@ mixes new HTML with an old cached stylesheet.
   head (stylesheet, favicon) uses the same token, no template keeps an
   unversioned `/assets/` link, and the matcher rejects the old unversioned
   markup (so the guard is sensitive to the regression it guards).
-- Needs the real site: every page of one build (home, `/page2/`, `/tags/`, a
-  `/tags/<tag>/` page, a post) carries the same versioned URL, which resolves
+- Needs the real site: every page of one build (home, `/page2/`, `/topics/`, a
+  `/topics/<topic>/` page, a post) carries the same versioned URL, which resolves
   over HTTP 200 and serves a stylesheet that really defines the #58 grid.
 - Rebuilds: a rebuild with a different build identity (`time:` in a config
   override) publishes a different URL, and changing ONE CSS declaration in a copy
@@ -506,7 +506,7 @@ process fails to start or flakes on page creation.
 Guard for #207. The pinned, vendored axe-core scanner
 (`tests/e2e/axe-core/axe.min.js`, version/source/hash/license in
 `tests/e2e/axe-core/AXE_PIN.md` — no CDN, offline-capable) is injected into
-`/`, one EN post plus its VI counterpart, `/tags/`, `/vi/`, `/about/`,
+`/`, one EN post plus its VI counterpart, `/topics/`, `/vi/`, `/about/`,
 `/resume/`, each at
 375px and 1280px in the light colour scheme.
 
@@ -524,8 +524,8 @@ Guard for #207. The pinned, vendored axe-core scanner
 Guard for #208. Markup and layout-math guards cannot see a page *looking*
 broken, so this module screenshots a fixed page set at 375/768/1280px and
 fails when a fresh capture differs from the committed baseline beyond a small
-threshold: the home list, one EN post with its VI twin, the `/tags/` index
-with its VI twin, one tag page with its VI twin, about with its VI twin, and
+threshold: the home list, one EN post with its VI twin, the `/topics/` index
+with its VI twin, one topic page with its VI twin, about with its VI twin, and
 resume with its VI twin (12 pages x 3 viewports = 36 captures in
 `tests/e2e/visual/baseline/`).
 
@@ -668,7 +668,7 @@ without a `bundle` executable they skip themselves with an explicit reason.
   build. The desktop pass asserts `lighthouserc.json` (`preset: desktop`)
   thresholds; the mobile pass (`lighthouserc.mobile.json`, default mobile
   emulation, `numberOfRuns: 3` with median assertion) covers `/`, the
-  photo-heavy Tet 2023 posts (EN/VI), and `/tags/`. Both passes assert
+  photo-heavy Tet 2023 posts (EN/VI), and `/topics/`. Both passes assert
   performance warn-only at 0.85 and
   accessibility/best-practices/SEO as errors at 0.90, so a mobile
   regression is visible per PR without blocking on noise. Both run on PRs,

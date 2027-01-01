@@ -58,7 +58,7 @@ jobs:
         with:
           force-full: ${{ github.event_name == 'workflow_dispatch' && inputs.full }}
 
-  # Fast, browser-free guards (image budget, comments/tag markup): no Ruby, no
+  # Fast, browser-free guards (image budget, comments/topic markup): no Ruby, no
   # Chromium, no Jekyll build, so they report in seconds (#56). Always run,
   # including on content-only PRs (#229).
   static-guards:
@@ -80,7 +80,7 @@ jobs:
             ${{ runner.os }}-pip-
       - name: Install E2E dependencies
         run: pip install -r tests/e2e/requirements.txt
-      - name: Run static guards (images, comments/tag markup)
+      - name: Run static guards (images, comments/topic markup)
         run: python -m pytest tests/e2e -v -m static
 
   # The slow half, built once (#266, #273, #320): one `bundle exec jekyll
@@ -125,7 +125,7 @@ jobs:
           retention-days: 1
 
   browser-e2e:
-    name: "E2E browser (${{ matrix.browser }}): comments, layout, tag chips"
+    name: "E2E browser (${{ matrix.browser }}): comments, layout, topic chips"
     needs: [classify, build-site]
     if: needs.classify.outputs.content_only != 'true'
     runs-on: "ubuntu-latest"
@@ -513,7 +513,7 @@ jobs:
           done
           echo "Browser install failed twice; failing fast (see #421)."
           exit 1
-      - name: Run browser E2E, layout overflow and tag-chip guards
+      - name: Run browser E2E, layout overflow and topic-chip guards
         id: pytest
         env:
           E2E_BROWSER: ${{ matrix.browser }}
@@ -629,7 +629,7 @@ jobs:
   # Mobile-emulation pass (#273): default (mobile) emulation, no `desktop`
   # preset, over `/`, the photo-heavy Tet 2023 posts (EN/VI, full-size
   # portrait phone photos that dominate mobile LCP and are invisible to the
-  # desktop pass), and `/tags/`. `numberOfRuns: 3` damps single-run noise
+  # desktop pass), and `/topics/`. `numberOfRuns: 3` damps single-run noise
   # (assert uses the median); performance stays warn-only at 0.85 so mobile
   # noise never blocks a PR, matching desktop. Fixing whatever this flags is
   # follow-up work -- this job only makes the signal visible. Runs on PRs,

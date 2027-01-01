@@ -5,7 +5,7 @@ The failure page is a reader surface like any other: a single static
 theme bootstrap stay) shows English and Vietnamese guidance inline — one
 static file serves both languages, no JS redirect and no meta refresh
 (#154 stays Cloudflare-only) — and links back to `/`, `/vi/`,
-`/tags/` and `/vi/tags/`, plus the newest post per
+`/topics/` and `/vi/topics/`, plus the newest post per
 language (#335). It reuses the site stylesheet (the minima
 `post`/`post-header`/`post-title`/`post-content` classes), so dark mode
 follows `html[data-theme]` with no page-specific `<style>` and no
@@ -47,7 +47,7 @@ VIEWPORT_HEIGHT = 800
 
 # Every destination the lost reader is offered, as rendered in the build
 # (`baseurl` is empty, so `relative_url` emits these verbatim).
-EXPECTED_LINKS = ("/", "/vi/", "/tags/", "/vi/tags/")
+EXPECTED_LINKS = ("/", "/vi/", "/topics/", "/vi/topics/")
 
 
 def _read(path):
@@ -116,7 +116,7 @@ def test_404_source_carries_bilingual_copy():
 
 
 @pytest.mark.static
-def test_404_source_links_home_and_tags_in_both_languages():
+def test_404_source_links_home_and_topics_in_both_languages():
     source = _read(NOT_FOUND)
     for target in EXPECTED_LINKS:
         assert f"'{target}' | relative_url" in source, (

@@ -1,12 +1,13 @@
 ---
-layout: tag
+layout: topic
 lang: en
-ref: tag-doi-song
-title: "Tag: Life"
-tag: doi-song
-permalink: /tags/life/
+ref: topic-doi-song
+title: "Topic: Life"
+topic: doi-song
+permalink: /topics/life/
 description: "Everyday life: daily stories, hobbies, experiences and off-work notes."
 redirect_from:
+  - /tags/life/
   - /tags/doi-song/
 ---
 

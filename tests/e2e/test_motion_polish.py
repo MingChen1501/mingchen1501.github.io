@@ -5,7 +5,7 @@ motion system plus per-control polish: duration/easing tokens used by the
 ToC FAB (press/hover) and sheet (open), the progress ring/bar (value
 transitions), back-to-top (appear), theme toggle (icon crossfade), nav
 toggle (icon morph), copy-code (success pop), lightbox (open + image fade),
-share buttons (press), tag chips (hover/press), and pagination/post-card
+share buttons (press), topic chips (hover/press), and pagination/post-card
 hover. Motion is transient paint only: final states are unchanged.
 
 Guarded here:
@@ -77,7 +77,7 @@ EXPECTED_ANIMATED = {
     ".copy-code__button": "_utilities.scss",
     ".share__button": "_share.scss",
     ".share__link": "_share.scss",
-    ".tag-chip": "_tags.scss",
+    ".topic-chip": "_topics.scss",
     ".pagination": "_layout.scss",
     ".post-thumb img": "_list-thumbs.scss",
     ".lightbox__backdrop": "_lightbox.scss",

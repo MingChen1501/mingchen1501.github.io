@@ -10,7 +10,7 @@ rendered only on posts), ``lightbox.js`` (which queries
 ``.post-content img``, absent from non-post ``.post-content`` blocks) and
 the ToC modules (``toc-spy.js`` core, ``toc-sheet.js`` phone sheet,
 ``toc-fab-drag.js`` drag, which mark the ``.post-toc__nav`` row being read,
-rendered only from ``_layouts/post.html``). Home, tag, about and resume pages
+rendered only from ``_layouts/post.html``). Home, topic, about and resume pages
 rendered none of those controls yet downloaded all seven files (#253 gated
 share + reading-progress; #318 gated copy-code + lightbox the same way;
 #345 gates toc-spy the same way; #417 splits it into core + sheet + drag
@@ -18,12 +18,12 @@ without leaving the gate).
 
 Guarded here:
 
-- the seven tags stay in ``sub-footer.html`` with the ``?v=`` build token in
+- the seven script tags stay in ``sub-footer.html`` with the ``?v=`` build token in
   the same relative order (copy-code, lightbox, share, reading-progress,
   then the ToC core, sheet and drag, all after ``site-utils.js``), wrapped
   in a single ``page.layout == 'post'`` conditional (static);
 - the five scripts every page needs stay unconditional (static);
-- built non-post pages (home EN/VI, tag index + one tag page, about,
+- built non-post pages (home EN/VI, topic index + one topic page, about,
   resume) link none of the seven scripts and go from 10 to 5
   sub-footer script requests, while built EN/VI post pages still link
   all seven with a non-empty epoch token (built, needs Ruby).
@@ -72,7 +72,7 @@ def _read(path):
 
 @pytest.mark.static
 def test_the_post_only_scripts_are_gated_on_the_post_layout():
-    """All seven tags render only where the post markup lives (#253, #318, #345, #417)."""
+    """All seven scripts render only where the post markup lives (#253, #318, #345, #417)."""
     html = _read(SUB_FOOTER)
     gate = re.search(r"\{%-?\s*if page\.layout == 'post'\s*-?%\}", html)
     assert gate, (
@@ -128,19 +128,19 @@ def _non_post_pages(built_site):
     pages = [
         "index.html",
         "vi/index.html",
-        "tags/index.html",
+        "topics/index.html",
         "about/index.html",
         "resume/index.html",
     ]
     pages.extend(
         path.relative_to(built_site).as_posix()
-        for path in sorted(built_site.glob("tags/*/index.html"))[:1]
+        for path in sorted(built_site.glob("topics/*/index.html"))[:1]
     )
     return pages
 
 
 def test_non_post_pages_skip_all_post_only_scripts(built_site):
-    """Home, tag, about, resume: no post-only downloads (#318).
+    """Home, topic, about, resume: no post-only downloads (#318).
 
     Non-post pages drop from 10 to 5 sub-footer scripts; every page keeps the
     five scripts it actually needs.
@@ -165,7 +165,7 @@ def test_non_post_pages_skip_all_post_only_scripts(built_site):
 
 
 def test_post_pages_still_load_all_post_only_scripts(built_site):
-    """EN + VI posts keep all seven tags with a real epoch token (#318, #345, #417)."""
+    """EN + VI posts keep all seven scripts with a real epoch token (#318, #345, #417)."""
     for rel in (EN_POST_REL, VI_POST_REL):
         assert (built_site / rel).is_file(), f"{rel} is missing"
         html = _read(built_site / rel)

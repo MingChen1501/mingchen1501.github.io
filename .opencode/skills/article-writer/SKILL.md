@@ -32,7 +32,7 @@ Start at "Step 1 — read inputs" with the issue as the source.
 
 A chat draft (idea, rough draft, or notes pasted in chat) is NOT
 drafted directly. First turn it into a well-formed `article` issue
-(per #192: title, slug, language, tags, description, body/outline,
+(per #192: title, slug, language, topics, description, body/outline,
 images, publish date, instructions), then follow the normal flow from
 "Step 1 — read inputs" with that issue as the source. The full
 chat-draft flow (chat input, assessment checklist, issue filing, image
@@ -44,7 +44,7 @@ issue is the single source of truth for both paths.
 Read the `article` issue body and collect every field:
 
 - Title, ascii slug, language direction (EN-first or VI-first draft),
-  tags, SEO description, body/outline, image handoff URLs, publish
+  topics, SEO description, body/outline, image handoff URLs, publish
   date, and any owner instructions.
 - For a chat draft (Path B), the same fields come from the chat text;
   missing fields are filled during clarification and recorded when the
@@ -60,7 +60,7 @@ Proceed once the essentials are confirmed.
 Then record the technical assessment for owner confirmation:
 
 - Title, ascii slug (lowercase, no diacritics, words joined with `-`),
-  tags (4 content pillars only: `backend-production`, `ai-agent`,
+  topics (4 content pillars only: `backend-production`, `ai-agent`,
   `linux-tooling`, `doi-song`), SEO `description` (~120-155 chars), and
   a short outline.
 - Image plan: which handoff images map to which post positions (plus
@@ -83,7 +83,7 @@ Read `.opencode/skills/jekyll-post/SKILL.md` (and its
   hreflang). Body content in each file's language; never reuse an old
   Vietnamese slug for an English post.
 - Front matter: `layout: post`, `lang`, `ref`, `title`,
-  `author: Ming Chen`, `tags` (pillars only, 1 tag per post, at most 4),
+  `author: Ming Chen`, `topics` (pillars only, at most 4),
   translated `description` (~120-155 chars). Keep the opening paragraph
   concise — the homepage shows excerpts (`show_excerpts: true`).
 
@@ -161,7 +161,7 @@ Fix failures before opening the PR. Never commit `_site/`.
   chat draft text plus an instruction to file the `article` issue first
   (Path B); any owner constraints (publish date, must-include facts,
   image handoff inputs).
-- **Writer reports back:** title/slug/tags as written, the technical
+- **Writer reports back:** title/slug/topics as written, the technical
   assessment outcome (what was verified, cut, or left as follow-up),
   verification results (build, E2E tests, `check-images`, leak check),
   and the PR URL.

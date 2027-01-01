@@ -4,7 +4,7 @@ lang: en
 ref: agent-orchestration-opencode-free
 author: Ming Chen
 title: "Orchestration in Production: Blogging from the Beach with Free OpenCode"
-tags: [ai-agent]
+topics: [ai-agent]
 image: https://img.mingchen.id.vn/images/cceb4ccdf89bc48316f144c5e0e3be0875591b47437977301511a55a944dfa15.jpg
 description: "Putting AI coding-agent orchestration to real use with free OpenCode: the orchestrator picks up the work, I just press merge — even from the beach."
 ---

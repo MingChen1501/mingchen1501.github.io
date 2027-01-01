@@ -3,7 +3,7 @@ nests interactive content.
 
 Findings (reader audit at 375px): the mobile menu used a CSS-only
 checkbox + `<label>` hack with no accessible name, so keyboard and
-screen-reader users could not open it; and the sidebar tag rows nested tag-chip
+screen-reader users could not open it; and the sidebar topic rows nested topic-chip
 `<a>` elements inside `<summary>`, which is invalid and breaks keyboard/AT
 behaviour.
 
@@ -24,7 +24,7 @@ Guarded here:
 - the script is linked with the `?v=` build token like every other fixed-URL
   asset (#61) (static + rendered);
 - no `<summary>` in the built pages contains a link (browser, EN + VI, home
-  and tag pages);
+  and topic pages);
 - at 375px the toggle opens with keyboard (Enter/Space), Tab reaches the menu
   links, and Escape closes the menu and returns focus (browser);
 - on desktop the toggle stays hidden and the menu is simply shown (browser).
@@ -52,14 +52,14 @@ SUB_FOOTER_INCLUDE = REPO_ROOT / "_includes" / "sub-footer.html"
 NAV_SCRIPT = REPO_ROOT / "assets" / "js" / "nav-toggle.js"
 NAV_LAYOUT = REPO_ROOT / "_sass" / "minima" / "_layout.scss"
 SIDEBAR_INCLUDE = REPO_ROOT / "_includes" / "site-sidebar.html"
-TAG_PAGES_DIR = REPO_ROOT / "tags"
-VI_TAG_PAGES_DIR = REPO_ROOT / "vi" / "tags"
+TOPIC_PAGES_DIR = REPO_ROOT / "topics"
+VI_TOPIC_PAGES_DIR = REPO_ROOT / "vi" / "topics"
 
 PHONE_WIDTH = 375
 DESKTOP_WIDTH = 1280
 
-TAG_PAGE = f"/tags/{sorted(path.stem for path in TAG_PAGES_DIR.glob('*.md'))[0]}/"
-VI_TAG_PAGE = f"/vi/tags/{sorted(path.stem for path in VI_TAG_PAGES_DIR.glob('*.md'))[0]}/"
+TOPIC_PAGE = f"/topics/{sorted(path.stem for path in TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
+VI_TOPIC_PAGE = f"/vi/topics/{sorted(path.stem for path in VI_TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
 
 # The script is a few dozen lines of plain DOM code; keep it that way.
 MAX_SCRIPT_BYTES = 2048
@@ -121,7 +121,7 @@ def test_no_summary_in_the_header_and_no_links_in_any_summary():
     assert "<summary" not in _read(HEADER_INCLUDE)
     sidebar = _read(SIDEBAR_INCLUDE)
     summaries = re.findall(r"<summary.*?</summary>", sidebar, re.S)
-    assert summaries, "the sidebar tag rows must keep their summary elements"
+    assert summaries, "the sidebar topic rows must keep their summary elements"
     for summary in summaries:
         assert "<a " not in summary
 
@@ -266,7 +266,7 @@ def _open(page, built_site_url, path):
     return page
 
 
-@pytest.mark.parametrize("path", ["/", "/vi/", TAG_PAGE, VI_TAG_PAGE])
+@pytest.mark.parametrize("path", ["/", "/vi/", TOPIC_PAGE, VI_TOPIC_PAGE])
 def test_no_summary_contains_links_in_the_build(path, built_site_url, browser):
     """#114: no nested interactive content inside any `<summary>`."""
     for page in _viewport(browser, built_site_url, PHONE_WIDTH):
@@ -284,7 +284,7 @@ def test_no_summary_contains_links_in_the_build(path, built_site_url, browser):
             )
 
 
-@pytest.mark.parametrize("path", ["/", "/vi/", TAG_PAGE, VI_TAG_PAGE])
+@pytest.mark.parametrize("path", ["/", "/vi/", TOPIC_PAGE, VI_TOPIC_PAGE])
 def test_mobile_menu_is_keyboard_operable(path, built_site_url, browser):
     """#114: Tab to the trigger, Enter/Space opens, Tab reaches links,
     Escape closes and focus returns to the trigger."""
@@ -317,10 +317,10 @@ def test_mobile_menu_is_keyboard_operable(path, built_site_url, browser):
         # Tab moves from the trigger into the first menu link.
         page.keyboard.press("Tab")
         focused = page.evaluate(
-            "() => ({tag: document.activeElement.tagName, "
+            "() => ({tagName: document.activeElement.tagName, "
             "href: document.activeElement.getAttribute('href')})"
         )
-        assert focused["tag"] == "A", (
+        assert focused["tagName"] == "A", (
             f"{path}: Tab from the trigger did not reach a menu link: {focused}"
         )
 
@@ -418,7 +418,7 @@ def test_menu_stays_open_without_js(path, built_site_url, browser):
         context.close()
 
 
-@pytest.mark.parametrize("path", ["/", "/vi/", TAG_PAGE, VI_TAG_PAGE])
+@pytest.mark.parametrize("path", ["/", "/vi/", TOPIC_PAGE, VI_TOPIC_PAGE])
 def test_desktop_menu_needs_no_toggle(path, built_site_url, browser):
     """Desktop keeps its design: no toggle, menu simply shown."""
     for page in _viewport(browser, built_site_url, DESKTOP_WIDTH):

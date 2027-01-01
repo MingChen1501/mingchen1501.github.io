@@ -5,7 +5,7 @@ ref: back-to-linux-fundamentals
 date: 2026-10-22 15:40 +0700
 author: Ming Chen
 title: "Going back to Linux fundamentals after years of vibe coding"
-tags: [linux-tooling]
+topics: [linux-tooling]
 description: "Revisiting Linux fundamentals after years of practical work: 20 compact revision notes on filesystem, permissions, processes, and shell tools."
 ---
 

@@ -30,7 +30,7 @@ CUSTOM_DIR = REPO_ROOT / "_sass" / "minima" / "custom"
 EXPECTED_ORDER = (
     "variables",
     "layout",
-    "tags",
+    "topics",
     "post",
     "share",
     "lightbox",
@@ -142,22 +142,22 @@ EXPECTED_VARIABLES = {
 # #335 is gone with the feature (#342 deleted the search page, its
 # `<noscript>` fallback, and the `search` partial that carried the
 # `.search__noscript` selector).
-# #341 (tag index summaries): the `legibility` partial gained one additive
-# rule inside the existing `max-width: $on-medium` block (`.tag-index__desc`
+# #341 (topic index summaries): the `legibility` partial gained one additive
+# rule inside the existing `max-width: $on-medium` block (`.topic-index__desc`
 # at 15px / 1.5, joining the dimmed count rows per the #148 lift). Diffed
 # old vs new before bumping: the only change is that 4-line hunk; no
 # existing rule moved, so every other page renders unchanged. The two 375px
-# tag-index visual baselines (EN/VI) were refreshed from the CI
+# topic-index visual baselines (EN/VI) were refreshed from the CI
 # `visual-fresh-chromium` artifact; all other baselines are pixel-identical.
-# #344 (curated pillar tags): the `sidebar` partial gained one additive
-# rule (`.sidebar-tags__all` footer link below the capped pillar list, in
+# #344 (curated pillar topics): the `sidebar` partial gained one additive
+# rule (`.sidebar-topics__all` footer link below the capped pillar list, in
 # a dimmed tone with a hover/focus darkening).
 # Diffed old vs new before bumping: the only change is that additive hunk;
 # no existing rule moved, so every other page renders unchanged. The
-# sidebar/home/tag visual baselines that include the sidebar or the
-# data-driven tag index were refreshed from the CI
+# sidebar/home/topic visual baselines that include the sidebar or the
+# data-driven topic index were refreshed from the CI
 # `visual-fresh-chromium` artifact; all other baselines are pixel-identical.
-# #378 (sidebar tag-index link deduplication): the `sidebar` partial lost the
+# #378 (sidebar topic-index link deduplication): the `sidebar` partial lost the
 # now-unused `.sidebar__heading-link` rule (with its hover/focus), the
 # `tap-targets` partial lost its minimum for that selector, and the dark
 # `theme-toggle` override lost the matching hover/focus lines — the plain
@@ -250,7 +250,7 @@ EXPECTED_VARIABLES = {
 # nav panel and the 6px copy-code/post-ToC boxes join it). Diffed old vs new
 # before bumping: the only changes are the token substitutions (computed
 # values identical), the `:root` token block, and those four radius fixes;
-# no other rule moved. Home/tag/list pages showing the pager and the footer
+# no other rule moved. Home/topic/list pages showing the pager and the footer
 # social icons render 8px corners where they were square — refresh those
 # visual baselines from the CI `visual-fresh-chromium` artifact; all other
 # baselines are pixel-identical.
@@ -261,7 +261,14 @@ EXPECTED_VARIABLES = {
 # tile, dark tile, and the no-JS dark repaint); no other rule moved. No
 # live list item renders the tile (every published post declares `image:`,
 # #310), so no visual baseline changes.
-EXPECTED_CSS_SHA256 = "664bc880292e9a5e61b05882fc61143415b9cc18db84f1268a295e4e3319a00e"
+# #444 (topic taxonomy rename): the old taxonomy partial was renamed `topics`
+# in the same cascade slot, and every old tag/sidebar/layout selector became
+# its topic twin.
+# Diffed old vs new before bumping: the rule set and declaration order are
+# unchanged; only the selectors/partial name changed, so every page renders
+# with the renamed selectors. All 12 visual stems x 3 viewports were refreshed
+# from the CI `visual-fresh-chromium` artifact (stems renamed per ADR-006).
+EXPECTED_CSS_SHA256 = "3105442f8c82c5b1fc729e4fb7368fd146327f4793b6a16e59c7818ae374331c"
 
 # SHA-256 of the built `assets/css/syntax.css` companion from the same
 # sources (dev and production builds emit identical bytes). See the #275

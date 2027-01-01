@@ -8,18 +8,18 @@
 - `page.title` rendered to HTML must pass through `escape` (currently done in `_layouts/post.html`
   — do not drop this filter).
 - Post layout (#45): `.post-layout` must keep the post as the main column with the
-  tags/related-posts `<aside>` as the secondary one, and the comments block must stay
-  outside the grid (full width). `{% assign post_tags = page.tags %}` gates the aside:
-  a post without tags stays single column.
-- Tag pages (#46): tag chips resolve to `/tags/<tag>/`, built from
-  `'/tags/' | append: tag | append: '/'`; one `tags/<tag>.md` per tag in use
-  (`layout: tag`, matching `tag:` + `permalink:`).
-- List sidebar (#58, reworked in #63): the home list and the tag pages share
+  topics/related-posts `<aside>` as the secondary one, and the comments block must stay
+  outside the grid (full width). `{% assign post_topics = page.topics %}` gates the aside:
+  a post without topics stays single column.
+- Topic pages (#46): topic chips resolve to `/topics/<topic>/`, built from
+  `'/topics/' | append: slug | append: '/'`; one `topics/<topic>.md` per topic in use
+  (`layout: topic`, matching `topic:` + `permalink:`).
+- List sidebar (#58, reworked in #63): the home list and the topic pages share
   `_includes/site-sidebar.html` — the posts listed in `_data/highlights.yml`
   (#64, resolved against `site.posts` in file order; title + compact date +
-  thumbnail, at most 5) plus every tag as a row collapsed by default with at
+  thumbnail, at most 5) plus every topic as a row collapsed by default with at
   most 3 posts. Keep the aside after
-  `.site-main` in the DOM, keep the chips coming from `_includes/post-tags.html`,
+  `.site-main` in the DOM, keep the chips coming from `_includes/post-topics.html`,
   and keep the column short: `max-height`/`overflow-y` on the sidebar or a
   cropped/upscaled thumbnail are regressions (`tests/e2e/test_sidebar_layout.py`
   and the #50 overflow guard fail on both).
@@ -33,8 +33,8 @@
 - The minima key is `minima.nav_pages` (since minima 3.0), not the legacy
   `site.header_pages` style.
 - `exclude` must keep `AGENTS.md` and `.opencode/` so the agent guide and kit never leak to the public site.
-- `minima.nav_pages` must include `tags.md` alongside `about.md` and
-  `portfolio.md` (4-pillar `/tags/` page).
+- `minima.nav_pages` must include `topics.md` alongside `about.md` and
+  `portfolio.md` (4-pillar `/topics/` page).
 
 ## Style / sass
 
@@ -58,7 +58,7 @@
 ## Post content
 
 - Front matter has enough `layout: post` + `title`; the date in the file name is valid.
-- Posts carry `tags: [one-of-4-pillars]` (max 4/post) and a `description`
+- Posts carry `topics: [one-of-4-pillars]` (max 4/post) and a `description`
   (~120-155 chars); see `.opencode/skills/jekyll-post/references/front-matter.md`.
 - Keep the opening paragraph concise (it appears on the homepage via `show_excerpts: true`).
 

@@ -1,10 +1,12 @@
 ---
-layout: tag
+layout: topic
 lang: vi
-ref: tag-ai-agent
-title: "Tag: AI Agent"
-tag: ai-agent
-permalink: /vi/tags/ai-agent/
+ref: topic-ai-agent
+title: "Chủ đề: AI Agent"
+topic: ai-agent
+permalink: /vi/topics/ai-agent/
+redirect_from:
+  - /vi/tags/ai-agent/
 ---
 
 AI agent: dùng và tự dựng coding agent, orchestration, prompt và công cụ để đưa AI

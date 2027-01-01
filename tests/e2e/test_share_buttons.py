@@ -308,11 +308,11 @@ def test_the_built_row_links_the_canonical_url(built_site):
 
 
 def test_no_share_row_leaves_the_post_pages(built_site):
-    """Home, tag and static pages stay share-free."""
-    pages = ["index.html", "vi/index.html", "tags/index.html"]
+    """Home, topic and static pages stay share-free."""
+    pages = ["index.html", "vi/index.html", "topics/index.html"]
     pages.extend(
         path.relative_to(built_site).as_posix()
-        for path in sorted(built_site.glob("tags/*/index.html"))[:1]
+        for path in sorted(built_site.glob("topics/*/index.html"))[:1]
     )
     pages.extend(["about/index.html", "resume/index.html"])
     for page in pages:

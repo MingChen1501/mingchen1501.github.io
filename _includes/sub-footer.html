@@ -45,7 +45,7 @@
   reading progress + ToC scroll-spy. Their markup ships only from post
   pages (code blocks, `.post-content` images, the share row include, the
   hidden progress bar and back-to-top button, the automatic ToC), so
-  non-post pages (home, tag, page) skip all five tags: 5 fewer requests
+  non-post pages (home, topic, page) skip all five scripts — 5 fewer requests
   and ~19KB less per non-post view. Deferred scripts run in document
   order; all users of `site-utils.js` stay after it, and the relative
   order is unchanged.

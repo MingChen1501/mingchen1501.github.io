@@ -2,7 +2,7 @@
 // ---------------------------------------------------------------------------
 // Minimum tap-target size (#141, WCAG 2.2 SC 2.5.8: 24x24 CSS px).
 //
-// A 360px audit found the tag chips, pager links, social icons, language
+// A 360px audit found the topic chips, pager links, social icons, language
 // pill and the opened mobile menu already at or above 24px in both
 // dimensions, so the browser guard pins them without touching their styles.
 // The rules below lift the remaining undersized controls to the minimum with
@@ -18,8 +18,8 @@
 //   whatever the fonts do. Scoped above the mobile breakpoint, so the
 //   collapsible panel keeps its block rows, `5px 10px` padding and own
 //   line-height untouched —
-// - sidebar highlight titles, tag-row post links, TOC entries, the tag
-//   back-link, the footer email link and the tag-row "view all" links: the
+// - sidebar highlight titles, topic-row post links, TOC entries, the topic
+//   back-link, the footer email link and the topic-row "view all" links: the
 //   shortfall only, so multi-line targets keep
 //
 // Font sizes, margins and column widths are untouched, and the sidebar's #63
@@ -38,13 +38,13 @@
   min-height: $tap-target-minimum;
 }
 
-.sidebar-tag__posts a {
+.sidebar-topic__posts a {
   display: inline-block;
   min-width: $tap-target-minimum;
   min-height: $tap-target-minimum;
 }
 
-.sidebar-tag__more {
+.sidebar-topic__more {
   min-width: $tap-target-minimum;
   min-height: $tap-target-minimum;
 }
@@ -59,7 +59,7 @@
   min-height: $tap-target-minimum;
 }
 
-.tag-page__back a {
+.topic-page__back a {
   display: inline-block;
   min-width: $tap-target-minimum;
   min-height: $tap-target-minimum;

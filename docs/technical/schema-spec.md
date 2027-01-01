@@ -7,7 +7,7 @@ owned by `requirements/data-dictionary.md`, structural role by
 - `highlights.yml`: `{ en: [slug...], vi: [slug...] }`, ≤5 ordered slugs
   per language; unknown/unpublished slugs skipped silently, empty/missing
   list falls back to the 5 newest posts of that language.
-- `topic_labels.yml` (renamed from `tag_labels.yml`, #444; contract
+- `topic_labels.yml` (#444; contract
   `architecture/decisions/adr-006-topic-taxonomy-rename.md`): canonical key →
   `{ en, vi, slug_en, slug_vi, description_en, description_vi, pillar, order }`
   (`pillar: true` entries are the curated sidebar set, ordered by `order`,

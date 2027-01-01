@@ -17,8 +17,8 @@ Check by eye after build + tests are green, since some bugs only appear in produ
 
 - `url` in `_config.yml` must match the `CNAME` file; do not hardcode another domain.
 - `minima.nav_pages` only lists real page files (currently: `about.md`,
-  `portfolio.md`, `tags.md`); a wrong name yields a 404 nav link. `tags.md`
-  must stay listed so the 4-pillar `/tags/` page is reachable.
+  `portfolio.md`, `topics.md`); a wrong name yields a 404 nav link. `topics.md`
+  must stay listed so the 4-pillar `/topics/` page is reachable.
 - Do not change `minima.date_format` unless requested — the current format is
   Vietnamese (`Bài viết được đăng lúc: ...`).
 
@@ -32,34 +32,34 @@ Check by eye after build + tests are green, since some bugs only appear in produ
 
 ## Taxonomy and front matter
 
-- Posts use `tags: [one-of-4-pillars]` (max 4/post) and a `description`
-  (~120-155 chars); a missing `tags` keeps the post out of the tag pages and off
+- Posts use `topics: [one-of-4-pillars]` (max 4/post) and a `description`
+  (~120-155 chars); a missing `topics` keeps the post out of the topic pages and off
   the post sidebar, while a missing
   `description` falls back to the post excerpt or the site description instead of a
   post-specific summary.
 - The 4 pillars are `backend-production`, `ai-agent`, `linux-tooling`,
-  `doi-song` — no free-form tags. Every tag in use needs `tags/<tag>.md`
-  (`layout: tag`, `permalink: /tags/<tag>/`) and its `tags.md` entry; the tag chip
+  `doi-song` — no free-form tags. Every topic in use needs `topics/<topic>.md`
+  (`layout: topic`, `permalink: /topics/<topic>/`) and its `topics.md` entry; the topic chip
   on the post links there. `tests/e2e/test_post_layout_markup.py` guards both.
 - New posts follow the template in
   `.opencode/skills/jekyll-post/references/front-matter.md` and the README
   "Writing a new post (mingchen.id.vn taxonomy)" section.
 
-## Post layout and tag pages (epic #44)
+## Post layout and topic pages (epic #44)
 
-- Post pages are two columns above 960px: main = post, secondary = tags +
+- Post pages are two columns above 960px: main = post, secondary = topics +
   "Bài viết cùng chủ đề". Below that it must collapse to a single column and the
-  sidebar sits under the article. A post without `tags` renders no sidebar at all.
-- The list sidebar (home list and `/tags/<tag>/`, #58/#63) shows the posts listed
+  sidebar sits under the article. A post without `topics` renders no sidebar at all.
+- The list sidebar (home list and `/topics/<topic>/`, #58/#63) shows the posts listed
   in `_data/highlights.yml` (#64) — title, compact `dd-mm-yyyy` date and thumbnail,
-  falling back to the 5 newest when the file is empty/missing — and every tag as a
+  falling back to the 5 newest when the file is empty/missing — and every topic as a
   row collapsed by default (`<details>`) with at most 3 posts. It must not scroll
   inside itself and is pinned only where it fits; `tests/e2e/test_sidebar_layout.py`
   guards it.
 - The comments block stays **outside** the grid, full width, below both columns.
-- `/tags/` is an index of the 4 pillars linking to `/tags/<tag>/`; each tag page
-  lists the posts with that tag. A tag chip that 404s usually means a missing
-  `tags/<tag>.md` (the guard tests catch this before the build does).
+- `/topics/` is an index of the 4 pillars linking to `/topics/<topic>/`; each topic page
+  lists the posts with that topic. A topic chip that 404s usually means a missing
+  `topics/<topic>.md` (the guard tests catch this before the build does).
 
 ## Image conventions
 

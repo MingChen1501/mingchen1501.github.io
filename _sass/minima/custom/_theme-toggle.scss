@@ -88,8 +88,8 @@
     outline-color: $dm-brand-color-light;
   }
 
-  .tag-chip:hover,
-  .tag-chip:focus {
+  .topic-chip:hover,
+  .topic-chip:focus {
     border-color: $dm-brand-color-light;
     color: $dm-brand-color-light;
   }
@@ -104,7 +104,7 @@
     color: $dm-brand-color-light;
   }
 
-  .sidebar-tag__summary:hover .tag-index__count {
+  .sidebar-topic__summary:hover .topic-index__count {
     color: $dm-brand-color-light;
   }
 

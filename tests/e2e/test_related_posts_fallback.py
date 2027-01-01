@@ -4,7 +4,7 @@ Background: a post page used to show either Related posts (same topic) or a
 Latest-posts fallback when its topic had no siblings (#328/#306/#112). The
 owner direction (2026-10-22) wants both sections at the same time:
 
-1. Related posts — the same-topic union (#343) over all the post's tags,
+1. Related posts — the same-topic union (#343) over all the post's topics,
    de-duplicated, newest first, cap 5, current page excluded;
 2. Latest posts — the newest posts of the same language below Related,
    excluding the current page and anything already listed under Related,
@@ -18,8 +18,8 @@ Guarded here:
   markup, excludes the current page from both and Related entries from
   Latest, keeps honest localized headings, and no longer filters Latest to
   `date <= page.date` (the old single-section fallback is gone);
-- (built HTML) a tagged post with siblings renders Related then Latest
-  with no overlap and without the current page; the singleton-tag Internet
+- (built HTML) a topic post with siblings renders Related then Latest
+  with no overlap and without the current page; the singleton-topic Internet
   pages (no published siblings) render Latest only; EN/VI isolation holds;
 - (overlay build) a fixture where the current page is among the newest
   posts proves it is absent from both lists and no URL repeats across the
@@ -107,18 +107,18 @@ def _vi_post_dates():
     return posts
 
 
-def _front_matter_tags(text):
-    """Tag list from a post source, supporting inline and block forms."""
+def _front_matter_topics(text):
+    """Topic list from a post source, supporting inline and block forms."""
     match = FRONT_MATTER_RE.match(text)
     front_matter = match.group(1) if match else ""
-    inline = re.search(r"^tags:\s*\[(.*?)\]", front_matter, re.M)
+    inline = re.search(r"^topics:\s*\[(.*?)\]", front_matter, re.M)
     if inline:
         return [
             t.strip().strip("'\"")
             for t in inline.group(1).split(",")
             if t.strip()
         ]
-    block = re.search(r"^tags:\s*\n((?:[ \t]*-[ \t]*.+?\n)+)", front_matter, re.M)
+    block = re.search(r"^topics:\s*\n((?:[ \t]*-[ \t]*.+?\n)+)", front_matter, re.M)
     if block:
         return [
             line.strip()[1:].strip().strip("'\"")
@@ -128,8 +128,8 @@ def _front_matter_tags(text):
     return []
 
 
-def _en_post_tags():
-    """Published EN post URL -> tag list, from `_posts` front matter."""
+def _en_post_topics():
+    """Published EN post URL -> topic list, from `_posts` front matter."""
     posts = {}
     for path in (REPO_ROOT / "_posts").glob("*.md"):
         text = _read(path)
@@ -139,26 +139,26 @@ def _en_post_tags():
         if not match:
             continue
         year, month, day, slug = match.groups()
-        posts[f"/{year}/{month}/{day}/{slug}.html"] = _front_matter_tags(text)
+        posts[f"/{year}/{month}/{day}/{slug}.html"] = _front_matter_topics(text)
     return posts
 
 
 def _expected_related_links(page_url):
-    """Data-driven Related expectation for a page with tag siblings.
+    """Data-driven Related expectation for a page with topic siblings.
 
     Mirrors the `_layouts/post.html` (#343) contract from the post sources
-    instead of hardcoding URLs: the union over the page's tags of
+    instead of hardcoding URLs: the union over the page's topics of
     same-language published posts, newest-first, excluding the page itself.
-    New posts sharing the tag extend the list without touching this test.
+    New posts sharing the topic extend the list without touching this test.
     """
     dates = _en_post_dates()
-    tags = _en_post_tags()
+    topics = _en_post_topics()
     key = page_url if page_url.startswith("/") else "/" + page_url
-    page_tags = set(tags.get(key, []))
+    page_topics = set(topics.get(key, []))
     candidates = [
         (dates[url], url)
-        for url, post_tags in tags.items()
-        if url != key and page_tags & set(post_tags) and url in dates
+        for url, post_topics in topics.items()
+        if url != key and page_topics & set(post_topics) and url in dates
     ]
     candidates.sort(key=lambda item: (item[0], item[1]), reverse=True)
     return [url for _, url in candidates][:5]
@@ -219,7 +219,7 @@ def test_layout_excludes_current_and_related_from_latest():
 # --- built-HTML guards (need the real `jekyll build`, no browser) ----------
 
 
-def test_tagged_post_with_siblings_shows_related_then_latest(built_site):
+def test_topic_post_with_siblings_shows_related_then_latest(built_site):
     html = _read(built_site / EN_RELATED)
     sections = _sidebar_sections(html)
     assert len(sections) == 2, f"{EN_RELATED}: want Related + Latest, got {sections}"
@@ -228,7 +228,7 @@ def test_tagged_post_with_siblings_shows_related_then_latest(built_site):
     assert latest_heading == "Latest posts"
     expected = _expected_related_links(EN_RELATED)
     assert len(expected) >= 1, (
-        f"{EN_RELATED}: test needs at least one tag sibling on master"
+        f"{EN_RELATED}: test needs at least one topic sibling on master"
     )
     assert related_links == expected
     assert 1 <= len(related_links) <= 5
@@ -300,7 +300,7 @@ def _write_en_newest(posts_dir):
         "ref: newest-guard-post\n"
         "author: Ming Chen\n"
         'title: "Newest guard post"\n'
-        "tags: [ai-agent]\n"
+        "topics: [ai-agent]\n"
         'description: "Synthetic #386 fixture: the newest EN post proves the current page stays out of both sidebar lists."\n'
         "---\n\n"
         "Fixture body.\n",
@@ -317,7 +317,7 @@ def _write_vi_newest(posts_dir):
         "date: 2026-10-21\n"
         "author: Ming Chen\n"
         'title: "Bai moi nhat guard"\n'
-        "tags: [ai-agent]\n"
+        "topics: [ai-agent]\n"
         'description: "Bai fixture cho #386: bai moi nhat khong tu liet ke trong sidebar."\n'
         "---\n\n"
         "Noi dung fixture.\n",

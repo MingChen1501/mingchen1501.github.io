@@ -1,0 +1,45 @@
+{%- comment -%}
+  Topic chips for a post (issue #45). Each chip links to that topic's page
+  (`/topics/<topic>/`, issue #46) — or `/vi/topics/<topic>/` on Vietnamese pages (#93).
+
+  Usage: {% include post-topics.html topics=page.topics %}
+         {% include post-topics.html topics=post.topics class="topic-chip-list--home" %}
+
+  `class` (issue #47) is an optional extra class for the wrapping list, for
+  callers that need different spacing only. The chips themselves are
+  identical wherever the include is used, so the home list (#47) and the post
+  sidebar (#45) cannot drift apart.
+
+  Labels and URL slugs come from `_data/topic_labels.yml` (#129), resolved by
+  the shared `_includes/topic-label.html` partial (#175): the label
+  follows the page language (the lifestyle pillar reads "Life" on English
+  pages, "Đời sống" on Vietnamese ones; technical topics keep their English
+  label in both), and the link targets the topic page of the current language
+  (`/topics/life/` on EN, `/vi/topics/doi-song/` on VI). Post front matter keeps
+  the canonical topic key, so unknown keys degrade to the key itself.
+
+  Renders nothing when there are no topics.
+{%- endcomment -%}
+{%- assign chips = include.topics | default: empty -%}
+{%- assign extra_class = include.class | default: '' -%}
+{%- assign chips_lang = page.lang | default: site.lang | default: 'en' -%}
+{%- assign chips_base = '/topics/' -%}
+{%- if chips_lang == 'vi' -%}
+  {%- assign chips_base = '/vi/topics/' -%}
+{%- endif -%}
+{%- if chips.size > 0 -%}
+<ul class="topic-chip-list{% if extra_class != '' %} {{ extra_class }}{% endif %}">
+  {%- for topic in chips -%}
+  {%- comment -%}
+    Label and slug via the shared `_includes/topic-label.html` (#129, #175);
+    unknown keys degrade to the canonical topic key.
+  {%- endcomment -%}
+  {%- include topic-label.html key=topic lang=chips_lang -%}
+  {%- assign chip_label = topic_label -%}
+  {%- assign chip_slug = topic_slug -%}
+  <li>
+    <a class="topic-chip" href="{{ chips_base | append: chip_slug | append: '/' | relative_url }}">{{ chip_label | escape }}</a>
+  </li>
+  {%- endfor -%}
+</ul>
+{%- endif -%}

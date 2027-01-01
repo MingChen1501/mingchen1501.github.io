@@ -1,11 +1,11 @@
-"""Browser guard for #47: tag chips on the home post list.
+"""Browser guard for #47: topic chips on the home post list.
 
 Acceptance for #47 (epic #44):
 
-- every home list item shows that post's tags as chips linking to
-  ``/tags/<tag>/`` (the pages added by #46),
+- every home list item shows that post's topics as chips linking to
+  ``/topics/<topic>/`` (the pages added by #46),
 - the chips are the *same* chips the post page shows (shared
-  ``_includes/post-tags.html``, same classes and labels), and
+  ``_includes/post-topics.html``, same classes and labels), and
 - the list does not scroll sideways on a phone (375px, ``scrollWidth <=
   innerWidth``).
 
@@ -35,11 +35,11 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TAG_PAGES_DIR = REPO_ROOT / "tags"
+TOPIC_PAGES_DIR = REPO_ROOT / "topics"
 HOME_LAYOUT = REPO_ROOT / "_layouts" / "home.html"
 
 PHONE_WIDTH = 375
-TAG_HREF_RE = re.compile(r"^/tags/([a-z0-9-]+)/$")
+TOPIC_HREF_RE = re.compile(r"^/topics/([a-z0-9-]+)/$")
 
 # `document.documentElement` must not be wider than the viewport, and every
 # chip must sit inside it (a chip that overflows horizontally is the phone
@@ -51,9 +51,9 @@ _MEASURE_JS = """
   for (const li of document.querySelectorAll('.post-list > li')) {
     const link = li.querySelector('a.post-link');
     const chips = [];
-    for (const el of li.querySelectorAll('a.tag-chip')) {
+    for (const el of li.querySelectorAll('a.topic-chip')) {
       const rect = el.getBoundingClientRect();
-      const list = el.closest('.tag-chip-list');
+      const list = el.closest('.topic-chip-list');
       chips.push({
         text: (el.textContent || '').trim(),
         href: el.getAttribute('href'),
@@ -84,7 +84,7 @@ _MEASURE_JS = """
 # instead of a look-alike.
 _CHIP_STYLE_JS = """
 () => {
-  const el = document.querySelector('a.tag-chip');
+  const el = document.querySelector('a.topic-chip');
   if (!el) return null;
   const cs = getComputedStyle(el);
   return {
@@ -136,18 +136,18 @@ def _measure(page, home_url):
 def _chips(page, home_url, path):
     page.goto(f"{home_url.rstrip('/')}{path}", wait_until="load")
     return page.evaluate(
-        """() => Array.from(document.querySelectorAll('a.tag-chip')).map(
+        """() => Array.from(document.querySelectorAll('a.topic-chip')).map(
                (el) => (el.textContent || '').trim() + ' ' + el.getAttribute('href')
            )"""
     )
 
 
 def test_home_list_shows_the_same_chips_as_the_post_page(page, home_url):
-    """Every chip on the list is the post's own tag, as the post page shows it."""
+    """Every chip on the list is the post's own topic, as the post page shows it."""
     result = _measure(page, home_url)
     assert result["items"], "the home list should not be empty"
     assert any(item["chips"] for item in result["items"]), (
-        "no tag chips rendered on the home post list"
+        "no topic chips rendered on the home post list"
     )
 
     for item in result["items"]:
@@ -159,40 +159,40 @@ def test_home_list_shows_the_same_chips_as_the_post_page(page, home_url):
         )
 
 
-def test_home_chips_link_to_tag_pages_that_exist_in_the_build(page, home_url, built_site):
+def test_home_chips_link_to_topic_pages_that_exist_in_the_build(page, home_url, built_site):
     result = _measure(page, home_url)
     chips = [chip for item in result["items"] for chip in item["chips"]]
     assert chips, "no chips measured on the home list"
 
     labels = yaml.safe_load(
-        (REPO_ROOT / "_data" / "tag_labels.yml").read_text(encoding="utf-8")
+        (REPO_ROOT / "_data" / "topic_labels.yml").read_text(encoding="utf-8")
     )
     # Localized slug -> (canonical key, English label) (#129).
     by_slug = {entry["slug_en"]: (key, entry["en"]) for key, entry in labels.items()}
 
     for chip in chips:
-        match = TAG_HREF_RE.match(chip["href"] or "")
+        match = TOPIC_HREF_RE.match(chip["href"] or "")
         assert match, f"unexpected chip href: {chip['href']}"
         slug = match.group(1)
-        assert slug in by_slug, f"chip links to /tags/{slug}/ with no tag_labels.yml entry"
+        assert slug in by_slug, f"chip links to /topics/{slug}/ with no topic_labels.yml entry"
         key, label = by_slug[slug]
         # The chip label is the localized label, as on the post sidebar (#45, #129).
         assert chip["text"] == label, f"chip label {chip['text']!r} does not match {label!r}"
 
-        # A tag source page (#46) still declares that canonical key...
+        # A topic source page (#46) still declares that canonical key...
         sources = [
-            path for path in TAG_PAGES_DIR.glob("*.md")
-            if re.search(rf"^tag:\s*{re.escape(key)}\s*$", path.read_text(encoding="utf-8"), re.M)
+            path for path in TOPIC_PAGES_DIR.glob("*.md")
+            if re.search(rf"^topic:\s*{re.escape(key)}\s*$", path.read_text(encoding="utf-8"), re.M)
         ]
         assert sources, (
-            f"chip links to /tags/{slug}/ but no page under tags/ declares `tag: {key}`"
+            f"chip links to /topics/{slug}/ but no page under topics/ declares `topic: {key}`"
         )
-        # ...and the built tag page is really there and served.
-        assert (built_site / "tags" / slug / "index.html").is_file(), (
-            f"/tags/{slug}/ is missing from the build"
+        # ...and the built topic page is really there and served.
+        assert (built_site / "topics" / slug / "index.html").is_file(), (
+            f"/topics/{slug}/ is missing from the build"
         )
-        response = page.request.get(f"{home_url}tags/{slug}/")
-        assert response.status == 200, f"/tags/{slug}/ returned {response.status}"
+        response = page.request.get(f"{home_url}topics/{slug}/")
+        assert response.status == 200, f"/topics/{slug}/ returned {response.status}"
 
 
 def test_home_chips_reuse_the_post_sidebar_chip_style(page, home_url):
@@ -251,11 +251,11 @@ def test_home_layout_renders_the_chips_from_the_shared_include():
     """Static backstop: no forked chip markup in the home layout (#293)."""
     card = (REPO_ROOT / "_includes" / "post-card.html").read_text(encoding="utf-8")
     assert (
-        '{%- include post-tags.html tags=include.post.tags class="tag-chip-list--home" -%}'
+        '{%- include post-topics.html topics=include.post.topics class="topic-chip-list--home" -%}'
         in card
     )
     html = HOME_LAYOUT.read_text(encoding="utf-8")
     assert "include post-card.html" in html
-    assert 'class="tag-chip"' not in html
-    assert "include post-tags.html" not in html
-    assert "'/tags/' | append" not in html
+    assert 'class="topic-chip"' not in html
+    assert "include post-topics.html" not in html
+    assert "'/topics/' | append" not in html

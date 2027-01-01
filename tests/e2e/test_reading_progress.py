@@ -271,11 +271,11 @@ def test_the_built_posts_render_localized_hidden_controls(built_site):
 
 
 def test_no_controls_leave_the_post_pages(built_site):
-    """Home, tag and static pages stay control-free."""
-    pages = ["index.html", "vi/index.html", "tags/index.html"]
+    """Home, topic and static pages stay control-free."""
+    pages = ["index.html", "vi/index.html", "topics/index.html"]
     pages.extend(
         path.relative_to(built_site).as_posix()
-        for path in sorted(built_site.glob("tags/*/index.html"))[:1]
+        for path in sorted(built_site.glob("topics/*/index.html"))[:1]
     )
     pages.extend(["about/index.html", "resume/index.html"])
     for page in pages:
@@ -508,7 +508,7 @@ def test_short_pages_report_complete_without_errors(built_site_url, page):
     page.wait_for_selector(".reading-progress:not([hidden])", timeout=10_000)
     # Shrink the article below the viewport so the page has no scroll range,
     # then nudge the script the way a real resize would. The sidebar is
-    # hidden too: since #386 it holds Tags plus Related and Latest, which
+    # hidden too: since #386 it holds Topics plus Related and Latest, which
     # alone can exceed the viewport and keep a scroll range on their own.
     page.evaluate(
         """() => {

@@ -11,7 +11,7 @@ forked from the Jekyll minima theme and deployed with GitHub Pages from
 - Bilingual essays and notes: English posts in `_posts/`, Vietnamese
   translations in the `_vi_posts` collection (`/vi/...`), cross-linked by
   `lang`/`ref` front matter.
-- Four-pillar topic taxonomy (renamed from tag in #444; spec:
+- Four-pillar topic taxonomy (#444; spec:
   `product/topic-taxonomy-rename.md`), driven by the topic labels data
   file and topic index pages, plus the home sidebar highlights
   (`_data/highlights.yml`).

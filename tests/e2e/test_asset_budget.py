@@ -17,7 +17,7 @@ both files deliberately):
 
 - the budget file holds the documented ceilings (static);
 - the pinned script sets match the templates exactly: any added, removed,
-  or relocated tag fails statically, even inside the byte headroom, and
+  or relocated script tag fails statically, even inside the byte headroom, and
   the post-only scripts stay gated to post pages (the #253 win, locked
   statically from the templates);
 - total first-party JS bytes actually referenced per page kind, plus built
@@ -29,7 +29,7 @@ both files deliberately):
   build token, so no third global sheet can appear without tripping a
   static guard.
 
-Page kinds follow the ``test_post_only_js.py`` split: home, post, tag,
+Page kinds follow the ``test_post_only_js.py`` split: home, post, topic,
 about/resume (``page`` layout). Failure messages name the
 measured bytes and the budget file.
 """
@@ -83,8 +83,8 @@ GISCUS_THEME_PATH = "/assets/js/giscus-theme.js"
 STYLESHEET_PATH = "/assets/css/style.css"
 
 # Representative built pages per kind (both languages where the kind ships
-# in both). The tag representative mirrors test_post_only_js.py: the tag
-# index plus the first tag page.
+# in both). The topic representative mirrors test_post_only_js.py: the topic
+# index plus the first topic page.
 EN_POST_REL = test_post_only_js.EN_POST_REL
 VI_POST_REL = test_post_only_js.VI_POST_REL
 
@@ -257,13 +257,13 @@ def test_head_links_the_expected_stylesheets():
 def _representative_pages(built_site):
     """One built page per kind, both languages where shipped."""
     pages = {
-        "page": ["index.html", "vi/index.html", "tags/index.html",
+        "page": ["index.html", "vi/index.html", "topics/index.html",
                  "about/index.html", "resume/index.html"],
         "post": [EN_POST_REL.as_posix(), VI_POST_REL.as_posix()],
     }
-    tag_pages = sorted(built_site.glob("tags/*/index.html"))
-    assert tag_pages, "no tag pages in the build"
-    pages["page"].append(tag_pages[0].relative_to(built_site).as_posix())
+    topic_pages = sorted(built_site.glob("topics/*/index.html"))
+    assert topic_pages, "no topic pages in the build"
+    pages["page"].append(topic_pages[0].relative_to(built_site).as_posix())
     for kind, rels in pages.items():
         for rel in rels:
             assert (built_site / rel).is_file(), f"{rel} is missing"

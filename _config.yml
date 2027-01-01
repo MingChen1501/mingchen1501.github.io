@@ -26,7 +26,7 @@ minima:
   nav_pages:
     - about.md
     - resume.md
-    - tags.md
+    - topics.md
 
   # Social Media Links.
   social_links:

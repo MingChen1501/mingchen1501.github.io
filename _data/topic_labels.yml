@@ -1,31 +1,31 @@
-# Single source of truth for tag display labels, localized URL slugs (#129),
-# one-line topic descriptions for the tag index pages (#140), and the curated
-# pillar list for the sidebar and the tag indexes (#344).
+# Single source of truth for topic display labels, localized URL slugs (#129),
+# one-line topic descriptions for the topic index pages (#140), and the curated
+# pillar list for the sidebar and the topic indexes (#344).
 #
-# Post front matter keeps the canonical tag key (e.g. `doi-song`); templates
-# resolve the human-readable label and the tag-page URL slug for the current
+# Post front matter keeps the canonical topic key (e.g. `doi-song`); templates
+# resolve the human-readable label and the topic-page URL slug for the current
 # `page.lang` from this file. The lifestyle pillar is localized: English pages
-# show "Life" at `/tags/life/`, Vietnamese pages show "Đời sống" at
-# `/vi/tags/doi-song/`. Technical tags keep the same slug and the English
+# show "Life" at `/topics/life/`, Vietnamese pages show "Đời sống" at
+# `/vi/topics/doi-song/`. Technical topics keep the same slug and the English
 # label in both languages (owner decision, #129).
 #
 # `description_en` / `description_vi` are the one-line topic summaries shown
-# on the tag indexes (`tags.md`, `vi/tags.md`). The wording reuses the
-# per-tag page bodies (`tags/*.md`, `vi/tags/*.md`) flattened to a single
+# on the topic indexes (`topics.md`, `vi/topics.md`). The wording reuses the
+# per-topic page bodies (`topics/*.md`, `vi/topics/*.md`) flattened to a single
 # line — keep them in sync when that copy changes so the two cannot drift
-# apart. The individual tag pages keep rendering their own body copy via
-# `_layouts/tag.html` (`{{ content }}`), so the descriptions are NOT repeated
+# apart. The individual topic pages keep rendering their own body copy via
+# `_layouts/topic.html` (`{{ content }}`), so the descriptions are NOT repeated
 # there.
 #
 # `pillar: true|false` and `order: <int>` drive the curated presentation
 # (#344): the sidebar (`_includes/site-sidebar.html`) renders only
-# `pillar: true` tags, sorted by ascending `order`, capped at 6 with an
-# "All topics" / "Tất cả chủ đề" link to the tag index; the tag indexes
-# list pillars first by `order`, then every other tag with at least one
+# `pillar: true` topics, sorted by ascending `order`, capped at 6 with an
+# "All topics" / "Tất cả chủ đề" link to the topic index; the topic indexes
+# list pillars first by `order`, then every other topic with at least one
 # published post under "More topics" / "Chủ đề khác" sorted by the localized
-# label. Tags with no published post never render. A brand-new tag needs only
+# label. Topics with no published post never render. A brand-new topic needs only
 # a data-file entry (`pillar: false`) — or no entry at all, in which case the
-# label and slug fall back to the canonical key — plus its tag page; no
+# label and slug fall back to the canonical key — plus its topic page; no
 # template edits. Within equal `order` values (or a missing `order`) the
 # tiebreaker is the localized label, never the raw key. Keep `order` values
 # unique, ascending, and below 1000 (templates zero-pad them for string

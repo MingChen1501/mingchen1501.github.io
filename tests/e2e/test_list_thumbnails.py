@@ -1,7 +1,7 @@
 """Guards for #226: fixed-size post thumbnails on the list pages.
 
 The owner wants post imagery back on the list pages, but uniformly: earlier
-#113/#116 work deliberately switched home/tag excerpts to `description` front
+#113/#116 work deliberately switched home/topic excerpts to `description` front
 matter so excerpts never embed full-size body images. Reintroducing
 thumbnails therefore guarantees a fixed-size box for every item so the layout
 never shifts (`_layouts/post.html` is untouched).
@@ -34,7 +34,7 @@ Guarded here:
   pair) only for placeholder items, and the stylesheet paints the tile
   per theme via `html[data-theme]` with the OS `prefers-color-scheme`
   fallback;
-- (built HTML) every `ul.post-list > li` on the EN/VI homes and every tag
+- (built HTML) every `ul.post-list > li` on the EN/VI homes and every topic
   page carries exactly one thumbnail anchor with numeric 120x90 dimensions, local thumbs
   resolve to a file in the build, and the three source cases hold: front
   matter wins over the first body image (EN coffee post), else the first body
@@ -43,7 +43,7 @@ Guarded here:
   so that branch has no live list item and its built-HTML / browser guards
   skip; the static include guard still covers the tile;
 - (browser) every thumbnail box renders at an identical size at 375px and
-  1280px on the EN/VI homes and tag pages — including with images blocked, so
+  1280px on the EN/VI homes and topic pages — including with images blocked, so
   the reserved box alone (no CLS) already has the final size;
 - (browser, #245) the single placeholder tile keeps the 120x90 box in both
   themes, and the dark tile meters comfortably darker than the unchanged
@@ -62,7 +62,7 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOME_LAYOUT = REPO_ROOT / "_layouts" / "home.html"
-TAG_LAYOUT = REPO_ROOT / "_layouts" / "tag.html"
+TOPIC_LAYOUT = REPO_ROOT / "_layouts" / "topic.html"
 POST_LAYOUT = REPO_ROOT / "_layouts" / "post.html"
 THUMB_INCLUDE = REPO_ROOT / "_includes" / "post-thumbnail.html"
 LIST_THUMBS_SCSS = REPO_ROOT / "_sass" / "minima" / "custom" / "_list-thumbs.scss"
@@ -70,8 +70,8 @@ PLACEHOLDER = REPO_ROOT / "assets" / "img" / "placeholder.svg"
 PLACEHOLDER_DARK = REPO_ROOT / "assets" / "img" / "placeholder-dark.svg"
 GENERATE_SCRIPT = REPO_ROOT / "script" / "generate-thumbnails"
 THUMBS_DIR = REPO_ROOT / "assets" / "img" / "thumbs"
-TAG_PAGES_DIR = REPO_ROOT / "tags"
-VI_TAG_PAGES_DIR = REPO_ROOT / "vi" / "tags"
+TOPIC_PAGES_DIR = REPO_ROOT / "topics"
+VI_TOPIC_PAGES_DIR = REPO_ROOT / "vi" / "topics"
 
 sys.path.insert(0, str(REPO_ROOT / "script"))
 import r2_images  # noqa: E402
@@ -218,7 +218,7 @@ def test_stylesheet_fixes_the_shared_thumbnail_box():
 
 @pytest.mark.static
 def test_list_layouts_share_the_thumbnail_include():
-    for layout in (HOME_LAYOUT, TAG_LAYOUT):
+    for layout in (HOME_LAYOUT, TOPIC_LAYOUT):
         html = _read(layout)
         loop = html.index("{%- for post in ")
         include = html.index("include post-card.html", loop)
@@ -319,12 +319,12 @@ def _list_thumbs(built_site):
                         (path.relative_to(built_site), item.group(1), [], [])
                     )
                     continue
-                tags = re.findall(r"<img\b[^>]*>", anchors[0])
+                img_tags = re.findall(r"<img\b[^>]*>", anchors[0])
                 divs = re.findall(
                     r'<div class="post-thumb__placeholder"[^>]*>', anchors[0]
                 )
                 found.append(
-                    (path.relative_to(built_site), item.group(1), tags, divs)
+                    (path.relative_to(built_site), item.group(1), img_tags, divs)
                 )
     return found
 
@@ -338,14 +338,14 @@ def test_built_list_items_render_one_sized_thumbnail(built_site):
     thumbs = _list_thumbs(built_site)
     assert thumbs, "no post-list items found in the built site"
     problems = []
-    for page_rel, _item, tags, divs in thumbs:
-        if len(tags) == 1 and not divs:
-            pair = tags  # a real thumbnail: exactly one sized img
-        elif len(tags) == 0 and len(divs) == 1:
+    for page_rel, _item, img_tags, divs in thumbs:
+        if len(img_tags) == 1 and not divs:
+            pair = img_tags  # a real thumbnail: exactly one sized img
+        elif len(img_tags) == 0 and len(divs) == 1:
             continue  # a #245 placeholder: one CSS tile, no img at all
         else:
             problems.append(
-                f"{page_rel}: list item has {len(tags)} thumbnail images and "
+                f"{page_rel}: list item has {len(img_tags)} thumbnail images and "
                 f"{len(divs)} placeholder tiles, want 1 img or 1 tile"
             )
             continue
@@ -372,19 +372,19 @@ def _list_thumb_by_post(built_site, post_href):
     Placeholder items (#245) render a CSS tile instead of an `img`, so
     they contribute no `src` here; use `_list_placeholder_by_post` for them.
     """
-    for _page_rel, item, tags, _divs in _list_thumbs(built_site):
-        if f'href="{post_href}"' in item and tags:
-            return _thumb_attr(tags[0], "src")
+    for _page_rel, item, img_tags, _divs in _list_thumbs(built_site):
+        if f'href="{post_href}"' in item and img_tags:
+            return _thumb_attr(img_tags[0], "src")
     return None
 
 
 def _list_placeholder_by_post(built_site, post_href):
     """`(has_div, has_img)` for the list item linking to `post_href`."""
-    for _page_rel, item, tags, divs in _list_thumbs(built_site):
+    for _page_rel, item, img_tags, divs in _list_thumbs(built_site):
         if f'href="{post_href}"' in item and (
             'post-thumb--placeholder"' in item
         ):
-            return (len(divs) == 1, len(tags) > 0)
+            return (len(divs) == 1, len(img_tags) > 0)
     return (False, False)
 
 
@@ -482,11 +482,11 @@ def _measure(browser, built_site_url, path, width, block_images=False):
 
 
 def _list_pages():
-    en_tags = sorted(path.stem for path in TAG_PAGES_DIR.glob("*.md"))
-    vi_tags = sorted(path.stem for path in VI_TAG_PAGES_DIR.glob("*.md"))
+    en_topics = sorted(path.stem for path in TOPIC_PAGES_DIR.glob("*.md"))
+    vi_topics = sorted(path.stem for path in VI_TOPIC_PAGES_DIR.glob("*.md"))
     pages = ["/", "/vi/"]
-    pages += [f"/tags/{stem}/" for stem in en_tags]
-    pages += [f"/vi/tags/{stem}/" for stem in vi_tags]
+    pages += [f"/topics/{stem}/" for stem in en_topics]
+    pages += [f"/vi/topics/{stem}/" for stem in vi_topics]
     return pages
 
 
@@ -720,12 +720,12 @@ def test_built_placeholder_items_render_a_single_tile(built_site):
     problems = []
     for href in hrefs:
         divs = None
-        tags = None
+        img_tags = None
         anchor_placeholder = False
         for _page_rel, item, item_tags, item_divs in _list_thumbs(built_site):
             if f'href="{href}"' in item:
                 divs = item_divs
-                tags = item_tags
+                img_tags = item_tags
                 anchor_placeholder = 'post-thumb--placeholder"' in item
                 break
         if divs is None:
@@ -738,9 +738,9 @@ def test_built_placeholder_items_render_a_single_tile(built_site):
                 f"{href}: placeholder must render exactly one tile, "
                 f"got {len(divs)}"
             )
-        if tags:
+        if img_tags:
             problems.append(
-                f"{href}: placeholder must render no img, got {tags[0][:160]}"
+                f"{href}: placeholder must render no img, got {img_tags[0][:160]}"
             )
         for div in divs or []:
             if 'aria-hidden="true"' not in div:

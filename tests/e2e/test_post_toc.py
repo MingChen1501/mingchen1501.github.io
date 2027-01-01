@@ -17,7 +17,7 @@ that collapses branches on load and auto-expands the branch being read.
 
 The same include is mounted twice (with `mount="inline"`/`"sidebar"` so
 branch control ids never collide): inline at the top of `.post-content`
-(phones) and as the first `.post-sidebar` section above Tags/Related posts
+(phones) and as the first `.post-sidebar` section above Topics/Related posts
 (desktop). CSS shows exactly one copy per viewport.
 
 Static guards (no Ruby) cover the source contract; build guards (need Ruby,
@@ -99,14 +99,13 @@ def test_post_layout_mounts_the_same_include_inline_and_in_the_sidebar():
 @pytest.mark.static
 def test_sidebar_renders_on_toc_alone_with_toc_first():
     html = _read(POST_LAYOUT)
-    assert "post_tags.size > 0 or show_toc" in html
+    assert "post_topics.size > 0 or show_toc" in html
     toc_section = html.index("post-sidebar__section--toc")
-    # The tags heading is the first `.post-sidebar__heading` below the ToC
-    # section (localized in #142: `Chủ đề` on VI pages, `Tags` on EN ones,
-    # so the template no longer carries a literal `>Tags` heading).
-    tags_heading = html.index("post-sidebar__heading", toc_section)
+    # The topics heading is the first `.post-sidebar__heading` below the ToC
+    # section (localized in #142: `Chủ đề` on VI pages, `Topics` on EN ones).
+    topics_heading = html.index("post-sidebar__heading", toc_section)
     related = html.index("related-posts")
-    assert toc_section < tags_heading < related
+    assert toc_section < topics_heading < related
 
 
 @pytest.mark.static
@@ -276,16 +275,16 @@ def test_short_or_opted_out_post_renders_no_toc(built_site, rel):
     assert "post-toc-mount" not in html
 
 
-def test_sidebar_orders_toc_before_tags_before_related(built_site):
-    # The orchestration post qualifies for a ToC and shares its tag, so all
+def test_sidebar_orders_toc_before_topics_before_related(built_site):
+    # The orchestration post qualifies for a ToC and shares its topic, so all
     # three sidebar sections render.
     page = built_site / "2026/10/17/real-world-agent-orchestration-with-free-opencode.html"
     assert page.is_file(), "expected the long post in the build"
     html = page.read_text(encoding="utf-8")
     toc = html.index("post-sidebar__section--toc")
-    tags = html.index('class="post-sidebar__heading">Tags')
+    topics = html.index('class="post-sidebar__heading">Topics')
     related = html.index("related-posts")
-    assert toc < tags < related
+    assert toc < topics < related
 
 
 # --- viewport behaviour (needs Ruby + browser) --------------------------------

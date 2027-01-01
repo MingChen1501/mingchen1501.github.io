@@ -57,7 +57,7 @@ the essentials are confirmed.
 
 Present for owner confirmation before drafting:
 
-- Title, ascii slug (lowercase, no diacritics, words joined with `-`), tags
+- Title, ascii slug (lowercase, no diacritics, words joined with `-`), topics
   (4 content pillars only: `backend-production`, `ai-agent`,
   `linux-tooling`, `doi-song`), SEO `description` (~120-155 chars), and a
   short outline.
@@ -75,7 +75,7 @@ Follow the `jekyll-post` skill (read its SKILL.md and
   each file's language; never reuse an old Vietnamese slug for an English
   post.
 - Front matter: `layout: post`, `lang`, `ref`, `title`,
-  `author: Ming Chen`, `tags` (pillars only), translated `description`
+  `author: Ming Chen`, `topics` (pillars only), translated `description`
   (~120-155 chars). Keep the opening paragraph concise — the homepage shows
   excerpts.
 
@@ -112,7 +112,7 @@ Fix failures before opening the PR. Never commit `_site/`.
 - Open one PR containing both language posts; the body closes the article
   issue (`Closes #<n>`). Keep PR/commits/issues in English and add exactly
   one risk label.
-- Report back concisely: what was written (title/slug/tags), verification
+- Report back concisely: what was written (title/slug/topics), verification
   results, and the PR URL.
 
 ## Boundaries

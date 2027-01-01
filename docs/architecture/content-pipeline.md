@@ -4,7 +4,7 @@ Purpose: how raw posts become bilingual pages — layouts, includes,
 collections, cross-language links, taxonomy, and comments. The taxonomy
 names and URL/redirect contract for #444 are decided in
 [`adr-006-topic-taxonomy-rename.md`](decisions/adr-006-topic-taxonomy-rename.md)
-(proposed; implementation gated on owner acceptance).
+(accepted).
 
 ## Current structure
 
@@ -19,7 +19,7 @@ Layouts (`_layouts/`, 5 files, 579 LOC):
   bar + back-to-top button (~L19-21), `reading-time.html` (~L66),
   `post-toc.html` (~L93), `share.html` (~L104), `post-topics.html` (~L145),
   `comments.html` (~L255).
-- `topic.html` (81 lines, `layout: base`, renamed from `tag.html`): per-topic
+- `topic.html` (81 lines, `layout: base`): per-topic
   listing. Post-card loop renders the shared `post-card.html` (~L67,
   `show_topics=false`) + `site-sidebar.html` (~L78).
 - `page.html` (17 lines, `layout: base`): static pages + `vi-fallback-notice.html`.
@@ -61,21 +61,20 @@ pass `show_topics=false`.
 ## Taxonomy
 
 Four pillar topics; single source of truth `_data/topic_labels.yml`
-(labels, EN/VI slugs, one-line descriptions; schema unchanged, renamed from
-`tag_labels.yml`). Post front matter uses `topics:` (1–4 unique canonical
-keys, e.g. `doi-song`) and never `tags:`; `topic-label.html` resolves label
-+ slug per `page.lang`. Topic pages: `topics/*.md` (4 EN) + `vi/topics/*.md`,
-rendered by `topic.html`; indexes `topics.md` + `vi/topics.md` iterate the
-same pillar list. Membership uses `post.topics contains <key>` over
-`site.posts` / nil-safe `site.vi_posts`; templates never use `site.tags` or
-`page.tags` (ADR-006). Known wart: the lifestyle pillar key is `doi-song`
-while the EN page file is `topics/life.md` (slug mapping hides it,
-`topics/life.md:1-13`).
+(labels, EN/VI slugs, one-line descriptions). Post front matter uses
+`topics:` (1–4 unique canonical keys, e.g. `doi-song`); the legacy
+front-matter key is invalid after migration. `topic-label.html` resolves
+label + slug per `page.lang`. Topic pages: `topics/*.md` (4 EN) +
+`vi/topics/*.md`, rendered by `topic.html`; indexes `topics.md` +
+`vi/topics.md` iterate the same pillar list. Membership uses
+`post.topics contains <key>` over `site.posts` / nil-safe `site.vi_posts`;
+templates never use Jekyll's built-in tag collections (ADR-006). Known
+wart: the lifestyle pillar key is `doi-song` while the EN page file is
+`topics/life.md` (slug mapping hides it, `topics/life.md:1-13`).
 
-Old `/tags/`, `/tags/<slug>/`, `/vi/tags/`, and `/vi/tags/<slug>/` URLs are
-generated redirect stubs via `redirect_from` on the new pages (including
-the legacy `/tags/doi-song/` -> `/topics/life/` alias); the exact map and
-SEO rules live in ADR-006. `sitemap.xml` emits the new indexes via its
+Legacy tag URL families are generated redirect stubs via `redirect_from` on
+the new pages (including the legacy lifestyle alias); the exact 11-URL map
+and SEO rules live in ADR-006. `sitemap.xml` emits the new indexes via its
 `layout == "page"` loop and pillar pages via the `layout == "topic"` loop;
 `llms.txt` keeps its layout-page + post scope; both Atom feeds
 (`feed.xml` over `site.posts`, `vi/feed.xml` over `site.vi_posts`) read
