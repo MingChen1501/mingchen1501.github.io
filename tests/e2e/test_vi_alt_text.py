@@ -131,19 +131,19 @@ def test_vi_raw_html_images_keep_meaningful_alt():
     problems = []
     for md in sorted(VI_POSTS_DIR.glob("*.md")):
         for match in HTML_IMG_RE.finditer(_read(md)):
-            tag = match.group(0)
-            if "/assets/" not in tag:
+            img_tag = match.group(0)
+            if "/assets/" not in img_tag:
                 continue
-            alt = re.search(r'alt="([^"]*)"', tag)
+            alt = re.search(r'alt="([^"]*)"', img_tag)
             if alt is None or not alt.group(1).strip():
-                if 'aria-hidden="true"' not in tag and 'role="presentation"' not in tag:
+                if 'aria-hidden="true"' not in img_tag and 'role="presentation"' not in img_tag:
                     problems.append(
-                        f"{md.name}: raw HTML image without meaningful alt: {tag[:80]}"
+                        f"{md.name}: raw HTML image without meaningful alt: {img_tag[:80]}"
                     )
                 continue
             if len(alt.group(1).strip().split()) < MIN_ALT_WORDS:
                 problems.append(
-                    f"{md.name}: single-word raw HTML alt: {tag[:80]}"
+                    f"{md.name}: single-word raw HTML alt: {img_tag[:80]}"
                 )
     assert not problems, "\n".join(problems)
 
@@ -171,12 +171,12 @@ def test_built_vi_post_images_expose_alt_or_hide_decorative(built_site):
     images = _vi_post_content_images(built_site)
     assert images, "the built Vietnamese pages have no post-content images to judge"
     problems = []
-    for page, tag in images:
-        alt = re.search(r'alt="([^"]*)"', tag)
+    for page, img_tag in images:
+        alt = re.search(r'alt="([^"]*)"', img_tag)
         if alt is None:
-            problems.append(f"{page}: image without alt: {tag[:100]}")
-        elif not alt.group(1).strip() and 'aria-hidden="true"' not in tag:
-            problems.append(f"{page}: empty alt without aria-hidden: {tag[:100]}")
+            problems.append(f"{page}: image without alt: {img_tag[:100]}")
+        elif not alt.group(1).strip() and 'aria-hidden="true"' not in img_tag:
+            problems.append(f"{page}: empty alt without aria-hidden: {img_tag[:100]}")
     assert not problems, "built Vietnamese images failing the alt guard:\n" + "\n".join(
         problems
     )

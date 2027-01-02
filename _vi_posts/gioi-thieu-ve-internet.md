@@ -5,7 +5,7 @@ ref: gioi-thieu-ve-internet
 date: 2022-12-25
 author: Ming Chen
 title: "Giải thích về Internet"
-tags: [backend-production]
+topics: [backend-production]
 image: https://img.mingchen.id.vn/images/99e1d6fa3fa4ab3fe4479580d1b222d4fb985c32ef88335e7dde5cb069ee942b.jpg
 description: "Giải thích Internet là gì và cách nó vận hành qua last mile, trung tâm dữ liệu và đường trục, cùng các ứng dụng như web và email."
 redirect_from:

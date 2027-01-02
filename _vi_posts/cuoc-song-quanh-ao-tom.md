@@ -5,7 +5,7 @@ ref: life-around-a-shrimp-pond
 date: 2026-10-22 13:22 +0700
 author: Ming Chen
 title: "Cuộc sống quanh ao tôm"
-tags: [doi-song]
+topics: [doi-song]
 description: "Nhịp sống một vụ nuôi tôm ven biển: cữ cho ăn mỗi ngày, nghề canh nước, canh trời trở chứng, và mọi điều ao tôm đã dạy tôi."
 image: https://img.mingchen.id.vn/images/aaab825205112750b2294e1426241df7b378166df489fc95d149e470952bf461.jpg
 ---

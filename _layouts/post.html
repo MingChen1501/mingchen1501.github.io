@@ -60,7 +60,7 @@ layout: base
           {%- endif %}
           {%- comment -%}
             Estimated reading time (#124): same word-count estimate as the
-            home/tag lists, so both agree. Sits inside `.post-meta`, hence
+            home/topic lists, so both agree. Sits inside `.post-meta`, hence
             inherits the meta font and the `.bullet-divider` spacing.
           {%- endcomment -%}
           {%- include reading-time.html content=content lang=post_lang -%}
@@ -106,26 +106,26 @@ layout: base
     </div>
 
     {%- comment -%}
-      Secondary column (#45): the post's tags plus Related posts and Latest
+      Secondary column (#45): the post's topics plus Related posts and Latest
       posts together (#386). Related posts (#343) is the union over all of
-      the post's tags — newest first, with same-date ties broken by URL for
+      the post's topics — newest first, with same-date ties broken by URL for
       determinism — de-duplicated, current page excluded, capped at five.
       Latest posts is the newest posts of the page's language below Related,
       excluding the current page and anything already listed under Related,
       capped at three (#386 supersedes the #328 no-newer rule for this
       section: "Latest" means newest on the site, even when newer than the
       page being read; the old single-section fallback disappears entirely).
-      A post with no tags shows Latest only; a brand-new single-post site
-      shows neither section. Rendered when the post declares tags, shows a
+      A post with no topics shows Latest only; a brand-new single-post site
+      shows neither section. Rendered when the post declares topics, shows a
       ToC, or has anything to list under Latest.
       Both sections stay inside the page's language (#93): English from
-      `site.tags` / `site.posts` (English-only since the Vietnamese posts
-      moved to `site.vi_posts`), Vietnamese filtered out of `site.vi_posts`.
+      `site.posts` (English-only since the Vietnamese posts moved to
+      `site.vi_posts`), Vietnamese filtered out of `site.vi_posts`.
     {%- endcomment -%}
-    {%- assign post_tags = page.tags | default: empty -%}
+    {%- assign post_topics = page.topics | default: empty -%}
     {%- if post_lang == 'vi' -%}
       {%- comment -%}
-        Nil-safe like the tag layout: the collection may be undefined in the
+        Nil-safe like the topic layout: the collection may be undefined in the
         upstream `_config_theme-dev.yml` CI build.
       {%- endcomment -%}
       {%- assign rel_vi_source = site.vi_posts -%}
@@ -137,29 +137,26 @@ layout: base
       {%- assign latest_source = site.posts -%}
     {%- endif -%}
     {%- assign rel_union = "" | split: "" -%}
-    {%- if post_tags.size > 0 -%}
+    {%- if post_topics.size > 0 -%}
       {%- if post_lang == 'vi' -%}
-        {%- for rel_tag in post_tags -%}
-          {%- assign rel_tag_posts = rel_vi_source | where_exp: "rel_post", "rel_post.tags contains rel_tag" -%}
-          {%- assign rel_union = rel_union | concat: rel_tag_posts -%}
+        {%- for rel_topic in post_topics -%}
+          {%- assign rel_topic_posts = rel_vi_source | where_exp: "rel_post", "rel_post.topics contains rel_topic" -%}
+          {%- assign rel_union = rel_union | concat: rel_topic_posts -%}
         {%- endfor -%}
       {%- else -%}
-        {%- for rel_tag in post_tags -%}
-          {%- assign rel_tag_posts = site.tags[rel_tag] -%}
-          {%- if rel_tag_posts == nil -%}
-            {%- assign rel_tag_posts = "" | split: "" -%}
-          {%- endif -%}
-          {%- assign rel_union = rel_union | concat: rel_tag_posts -%}
+        {%- for rel_topic in post_topics -%}
+          {%- assign rel_topic_posts = site.posts | where_exp: "rel_post", "rel_post.topics contains rel_topic" -%}
+          {%- assign rel_union = rel_union | concat: rel_topic_posts -%}
         {%- endfor -%}
       {%- endif -%}
     {%- endif -%}
     {%- assign rel_sorted = rel_union | sort: "url" | sort: "date" | reverse -%}
-    {%- assign tag_posts = "" | split: "" -%}
+    {%- assign related_candidates = "" | split: "" -%}
     {%- assign rel_seen = "|" -%}
     {%- for rel_post in rel_sorted -%}
       {%- assign rel_key = "|" | append: rel_post.url | append: "|" -%}
       {%- unless rel_seen contains rel_key -%}
-        {%- assign tag_posts = tag_posts | push: rel_post -%}
+        {%- assign related_candidates = related_candidates | push: rel_post -%}
         {%- assign rel_seen = rel_seen | append: rel_post.url | append: "|" -%}
       {%- endunless -%}
     {%- endfor -%}
@@ -171,7 +168,7 @@ layout: base
     {%- endcomment -%}
     {%- assign related_urls = "|" -%}
     {%- assign related_count = 0 -%}
-    {%- for rel_post in tag_posts -%}
+    {%- for rel_post in related_candidates -%}
       {%- if rel_post.url != page.url and related_count < 5 -%}
         {%- assign related_urls = related_urls | append: rel_post.url | append: "|" -%}
         {%- assign related_count = related_count | plus: 1 -%}
@@ -185,12 +182,12 @@ layout: base
         {%- assign latest_posts = latest_posts | push: latest_post -%}
       {%- endunless -%}
     {%- endfor -%}
-    {%- if post_tags.size > 0 or show_toc or latest_posts.size > 0 -%}
+    {%- if post_topics.size > 0 or show_toc or latest_posts.size > 0 -%}
     <aside class="post-sidebar" aria-label="{% if post_lang == 'vi' %}Chủ đề của bài viết{% else %}Post topics{% endif %}">
       {%- comment -%}
-        Sidebar TOC (#134): first section of the aside, above Tags and
+        Sidebar TOC (#134): first section of the aside, above Topics and
         Related posts. The aside renders on TOC alone, so a post without
-        tags still gets its desktop ToC here.
+        topics still gets its desktop ToC here.
       {%- endcomment -%}
       {%- if show_toc -%}
       <section class="post-sidebar__section post-sidebar__section--toc">
@@ -199,10 +196,10 @@ layout: base
         </div>
       </section>
       {%- endif -%}
-      {%- if post_tags.size > 0 -%}
+      {%- if post_topics.size > 0 -%}
       <section class="post-sidebar__section">
-        <h2 class="post-sidebar__heading">{% if post_lang == 'vi' %}Chủ đề{% else %}Tags{% endif %}</h2>
-        {%- include post-tags.html tags=post_tags -%}
+        <h2 class="post-sidebar__heading">{% if post_lang == 'vi' %}Chủ đề{% else %}Topics{% endif %}</h2>
+        {%- include post-topics.html topics=post_topics -%}
       </section>
       {%- endif -%}
 
@@ -217,7 +214,7 @@ layout: base
         <h2 class="post-sidebar__heading">{% if post_lang == 'vi' %}Bài viết cùng chủ đề{% else %}Related posts{% endif %}</h2>
         <ul class="related-posts">
           {%- assign shown = 0 -%}
-          {%- for other in tag_posts -%}
+          {%- for other in related_candidates -%}
             {%- if other.url != page.url and shown < 5 -%}
               {%- assign shown = shown | plus: 1 -%}
               <li>

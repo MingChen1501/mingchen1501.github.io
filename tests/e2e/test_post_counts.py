@@ -1,8 +1,8 @@
 """Post-count copy guards (#149).
 
-Two small count/copy defects: ``_layouts/tag.html`` rendered
-``{{ tag_posts | size }} posts tagged with`` unconditionally (so a
-single-post tag read "1 posts"), and the EN/VI homes could silently
+Two small count/copy defects: ``_layouts/topic.html`` rendered
+``{{ topic_posts | size }} posts in topic`` unconditionally (so a
+single-post topic read "1 posts"), and the EN/VI homes could silently
 disagree about the archive size.
 
 Decision (documented here and in ``_layouts/home.html``): totals are
@@ -26,7 +26,7 @@ import pytest
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-TAG_LABELS = REPO_ROOT / "_data" / "tag_labels.yml"
+TOPIC_LABELS = REPO_ROOT / "_data" / "topic_labels.yml"
 
 PILLARS = ["backend-production", "ai-agent", "linux-tooling", "doi-song"]
 EN_PER_PAGE = 5
@@ -64,20 +64,27 @@ def _published_posts(posts_dir):
     return posts
 
 
-def _post_tags(path):
+def _post_topics(path):
     front_matter = _front_matter(path)
-    inline = re.search(r"^tags:\s*\[(.*?)\]", front_matter, re.M)
-    if not inline:
-        return []
-    return [t.strip().strip("'\"") for t in inline.group(1).split(",")]
+    inline = re.search(r"^topics:\s*\[(.*?)\]", front_matter, re.M)
+    if inline:
+        return [t.strip().strip("'\"") for t in inline.group(1).split(",") if t.strip()]
+    block = re.search(r"^topics:\s*\n((?:[ \t]*-[ \t]*.+?\n)+)", front_matter, re.M)
+    if block:
+        return [
+            line.strip()[1:].strip().strip("'\"")
+            for line in block.group(1).splitlines()
+            if line.strip()
+        ]
+    return []
 
 
 def _pillar_count(posts_dir, pillar):
-    return sum(1 for p in _published_posts(posts_dir) if pillar in _post_tags(p))
+    return sum(1 for p in _published_posts(posts_dir) if pillar in _post_topics(p))
 
 
 def _slugs(lang):
-    labels = yaml.safe_load(TAG_LABELS.read_text(encoding="utf-8")) or {}
+    labels = yaml.safe_load(TOPIC_LABELS.read_text(encoding="utf-8")) or {}
     key = "slug_en" if lang == "en" else "slug_vi"
     return {pillar: labels[pillar][key] for pillar in PILLARS}
 
@@ -90,42 +97,42 @@ def _squashed(html):
 
 
 @pytest.mark.static
-def test_tag_layout_pluralizes_the_english_count():
-    layout = _read(REPO_ROOT / "_layouts" / "tag.html")
-    assert re.search(r"\{\%\s*if\s+tag_posts\.size\s*!=\s*1\s*\%\}s", layout), (
-        "_layouts/tag.html must branch the English 'post'/'posts' on the count"
+def test_topic_layout_pluralizes_the_english_count():
+    layout = _read(REPO_ROOT / "_layouts" / "topic.html")
+    assert re.search(r"\{\%\s*if\s+topic_posts\.size\s*!=\s*1\s*\%\}s", layout), (
+        "_layouts/topic.html must branch the English 'post'/'posts' on the count"
     )
     assert "1 posts" not in layout, (
-        "_layouts/tag.html must not hard-code the unconditional 'posts' form"
+        "_layouts/topic.html must not hard-code the unconditional 'posts' form"
     )
 
 
 @pytest.mark.static
-def test_tag_layout_keeps_the_vietnamese_count_invariant():
+def test_topic_layout_keeps_the_vietnamese_count_invariant():
     """Vietnamese nouns do not inflect: 'N bài viết' is correct for N = 1."""
-    layout = _read(REPO_ROOT / "_layouts" / "tag.html")
+    layout = _read(REPO_ROOT / "_layouts" / "topic.html")
     assert re.search(
-        r"\{\{\s*tag_posts\s*\|\s*size\s*\}\}\s*bài viết với tag", layout
-    ), "_layouts/tag.html must keep the invariant Vietnamese count form"
+        r"\{\{\s*topic_posts\s*\|\s*size\s*\}\}\s*bài viết với chủ đề", layout
+    ), "_layouts/topic.html must keep the invariant Vietnamese count form"
 
 
 @pytest.mark.static
-def test_tag_indexes_pluralize_per_language():
-    english = _read(REPO_ROOT / "tags.md")
+def test_topic_indexes_pluralize_per_language():
+    english = _read(REPO_ROOT / "topics.md")
     assert re.search(r"\{\%\s*if\s+index_posts\.size\s*!=\s*1\s*\%\}s", english), (
-        "tags.md must branch 'post'/'posts' on the count"
+        "topics.md must branch 'post'/'posts' on the count"
     )
-    vietnamese = _read(REPO_ROOT / "vi" / "tags.md")
+    vietnamese = _read(REPO_ROOT / "vi" / "topics.md")
     assert re.search(
         r"\{\{\s*index_posts\s*\|\s*size\s*\}\}\s*bài</span>", vietnamese
-    ), "vi/tags.md must keep the invariant 'N bài' count form"
+    ), "vi/topics.md must keep the invariant 'N bài' count form"
 
 
 @pytest.mark.static
 def test_sidebar_pluralizes_its_topic_counts():
-    """The sidebar topic rows share the tag-index count contract (#149)."""
+    """The sidebar topic rows share the topic-index count contract (#149)."""
     sidebar = _read(REPO_ROOT / "_includes" / "site-sidebar.html")
-    assert re.search(r"\{\%\s*if\s+sidebar_tag_posts\.size\s*!=\s*1\s*\%\}s", sidebar), (
+    assert re.search(r"\{\%\s*if\s+sidebar_topic_posts\.size\s*!=\s*1\s*\%\}s", sidebar), (
         "site-sidebar.html must branch the English 'post'/'posts' on the count"
     )
 
@@ -158,7 +165,7 @@ def test_home_layout_states_a_per_language_total():
 
 def test_no_page_anywhere_renders_one_posts(built_site):
     """No emitted page renders the '1 posts' form — the sidebar topic rows
-    appear on the homes and every tag page too (#149)."""
+    appear on the homes and every topic page too (#149)."""
     offenders = []
     for page in built_site.rglob("*.html"):
         if re.search(r"\b1 posts\b", _squashed(page.read_text(encoding="utf-8"))):
@@ -166,14 +173,14 @@ def test_no_page_anywhere_renders_one_posts(built_site):
     assert not offenders, f"pages rendering '1 posts': {offenders}"
 
 
-def _tag_intro(html):
-    match = re.search(r'<p class="tag-page__intro">(.*?)</p>', html, re.S)
-    assert match is not None, "tag page must render <p class=\"tag-page__intro\">"
+def _topic_intro(html):
+    match = re.search(r'<p class="topic-page__intro">(.*?)</p>', html, re.S)
+    assert match is not None, "topic page must render <p class=\"topic-page__intro\">"
     return _squashed(match.group(1))
 
 
-def test_single_post_tag_pages_read_singular(built_site):
-    """A tag with exactly one post reads '1 post ...' in EN (#149)."""
+def test_single_post_topic_pages_read_singular(built_site):
+    """A topic with exactly one post reads '1 post ...' in EN (#149)."""
     en_slugs = _slugs("en")
     vi_slugs = _slugs("vi")
     checked_en = checked_vi = 0
@@ -181,33 +188,33 @@ def test_single_post_tag_pages_read_singular(built_site):
         en_count = _pillar_count(REPO_ROOT / "_posts", pillar)
         if en_count == 1:
             html = (
-                built_site / "tags" / en_slugs[pillar] / "index.html"
+                built_site / "topics" / en_slugs[pillar] / "index.html"
             ).read_text(encoding="utf-8")
-            intro = _tag_intro(html)
-            assert "1 post tagged with" in intro, (
-                f"/tags/{en_slugs[pillar]}/ must read '1 post tagged with': {intro!r}"
+            intro = _topic_intro(html)
+            assert "1 post in topic" in intro, (
+                f"/topics/{en_slugs[pillar]}/ must read '1 post in topic': {intro!r}"
             )
             checked_en += 1
         vi_count = _pillar_count(REPO_ROOT / "_vi_posts", pillar)
         if vi_count == 1:
             html = (
-                built_site / "vi" / "tags" / vi_slugs[pillar] / "index.html"
+                built_site / "vi" / "topics" / vi_slugs[pillar] / "index.html"
             ).read_text(encoding="utf-8")
-            intro = _tag_intro(html)
-            assert "1 bài viết với tag" in intro, (
-                f"/vi/tags/{vi_slugs[pillar]}/ must read '1 bài viết với tag': {intro!r}"
+            intro = _topic_intro(html)
+            assert "1 bài viết với chủ đề" in intro, (
+                f"/vi/topics/{vi_slugs[pillar]}/ must read '1 bài viết với chủ đề': {intro!r}"
             )
             checked_vi += 1
-    assert checked_en >= 1, "no single-post EN tag found — the guard covers nothing"
-    assert checked_vi >= 1, "no single-post VI tag found — the guard covers nothing"
+    assert checked_en >= 1, "no single-post EN topic found — the guard covers nothing"
+    assert checked_vi >= 1, "no single-post VI topic found — the guard covers nothing"
 
 
-def test_no_tag_page_renders_one_posts(built_site):
-    """No emitted tag page ever renders the '1 posts' form (#149)."""
-    pages = list((built_site / "tags").rglob("index.html")) + list(
-        (built_site / "vi" / "tags").rglob("index.html")
+def test_no_topic_page_renders_one_posts(built_site):
+    """No emitted topic page ever renders the '1 posts' form (#149)."""
+    pages = list((built_site / "topics").rglob("index.html")) + list(
+        (built_site / "vi" / "topics").rglob("index.html")
     )
-    assert pages, "no tag pages in the build"
+    assert pages, "no topic pages in the build"
     for page in pages:
         squashed = _squashed(page.read_text(encoding="utf-8"))
         assert re.search(r"\b1 posts\b", squashed) is None, (
@@ -215,45 +222,45 @@ def test_no_tag_page_renders_one_posts(built_site):
         )
 
 
-def test_tag_pages_state_their_exact_post_count(built_site):
-    """Every tag page intro states its language-specific post count (#149)."""
+def test_topic_pages_state_their_exact_post_count(built_site):
+    """Every topic page intro states its language-specific post count (#149)."""
     en_slugs = _slugs("en")
     vi_slugs = _slugs("vi")
     for pillar in PILLARS:
         en_count = _pillar_count(REPO_ROOT / "_posts", pillar)
         html = (
-            built_site / "tags" / en_slugs[pillar] / "index.html"
+            built_site / "topics" / en_slugs[pillar] / "index.html"
         ).read_text(encoding="utf-8")
         noun = "post" if en_count == 1 else "posts"
-        assert f"{en_count} {noun} tagged with" in _tag_intro(html), (
-            f"/tags/{en_slugs[pillar]}/ must read '{en_count} {noun} tagged with'"
+        assert f"{en_count} {noun} in topic" in _topic_intro(html), (
+            f"/topics/{en_slugs[pillar]}/ must read '{en_count} {noun} in topic'"
         )
         vi_count = _pillar_count(REPO_ROOT / "_vi_posts", pillar)
         html = (
-            built_site / "vi" / "tags" / vi_slugs[pillar] / "index.html"
+            built_site / "vi" / "topics" / vi_slugs[pillar] / "index.html"
         ).read_text(encoding="utf-8")
-        assert f"{vi_count} bài viết với tag" in _tag_intro(html), (
-            f"/vi/tags/{vi_slugs[pillar]}/ must read '{vi_count} bài viết với tag'"
+        assert f"{vi_count} bài viết với chủ đề" in _topic_intro(html), (
+            f"/vi/topics/{vi_slugs[pillar]}/ must read '{vi_count} bài viết với chủ đề'"
         )
 
 
-def test_tag_indexes_pluralize_counts(built_site):
-    """`/tags/` and `/vi/tags/` pluralize their per-topic counts (#149)."""
-    english = _squashed((built_site / "tags" / "index.html").read_text(encoding="utf-8"))
+def test_topic_indexes_pluralize_counts(built_site):
+    """`/topics/` and `/vi/topics/` pluralize their per-topic counts (#149)."""
+    english = _squashed((built_site / "topics" / "index.html").read_text(encoding="utf-8"))
     for pillar in PILLARS:
         count = _pillar_count(REPO_ROOT / "_posts", pillar)
         noun = "post" if count == 1 else "posts"
         assert f"{count} {noun}</span>" in english, (
-            f"`/tags/` must show '{count} {noun}' for {pillar}"
+            f"`/topics/` must show '{count} {noun}' for {pillar}"
         )
-    assert re.search(r"\b1 posts\b", english) is None, "`/tags/` renders '1 posts'"
+    assert re.search(r"\b1 posts\b", english) is None, "`/topics/` renders '1 posts'"
     vietnamese = _squashed(
-        (built_site / "vi" / "tags" / "index.html").read_text(encoding="utf-8")
+        (built_site / "vi" / "topics" / "index.html").read_text(encoding="utf-8")
     )
     for pillar in PILLARS:
         count = _pillar_count(REPO_ROOT / "_vi_posts", pillar)
         assert f"{count} bài</span>" in vietnamese, (
-            f"`/vi/tags/` must show '{count} bài' for {pillar}"
+            f"`/vi/topics/` must show '{count} bài' for {pillar}"
         )
 
 

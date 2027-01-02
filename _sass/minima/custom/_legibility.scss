@@ -3,7 +3,7 @@
 // Small-screen legibility (#148): secondary UI text renders at 14px
 // (`$small-font-size`) on desktop, which is hard to read as grey-on-white on
 // phones. On small screens both sidebars stack under the content as normal
-// in-flow blocks, so the #63 height budget (five highlight rows + four tag
+// in-flow blocks, so the #63 height budget (five highlight rows + four topic
 // rows beside the list inside a 740px viewport) does not apply here — and
 // this block is scoped to `max-width: $on-medium`, so desktop (601px and up)
 // renders exactly as before with its hierarchy intact.
@@ -12,10 +12,10 @@
 //   `$base-font-size` (16px) with the base line-height;
 // - the dimmed sidebar meta and count rows stay compact: 15px with a 1.5
 //   line-height;
-// - the tag index topic summaries (#341) are the same dimmed sentence text
+// - the topic index topic summaries (#341) are the same dimmed sentence text
 //   as the count rows, so they join them at 15px / 1.5 instead of staying at
 //   the 14px desktop size on phones;
-// - tag chips stay compact (wrapping pills): 15px, keeping their 1.6
+// - topic chips stay compact (wrapping pills): 15px, keeping their 1.6
 //   line-height;
 // - the language pill is a two-letter code in a 44px pill: 15px keeps it
 //   clear of the 320px header row while staying readable.
@@ -32,17 +32,17 @@
     line-height: 1.5;
   }
 
-  .tag-index__count {
+  .topic-index__count {
     font-size: 15px;
     line-height: 1.5;
   }
 
-  .tag-index__desc {
+  .topic-index__desc {
     font-size: 15px;
     line-height: 1.5;
   }
 
-  .tag-chip {
+  .topic-chip {
     font-size: 15px;
     line-height: 1.6;
   }

@@ -5,7 +5,7 @@ ref: hai-tuan-van-hanh-blog-cung-ai-agent-team
 date: 2026-10-20 10:40 +0700
 author: Ming Chen
 title: "Hai tuần vận hành blog cá nhân cùng một đội AI agent"
-tags: [ai-agent]
+topics: [ai-agent]
 description: "Cách tôi vận hành blog Jekyll cùng đội AI coding agent trong hai tuần: làm việc theo issue, vòng review, và ship bài song ngữ."
 redirect_from:
   - /2026/10/20/hai-tuan-van-hanh-blog-cung-ai-agent-team.html

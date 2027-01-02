@@ -21,14 +21,14 @@ trigger: "After editing layout, include, sass, config, or assets — or before o
    Scope matrix — run the matching guard when you touch:
    - Image sizing, layout wrappers, `_sass/` → `tests/e2e/test_layout_overflow.py`
      (builds the site, asserts no horizontal scroll at 375px on a post page, the
-     home list, and the tag pages; needs Ruby + `bundle install`, skips with an
+     home list, and the topic pages; needs Ruby + `bundle install`, skips with an
      explicit reason without `bundle`).
    - `_includes/head.html` or any file under `assets/` → `jekyll-assets` cache
      rules plus `tests/e2e/test_stylesheet_cache_version.py`.
-   - `_layouts/home.html`, `_layouts/tag.html`, `_includes/site-sidebar.html`,
+   - `_layouts/home.html`, `_layouts/topic.html`, `_includes/site-sidebar.html`,
      or the list grid in `_sass/` → `tests/e2e/test_sidebar_layout.py` (sidebar
-     shell, highlights, collapsed tag block, no inner scrollbar, 375px
-     overflow on `/` and a `/tags/<tag>/` page).
+     shell, highlights, collapsed topic block, no inner scrollbar, 375px
+     overflow on `/` and a `/topics/<topic>/` page).
    - `_includes/header.html`, `_includes/nav-items.html`,
      `_includes/sub-footer.html`, `assets/js/`, or the nav rules in `_sass/` →
      `tests/e2e/test_nav_a11y.py` (button disclosure: accessible name,
@@ -79,7 +79,7 @@ trigger: "After editing layout, include, sass, config, or assets — or before o
      `tests/e2e/test_r2_images.py`; CI runs the live oracle in
      `.github/workflows/r2-images.yml`.
    - New post only → a build smoke test is enough; verify front matter matches
-     the 4-pillar taxonomy template (`tags`, `description`) — see the
+     the 4-pillar taxonomy template (`topics`, `description`) — see the
      `jekyll-post` skill.
 4. Review the common breakages in `references/checklist.md`.
 5. Leak check: a build must leave neither `AGENTS.md` nor `.opencode/` in

@@ -27,8 +27,8 @@ import yaml
 REPO_ROOT = Path(__file__).resolve().parents[2]
 POSTS_DIR = REPO_ROOT / "_posts"
 VI_POSTS_DIR = REPO_ROOT / "_vi_posts"
-TAGS_DIR = REPO_ROOT / "tags"
-VI_TAGS_DIR = REPO_ROOT / "vi" / "tags"
+TOPICS_DIR = REPO_ROOT / "topics"
+VI_TOPICS_DIR = REPO_ROOT / "vi" / "topics"
 SITE_URL = "https://mingchen.id.vn"
 
 PILLARS = ["backend-production", "ai-agent", "linux-tooling", "doi-song"]
@@ -38,7 +38,7 @@ NOTICE_INCLUDE = "{% include vi-fallback-notice.html %}"
 
 # Old Vietnamese URLs (on `origin/master` when #93 was filed). Every one of
 # them must keep resolving — via a redirect stub to `/vi/...` (#93) — except
-# the language-neutral `/tags/` and `/tags/<tag>/` paths, which
+# the language-neutral legacy tag paths, which
 # the default language takes over (they were already English or
 # language-neutral, so nothing is lost; the switcher leads to `/vi/`).
 EXPECTED_REDIRECTS = {
@@ -58,7 +58,7 @@ VI_ONLY_MARKERS = [
     "Bài viết cùng chủ đề",
     "Tất cả chủ đề",
     "Xem tất cả",
-    "bài viết với tag",
+    "bài viết với chủ đề",
 ]
 
 EN_ONLY_MARKERS = [
@@ -67,7 +67,7 @@ EN_ONLY_MARKERS = [
     "All topics",
     "View all",
     "Latest posts",
-    "posts tagged with",
+    "in topic",
 ]
 
 
@@ -96,10 +96,17 @@ def _value(block, key):
     return value
 
 
-def _tags(block):
-    inline = re.search(r"^tags:\s*\[(.*?)\]", block, re.M)
+def _topics(block):
+    inline = re.search(r"^topics:\s*\[(.*?)\]", block, re.M)
     if inline:
         return [t.strip().strip("'\"") for t in inline.group(1).split(",") if t.strip()]
+    block_match = re.search(r"^topics:\s*\n((?:[ \t]*-[ \t]*.+?\n)+)", block, re.M)
+    if block_match:
+        return [
+            line.strip()[1:].strip().strip("'\"")
+            for line in block_match.group(1).splitlines()
+            if line.strip()
+        ]
     return []
 
 
@@ -131,10 +138,10 @@ def _content_sources():
     return [
         (POSTS_DIR, "en"),
         (VI_POSTS_DIR, "vi"),
-        (REPO_ROOT, None),  # about.md, resume.md, tags.md
-        (REPO_ROOT / "vi", None),  # vi/about.md, vi/tags.md
-        (TAGS_DIR, None),
-        (VI_TAGS_DIR, None),
+        (REPO_ROOT, None),  # about.md, resume.md, topics.md
+        (REPO_ROOT / "vi", None),  # vi/about.md, vi/topics.md
+        (TOPICS_DIR, None),
+        (VI_TOPICS_DIR, None),
     ]
 
 
@@ -219,7 +226,7 @@ def _normalized_body(path):
 
 
 @pytest.mark.static
-def test_every_published_post_declares_lang_ref_and_pillar_tags():
+def test_every_published_post_declares_lang_ref_and_pillar_topics():
     for posts_dir, lang in ((POSTS_DIR, "en"), (VI_POSTS_DIR, "vi")):
         assert posts_dir.is_dir(), f"{posts_dir} is missing"
         docs = [
@@ -235,14 +242,15 @@ def test_every_published_post_declares_lang_ref_and_pillar_tags():
             assert _value(front_matter, "ref"), (
                 f"{path.name} must declare a `ref:` shared with its translation"
             )
-            tags = _tags(front_matter)
-            assert tags, f"{path.name} must declare tags"
+            topics = _topics(front_matter)
+            assert topics, f"{path.name} must declare topics"
             labels = yaml.safe_load(
-                (REPO_ROOT / "_data" / "tag_labels.yml").read_text(encoding="utf-8")
+                (REPO_ROOT / "_data" / "topic_labels.yml").read_text(encoding="utf-8")
             ) or {}
-            assert set(tags) <= set(labels), (
-                f"{path.name} uses tags missing from tag_labels.yml: "
-                f"{sorted(set(tags) - set(labels))}"
+            pillar_keys = {k for k, v in labels.items() if v.get("pillar") is True}
+            assert set(topics) <= pillar_keys, (
+                f"{path.name} uses topics missing from topic_labels.yml pillars: "
+                f"{sorted(set(topics) - pillar_keys)}"
             )
             assert _value(front_matter, "description"), (
                 f"{path.name} must declare a translated `description`"
@@ -340,7 +348,7 @@ def test_old_vietnamese_urls_keep_a_redirect():
     for posts_dir in (POSTS_DIR, VI_POSTS_DIR):
         for path in sorted(posts_dir.glob("*.md")):
             covered.update(_redirects(_front_matter(path)))
-    for page in ["about.md", "resume.md", "tags.md"]:
+    for page in ["about.md", "resume.md", "topics.md"]:
         for base in (REPO_ROOT, REPO_ROOT / "vi"):
             candidate = base / page
             if candidate.is_file():
@@ -378,11 +386,11 @@ def test_vi_collection_lookups_are_nil_safe():
     of crashing `sort`/`where` on nil. (`for` over nil is already safe.)
     """
     guarded = {
-        REPO_ROOT / "_layouts" / "tag.html": "tag_vi_source",
+        REPO_ROOT / "_layouts" / "topic.html": "topic_vi_source",
         REPO_ROOT / "_layouts" / "home.html": "home_vi_source",
         REPO_ROOT / "_layouts" / "post.html": "rel_vi_source",
         REPO_ROOT / "_includes" / "site-sidebar.html": "sidebar_source",
-        REPO_ROOT / "vi" / "tags.md": "vi_tags_source",
+        REPO_ROOT / "vi" / "topics.md": "vi_topics_source",
     }
     for path, var in guarded.items():
         html = _read(path)
@@ -399,11 +407,11 @@ def test_vi_collection_lookups_are_nil_safe():
     # `site.vi_posts` occurrence must be a nil-safe `for` loop or sit inside a
     # `{% comment %}` block.
     for path in [
-        REPO_ROOT / "_layouts" / "tag.html",
+        REPO_ROOT / "_layouts" / "topic.html",
         REPO_ROOT / "_layouts" / "home.html",
         REPO_ROOT / "_layouts" / "post.html",
         REPO_ROOT / "_includes" / "site-sidebar.html",
-        REPO_ROOT / "vi" / "tags.md",
+        REPO_ROOT / "vi" / "topics.md",
     ]:
         in_comment = False
         for i, line in enumerate(_read(path).splitlines(), 1):
@@ -431,6 +439,7 @@ def test_templates_wire_the_switcher_alternates_and_fallback_notice():
     header = _read(REPO_ROOT / "_includes" / "header.html")
     assert "include lang-switcher.html" in header
     assert "vi/about.md" in header, "the Vietnamese nav must stay inside /vi/"
+    assert "vi/topics.md" in header, "the Vietnamese nav must link the topic index"
     comments = _read(REPO_ROOT / "_includes" / "comments.html")
     assert 'data-lang="{{ page.lang' in comments, (
         "giscus must follow the page language, not the site default"
@@ -721,12 +730,12 @@ def test_no_switcher_targets_a_paginated_url(built_site):
 
 def test_switcher_pairs_stay_correct_after_the_pagination_fix(built_site):
     """Spot-check exact counterpart pairs (posts EN/VI, about, resume,
-    tags) so the #104 first-match fix cannot misroute them."""
+    topics) so the #104 first-match fix cannot misroute them."""
     pairs = [
         ("/about/", "/vi/about/"),
         ("/resume/", "/vi/resume/"),
-        ("/tags/", "/vi/tags/"),
-        ("/tags/ai-agent/", "/vi/tags/ai-agent/"),
+        ("/topics/", "/vi/topics/"),
+        ("/topics/ai-agent/", "/vi/topics/ai-agent/"),
         (
             "/2022/10/27/brewing-vietnamese-coffee.html",
             "/vi/2022/10/27/cach-pha-ca-phe.html",
@@ -756,7 +765,7 @@ def test_old_vietnamese_urls_emit_redirects_to_vi(built_site):
 
 def test_canonicals_are_self_referencing(built_site):
     for url in ["/", "/vi/", "/about/", "/vi/about/", "/resume/",
-                "/vi/resume/", "/tags/ai-agent/", "/vi/tags/ai-agent/"]:
+                "/vi/resume/", "/topics/ai-agent/", "/vi/topics/ai-agent/"]:
         built = _file_for(built_site, url)
         assert built.is_file(), f"{url} is missing from the build"
         html = built.read_text(encoding="utf-8")
@@ -767,8 +776,8 @@ def test_canonicals_are_self_referencing(built_site):
         )
 
 
-def test_sidebar_and_tag_pages_stay_in_their_language(built_site):
-    en_pages = ["index.html", "page2/index.html", "tags/ai-agent/index.html"]
+def test_sidebar_and_topic_pages_stay_in_their_language(built_site):
+    en_pages = ["index.html", "page2/index.html", "topics/ai-agent/index.html"]
     home = (built_site / "index.html").read_text(encoding="utf-8")
     post = re.search(r'class="post-link" href="([^"]+)"', home)
     assert post
@@ -779,7 +788,7 @@ def test_sidebar_and_tag_pages_stay_in_their_language(built_site):
             assert marker not in html, (
                 f"English page /{rel} leaks the Vietnamese label {marker!r}"
             )
-    vi_pages = ["vi/index.html", "vi/tags/ai-agent/index.html"]
+    vi_pages = ["vi/index.html", "vi/topics/ai-agent/index.html"]
     vi_home = (built_site / "vi" / "index.html").read_text(encoding="utf-8")
     vi_post = re.search(r'class="post-link" href="([^"]+)"', vi_home)
     assert vi_post
@@ -792,28 +801,28 @@ def test_sidebar_and_tag_pages_stay_in_their_language(built_site):
             )
 
 
-def test_tag_pages_list_only_their_own_language(built_site):
-    labels = yaml.safe_load((REPO_ROOT / "_data" / "tag_labels.yml").read_text(encoding="utf-8"))
-    for tag in PILLARS:
-        # Localized slugs (#129): the lifestyle pillar is `/tags/life/` in
-        # English but stays `/vi/tags/doi-song/` in Vietnamese.
-        en_slug = labels[tag]["slug_en"]
-        vi_slug = labels[tag]["slug_vi"]
-        en_html = (built_site / "tags" / en_slug / "index.html").read_text(
+def test_topic_pages_list_only_their_own_language(built_site):
+    labels = yaml.safe_load((REPO_ROOT / "_data" / "topic_labels.yml").read_text(encoding="utf-8"))
+    for topic in PILLARS:
+        # Localized slugs (#129): the lifestyle pillar is `/topics/life/` in
+        # English but stays `/vi/topics/doi-song/` in Vietnamese.
+        en_slug = labels[topic]["slug_en"]
+        vi_slug = labels[topic]["slug_vi"]
+        en_html = (built_site / "topics" / en_slug / "index.html").read_text(
             encoding="utf-8"
         )
         for href in re.findall(r'class="post-link" href="([^"]+)"', en_html):
             assert not href.startswith("/vi/"), (
-                f"/tags/{en_slug}/ links the Vietnamese post {href}"
+                f"/topics/{en_slug}/ links the Vietnamese post {href}"
             )
-        vi_html = (built_site / "vi" / "tags" / vi_slug / "index.html").read_text(
+        vi_html = (built_site / "vi" / "topics" / vi_slug / "index.html").read_text(
             encoding="utf-8"
         )
         links = re.findall(r'class="post-link" href="([^"]+)"', vi_html)
-        assert links, f"/vi/tags/{vi_slug}/ lists no posts"
+        assert links, f"/vi/topics/{vi_slug}/ lists no posts"
         for href in links:
             assert href.startswith("/vi/"), (
-                f"/vi/tags/{vi_slug}/ links the English post {href}"
+                f"/vi/topics/{vi_slug}/ links the English post {href}"
             )
 
 

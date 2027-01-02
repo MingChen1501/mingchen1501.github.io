@@ -103,7 +103,7 @@ def test_sitemap_post_count_matches(built_site):
         pytest.fail("sitemap.xml does not parse as valid XML")
 
     # Published posts are the only URLs carrying a /YYYY/MM/DD/ date segment
-    # (pages, tag pages and /pageN/ paginated lists never do).
+    # (pages, topic pages and /pageN/ paginated lists never do).
     locs = [url.text or "" for url in root.findall(".//{*}loc")]
     post_locs = [loc for loc in locs if re.search(r"/\d{4}/\d{2}/\d{2}/", loc)]
     en_locs = [loc for loc in post_locs if "/vi/" not in loc]

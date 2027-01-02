@@ -254,7 +254,7 @@ def test_internal_link_crawl_has_no_404s(built_site):
         "internal references with no file in the build:\n"
         + "\n".join(f"{page}: {ref} -> {target}" for page, ref, target in broken)
     )
-    # The walk must be real: both language homes plus paginated/tag/post pages.
+    # The walk must be real: both language homes plus paginated/topic/post pages.
     assert len(visited) > 20, (
         f"the crawl visited only {len(visited)} pages — it measured almost nothing"
     )

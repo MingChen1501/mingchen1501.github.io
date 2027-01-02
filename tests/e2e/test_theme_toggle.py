@@ -13,7 +13,7 @@ flips the whole site between light and dark:
   visible focus), and the theme transition respects
   `prefers-reduced-motion`;
 - contrast stays >= 4.5:1 in both modes (axe `color-contrast`, home + post +
-  tag pages, phone + desktop).
+  topic pages, phone + desktop).
 
 Guarded here (static + build + browser, EN + VI).
 """
@@ -48,7 +48,7 @@ LABEL_DARK_VI = "Chuyển sang giao diện tối"
 LABEL_LIGHT_VI = "Chuyển sang giao diện sáng"
 
 EN_POST = "/2022/10/27/brewing-vietnamese-coffee.html"
-AXE_PAGES = ("/", "/vi/", EN_POST, "/tags/")
+AXE_PAGES = ("/", "/vi/", EN_POST, "/topics/")
 VIEWPORTS = (375, 1280)
 VIEWPORT_HEIGHT = 800
 
@@ -489,7 +489,7 @@ def _run_axe_color_contrast(page):
 def test_axe_color_contrast_passes_in_both_modes(
     path, width, theme, built_site_url, browser
 ):
-    """Contrast >= 4.5:1 on home, post and tag pages in both modes (#220).
+    """Contrast >= 4.5:1 on home, post and topic pages in both modes (#220).
 
     The stored choice pins the theme independently of the OS emulation, so
     the dark run exercises the `data-theme` layer itself (not the media

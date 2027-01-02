@@ -226,18 +226,18 @@ def _representative_pages(built_site):
     pages = [
         "index.html",
         "page2/index.html",
-        "tags/index.html",
+        "topics/index.html",
         "about/index.html",
         "resume/index.html",
         "vi/index.html",
-        "vi/tags/index.html",
+        "vi/topics/index.html",
     ]
-    tag_pages = sorted(built_site.glob("tags/*/index.html"))
-    assert tag_pages, "no tag pages in the build"
-    pages.append(tag_pages[0].relative_to(built_site).as_posix())
-    vi_tag_pages = sorted(built_site.glob("vi/tags/*/index.html"))
-    assert vi_tag_pages, "no Vietnamese tag pages in the build"
-    pages.append(vi_tag_pages[0].relative_to(built_site).as_posix())
+    topic_pages = sorted(built_site.glob("topics/*/index.html"))
+    assert topic_pages, "no topic pages in the build"
+    pages.append(topic_pages[0].relative_to(built_site).as_posix())
+    vi_topic_pages = sorted(built_site.glob("vi/topics/*/index.html"))
+    assert vi_topic_pages, "no Vietnamese topic pages in the build"
+    pages.append(vi_topic_pages[0].relative_to(built_site).as_posix())
     home = _read(built_site / "index.html")
     for match in re.finditer(r'class="post-link" href="([^"]+)"', home):
         pages.append(match.group(1).lstrip("/"))
@@ -271,7 +271,7 @@ def test_marker_and_syntax_link_agree_on_every_built_page(built_site):
 
 
 def test_code_free_pages_skip_the_second_stylesheet(built_site):
-    """Home, tag, about, resume, prose posts: one sheet (#275)."""
+    """Home, topic, about, resume, prose posts: one sheet (#275)."""
     for page in _representative_pages(built_site):
         html = _read(built_site / page)
         assert _syntax_link(html) is None, (
@@ -376,7 +376,7 @@ def _build_with_fixture_post(tmp_path):
         "---\n"
         "layout: post\n"
         "title: \"Syntax fixture 275\"\n"
-        "tags: [backend-production]\n"
+        "topics: [backend-production]\n"
         "description: \"Temporary fixture proving the syntax.css gate.\"\n"
         "---\n"
         "\n"

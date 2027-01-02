@@ -5,7 +5,7 @@ ref: lessons-opencode-subscription-multiple-coding-agents
 date: 2026-10-20 11:00 +0700
 author: Ming Chen
 title: "Bài học khi mua subscription OpenCode và chạy nhiều coding agent cùng lúc"
-tags: [ai-agent]
+topics: [ai-agent]
 description: "Bài học sau khi trả phí OpenCode và chạy nhiều coding agent cùng lúc: xoay vòng model, fallback review thủ công và kỷ luật chi phí."
 redirect_from:
   - /2026/10/20/bai-hoc-mua-opencode-subscription-chay-nhieu-coding-agent.html

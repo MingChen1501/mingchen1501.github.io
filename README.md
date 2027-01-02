@@ -465,7 +465,7 @@ long edge exceeds 1600px. Budget limits live in `script/image-budget.sh`
 
 ## List thumbnails (fixed 120x90 box, #226)
 
-The home list and the tag pages show post imagery again, but every item shares
+The home list and the topic pages show post imagery again, but every item shares
 one fixed 120x90 (4:3) box, so the list never shifts while images load:
 
 - Source chain per post: front matter `thumbnail`, else front matter `image`,
@@ -638,8 +638,8 @@ is acceptable; Vietnamese-only is not. Old Vietnamese URLs keep working via
 old Vietnamese slug. Phasing: PR A shipped the infrastructure with English stubs,
 PR B the full translations, PR C the per-language SEO surface (sitemap/llms/feed).
 
-New posts must pick tags from the 4 content pillars only
-(`backend-production`, `ai-agent`, `linux-tooling`, `doi-song`, max 4 tags/post)
+New posts must pick topics from the 4 content pillars only
+(`backend-production`, `ai-agent`, `linux-tooling`, `doi-song`, max 4 topics/post)
 and always include a short translated `description` (~120–155 characters) so
 `jekyll-seo-tag` renders a proper meta description. To feature posts in the
 list sidebar's highlight block, add their slugs (file name without `.md`) to
@@ -654,38 +654,38 @@ lang: en
 ref: my-post-key
 author: Ming Chen
 title: "Your post title"
-tags: [linux-tooling]
+topics: [linux-tooling]
 description: "One short sentence (120-155 chars) summarising the post for SEO and social previews."
 ---
 ```
 
-The [`/tags/`](/tags/) page is the index of those 4 pillars and is
+The [`/topics/`](/topics/) page is the index of those 4 pillars and is
 linked from the header navigation via `minima.nav_pages` in `_config.yml`.
-Each pillar also has its own page — `/tags/<tag>/`, e.g.
-[`/tags/linux-tooling/`](/tags/linux-tooling/) — listing the posts with that
-tag, plus its Vietnamese mirror `/vi/tags/<tag>/`. Those pages are front-matter
-only (`tags/<tag>.md` + `vi/tags/<tag>.md` + `_layouts/tag.html`) because
-GitHub Pages builds with `--safe`, where no archive/tagging plugin can run.
-A new tag therefore needs **both** a `tags/<tag>.md` page and its entry in
-`tags.md` (and the same pair under `vi/`); `tests/e2e/test_post_layout_markup.py`
-fails if a published post uses a tag without a page in its language.
-Tag display labels and URL slugs are localized per page language via
-`_data/tag_labels.yml` (single source of truth, #129): post front matter
+Each pillar also has its own page — `/topics/<topic>/`, e.g.
+[`/topics/linux-tooling/`](/topics/linux-tooling/) — listing the posts with that
+topic, plus its Vietnamese mirror `/vi/topics/<topic>/`. Those pages are front-matter
+only (`topics/<topic>.md` + `vi/topics/<topic>.md` + `_layouts/topic.html`) because
+GitHub Pages builds with `--safe`, where no archive/taxonomy plugin can run.
+A new topic therefore needs **both** a `topics/<topic>.md` page and its entry in
+`topics.md` (and the same pair under `vi/`); `tests/e2e/test_post_layout_markup.py`
+fails if a published post uses a topic without a page in its language.
+Topic display labels and URL slugs are localized per page language via
+`_data/topic_labels.yml` (single source of truth, #129): post front matter
 keeps the canonical key (e.g. `doi-song`), English pages render "Life" at
-`/tags/life/` (the old `/tags/doi-song/` redirects there), Vietnamese pages
-render "Đời sống" at `/vi/tags/doi-song/`. Technical tags keep the same slug
+`/topics/life/` (the legacy doi-song alias redirects there), Vietnamese pages
+render "Đời sống" at `/vi/topics/doi-song/`. Technical topics keep the same slug
 and English label in both languages.
 
-Post pages render a secondary column with the post's tags and the other posts
-sharing any of its tags (#343: Related posts is the union over all tags,
-newest first, de-duplicated; `_layouts/post.html`, `_includes/post-tags.html`, styles
+Post pages render a secondary column with the post's topics and the other posts
+sharing any of its topics (#343: Related posts is the union over all topics,
+newest first, de-duplicated; `_layouts/post.html`, `_includes/post-topics.html`, styles
 in `_sass/minima/custom-styles.scss`, an index over the `_sass/minima/custom/`
 partials).
 
 The list pages — the English home list (`/`, `/page2/…`, paginated by
 `jekyll-paginate` over the English-only `site.posts`), the Vietnamese home
-(`vi/index.html`, `vi/page2/index.html`, …) and the tag pages
-(`/tags/<tag>/`, `/vi/tags/<tag>/`) — render
+(`vi/index.html`, `vi/page2/index.html`, …) and the topic pages
+(`/topics/<topic>/`, `/vi/topics/<topic>/`) — render
 the same sidebar from one shared include, `_includes/site-sidebar.html`:
 
 Pagination sources (#155, #176): `paginate:` in `_config.yml` is the single
@@ -704,13 +704,13 @@ theme-dev).
   thumbnail when it has one. Unknown or unpublished slugs are skipped. When the
   list is empty or missing, the block falls back to the five newest posts of
   that language and its heading reads **Latest posts** / **Bài mới nhất**.
-- **Topics** / **Chủ đề** — every tag as a row collapsed by default (`<details>`):
+- **Topics** / **Chủ đề** — every topic as a row collapsed by default (`<details>`):
   the chip and its post count, and, once opened, at most three post links plus
-  `View all` / `Xem tất cả` to that tag's page.
+  `View all` / `Xem tất cả` to that topic's page.
 
 The column is the second column from 960px up and moves under the list on
 phones. It is deliberately short (capped thumbnails, two-line titles, collapsed
-tag rows) so that it needs no scrollbar of its own, and it is pinned
+topic rows) so that it needs no scrollbar of its own, and it is pinned
 (`position: sticky`) only where it fits beside the list — desktop width *and* at
 least 720px of viewport height. `tests/e2e/test_sidebar_layout.py` guards all of
 that. Thumbnails reuse `post.image` or the first image of the post body — never

@@ -98,7 +98,7 @@ Spawning:
 - Chat drafts (#192) first become a well-formed `article` issue, then
   follow the same spawn flow. Spawn provides the issue number (or draft
   text plus file-issue-first instruction) and owner constraints; the
-  writer reports title/slug/tags, assessment outcome, verification
+  writer reports title/slug/topics, assessment outcome, verification
   results, and the PR URL.
 
 ## Pool

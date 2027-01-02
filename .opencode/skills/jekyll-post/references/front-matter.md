@@ -13,7 +13,7 @@ lang: en            # `en` in `_posts/`, `vi` in `_vi_posts/`
 ref: my-post-key    # same key in both files — drives the switcher + hreflang
 author: Ming Chen
 title: "Your post title"
-tags: [linux-tooling]
+topics: [linux-tooling]
 description: "One short sentence (120-155 chars) summarising the post for SEO and social previews."
 ---
 ```
@@ -39,7 +39,7 @@ description: "One short sentence (120-155 chars) summarising the post for SEO an
 | `author` | Author name. Ming's posts use `author: Ming Chen`. |
 | `date` | Defaults to the `YYYY-MM-DD` in the file name. Only add it for a specific time, e.g. `2026-10-17 08:00:00 +0700`. |
 | `modified_date` | Updated date — the layout adds an "Updated:" line. |
-| `tags` | Required — one or more (max 4) of the 4 content pillars: `backend-production`, `ai-agent`, `linux-tooling`, `doi-song`. Drives the `/tags/` index, the post page's secondary tag column and the `/tags/<tag>/` page. A post with several tags appears on every tag's page, and its Related posts list is the union over all of them (#343). |
+| `topics` | Required — one or more (max 4, unique) of the 4 canonical pillar keys: `backend-production`, `ai-agent`, `linux-tooling`, `doi-song`. Drives the `/topics/` index, the post page's secondary topic column and the `/topics/<topic>/` page. A post with several topics appears on every topic's page, and its Related posts list is the union over all of them (#343). |
 | `description` | Required — ~120-155 chars; rendered as `<meta name="description">` by `jekyll-seo-tag`. |
 | `fallback_vi: true` | Retired stub mechanism (phase 1): reuse the Vietnamese body under the fallback banner when a translation is still pending. No stub remains since PR B; never combined with a translated body. |
 | (no field) | Highlighting is configured in `_data/highlights.yml` (#64, per-language `en:` / `vi:` lists since #93): add the post's slug to that language's ordered list to feature it in the list sidebar's highlight block. No per-post front matter flag. |
@@ -54,31 +54,31 @@ rendered headings — no plugin, Pages `--safe`) whenever the post has at least
 **4 `h2` headings** and does not set `toc: false`. The threshold lives in a
 single constant (`toc_min_h2 = 4` in `_layouts/post.html`). The same include
 is mounted twice — inline at the top of the content (visible on phones) and as
-the first `.post-sidebar` section above Tags/Related (visible on desktop) —
+the first `.post-sidebar` section above Topics/Related (visible on desktop) —
 with CSS showing exactly one copy per viewport. Short posts render nothing;
-non-post pages (about/portfolio/tags) never render a ToC.
+non-post pages (about/portfolio/topics) never render a ToC.
 
 ## Taxonomy rules (#26)
 
-- Tags must come from the 4 pillars only; free-form tags are not allowed.
-- At most 4 tags per post; in practice posts use exactly 1 pillar tag.
+- Topics must come from the 4 pillars only; free-form or granular tags are not allowed.
+- At most 4 topics per post; in practice posts use exactly 1 pillar topic.
 - `description` is required (not optional) — missing it makes the meta description
   fall back to the post excerpt or the site description instead of a post-specific
   summary.
 - See README "Writing a new post (mingchen.id.vn taxonomy)" for the canonical template.
-- A brand-new tag (rare: the pillars are fixed) also needs `tags/<tag>.md`
-  (`layout: tag`, `tag: <pillar>`, `permalink: /tags/<tag>/`) plus its entry in
-  `tags.md`, otherwise the tag chip on the post 404s — and, since #93, the
-  Vietnamese mirror `vi/tags/<tag>.md` (`permalink: /vi/tags/<tag>/`) plus its
-  `vi/tags.md` entry, otherwise the Vietnamese chip 404s.
-  `tests/e2e/test_post_layout_markup.py` fails when a published post uses a tag
+- A brand-new topic (rare: the pillars are fixed) also needs `topics/<topic>.md`
+  (`layout: topic`, `topic: <pillar>`, `permalink: /topics/<topic>/`) plus its entry in
+  `topics.md`, otherwise the topic chip on the post 404s — and, since #93, the
+  Vietnamese mirror `vi/topics/<topic>.md` (`permalink: /vi/topics/<topic>/`) plus its
+  `vi/topics.md` entry, otherwise the Vietnamese chip 404s.
+  `tests/e2e/test_post_layout_markup.py` fails when a published post uses a topic
   with no page in its language.
 
 ## Real example in this repo
 
 See `_posts/2026-10-14-setting-up-ai-coding-agent-orchestration.md` (English)
 and `_vi_posts/setup-ai-coding-agent-orchestration.md` (Vietnamese): concise
-front matter (`lang`, shared `ref`, `tags: [ai-agent]`, translated
+front matter (`lang`, shared `ref`, `topics: [ai-agent]`, translated
 `description`) + Markdown content with `##` headings.
 
 ## Excerpt note

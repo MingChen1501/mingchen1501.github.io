@@ -1,0 +1,38 @@
+{%- comment -%}
+  Shared topic display label + URL slug from `_data/topic_labels.yml` (#129,
+  extracted in #175): the single copy of the label/slug resolution used by
+  `_layouts/topic.html`, `_includes/post-topics.html` and
+  `_includes/site-sidebar.html`, so adding a topic field means editing one
+  place.
+
+  Params: `key` (the canonical topic key from post front matter, e.g.
+  `doi-song`) and `lang` (`en`/`vi`; defaults to the page language chain
+  `page.lang`/`site.lang`/`en`, like every call site already resolved it).
+
+  Returns: `topic_label` + `topic_slug` assigns for the caller to use right after
+  the include. The lifestyle pillar reads "Life"/`life` on English pages and
+  "Đời sống"/`doi-song` on Vietnamese ones; technical topics keep their English
+  label and slug in both. Unknown keys degrade to the canonical key. This
+  include emits no markup itself.
+
+  Also returns the curation metadata (#344): `topic_pillar` is true only for
+  curated pillars (every other key — including unknown ones — reads false)
+  and `topic_order` is the data-file `order` (999 when the entry has none, so
+  non-pillars sort after pillars and fall back to the localized label).
+  Callers needing `description_*` keep their direct `_data/topic_labels.yml`
+  read (out of scope for this partial).
+
+  Locals are `topiclabel_*`-prefixed so nothing assigned here can collide with
+  the caller; `topic_label`/`topic_slug` are the return contract.
+{%- endcomment -%}
+{%- assign topiclabel_lang = include.lang | default: page.lang | default: site.lang | default: 'en' -%}
+{%- assign topiclabel_entry = site.data.topic_labels[include.key] -%}
+{%- if topiclabel_lang == 'vi' -%}
+  {%- assign topic_label = topiclabel_entry.vi | default: include.key -%}
+  {%- assign topic_slug = topiclabel_entry.slug_vi | default: include.key -%}
+{%- else -%}
+  {%- assign topic_label = topiclabel_entry.en | default: include.key -%}
+  {%- assign topic_slug = topiclabel_entry.slug_en | default: include.key -%}
+{%- endif -%}
+{%- assign topic_pillar = topiclabel_entry.pillar | default: false -%}
+{%- assign topic_order = topiclabel_entry.order | default: 999 -%}

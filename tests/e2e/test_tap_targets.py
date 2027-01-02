@@ -1,9 +1,9 @@
 """Guards for #141: every tap target is at least 24x24 CSS px (WCAG 2.2 SC 2.5.8).
 
-A 360px audit measured the tag chips, pager links, social icons, language
+A 360px audit measured the topic chips, pager links, social icons, language
 pill and the opened mobile menu already at or above the minimum, so they are
 pinned here without touching their styles. The sidebar links, TOC entries,
-tag back-link, footer email link and desktop nav items fell short and were
+topic back-link, footer email link and desktop nav items fell short and were
 lifted with `min-height` in `_sass/minima/custom/_tap-targets.scss` (#174) — CSS-only, no
 markup restructuring, font sizes/margins/columns untouched.
 
@@ -13,10 +13,10 @@ Guarded here:
   the opened mobile panel keeps its own padding, and the already-compliant
   controls keep the sizing that makes them pass (static);
 - at 360px every interactive target on `/`, `/vi/`, a post page (with TOC)
-  and a tag page (EN + VI) measures >= 24px in both dimensions: chips,
+  and a topic page (EN + VI) measures >= 24px in both dimensions: chips,
   pager, social icons, lang switcher, opened mobile menu items, sidebar
-  titles / tag-post links / "view all" links, the phone FAB (JS path) or
-  the inline TOC summary + entries (no-JS fallback), tag back-link and
+  titles / topic-post links / "view all" links, the phone FAB (JS path) or
+  the inline TOC summary + entries (no-JS fallback), topic back-link and
   footer email (browser);
 - at desktop width the nav items measure >= 24px tall (browser).
 
@@ -36,14 +36,14 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 LAYOUT_SCSS = REPO_ROOT / "_sass" / "minima" / "_layout.scss"
-TAG_PAGES_DIR = REPO_ROOT / "tags"
-VI_TAG_PAGES_DIR = REPO_ROOT / "vi" / "tags"
+TOPIC_PAGES_DIR = REPO_ROOT / "topics"
+VI_TOPIC_PAGES_DIR = REPO_ROOT / "vi" / "topics"
 
 PHONE_WIDTH = 360
 DESKTOP_WIDTH = 1280
 
-TAG_PAGE = f"/tags/{sorted(path.stem for path in TAG_PAGES_DIR.glob('*.md'))[0]}/"
-VI_TAG_PAGE = f"/vi/tags/{sorted(path.stem for path in VI_TAG_PAGES_DIR.glob('*.md'))[0]}/"
+TOPIC_PAGE = f"/topics/{sorted(path.stem for path in TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
+VI_TOPIC_PAGE = f"/vi/topics/{sorted(path.stem for path in VI_TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
 
 # Controls the #141 audit found below 24px, each lifted with `min-height`.
 # (The desktop nav items are the exception: font-dependent inline height, so
@@ -51,11 +51,11 @@ VI_TAG_PAGE = f"/vi/tags/{sorted(path.stem for path in VI_TAG_PAGES_DIR.glob('*.
 # `test_desktop_nav_items_meet_the_minimum_...` below.)
 FIXED_SELECTORS = [
     ".sidebar-post__title",
-    ".sidebar-tag__posts a",
-    ".sidebar-tag__more",
+    ".sidebar-topic__posts a",
+    ".sidebar-topic__more",
     ".post-toc__summary",
     ".post-toc__item a",
-    ".tag-page__back a",
+    ".topic-page__back a",
     ".contact-list .u-email",
     # The minimum is pinned on the link itself, independent of the glyph
     # inside (inline SVG since #254, icon font before it).
@@ -65,9 +65,9 @@ FIXED_SELECTORS = [
 # The inline boxes among them also need `inline-block`, or the height cannot
 # apply (and `min-width`, so a short label cannot shrink the other axis).
 INLINE_FIXED_SELECTORS = [
-    ".sidebar-tag__posts a",
+    ".sidebar-topic__posts a",
     ".post-toc__item a",
-    ".tag-page__back a",
+    ".topic-page__back a",
     ".contact-list .u-email",
 ]
 
@@ -91,7 +91,7 @@ ALREADY_COMPLIANT = {
     ),
     "the chips keep the padding and line-height that clear 24px": (
         conftest.custom_styles_text(),
-        r"\.tag-chip\s*\{[^}]*padding:\s*2px 10px;[^}]*line-height:\s*1\.6;",
+        r"\.topic-chip\s*\{[^}]*padding:\s*2px 10px;[^}]*line-height:\s*1\.6;",
     ),
 }
 
@@ -213,20 +213,20 @@ _MEASURE_JS = """
 
 # Selectors that must render (non-empty) on each page under test. The pager
 # only exists on the paginated English home; the TOC only on long posts; the
-# back link only on tag pages; the sidebar only on list pages.
+# back link only on topic pages; the sidebar only on list pages.
 LIST_PAGE_SELECTORS = [
-    "a.tag-chip",
+    "a.topic-chip",
     ".social-media-list a",
     "a.lang-switcher",
     ".site-nav .nav-item",
     "a.sidebar-post__title",
-    ".sidebar-tag__posts a",
-    "a.sidebar-tag__more",
+    ".sidebar-topic__posts a",
+    "a.sidebar-topic__more",
     ".contact-list .u-email",
 ]
 
 POST_PAGE_SELECTORS = [
-    "a.tag-chip",
+    "a.topic-chip",
     ".social-media-list a",
     "a.lang-switcher",
     ".site-nav .nav-item",
@@ -279,9 +279,9 @@ def _open(page, built_site_url, path):
 
 
 def _open_collapsed_rows(page):
-    """Reveal the tag rows' links so their targets can be measured too."""
+    """Reveal the topic rows' links so their targets can be measured too."""
     page.evaluate(
-        "() => document.querySelectorAll('details.sidebar-tag__group')"
+        "() => document.querySelectorAll('details.sidebar-topic__group')"
         ".forEach((group) => { group.open = true; })"
     )
 
@@ -309,8 +309,8 @@ def _assert_targets(measured, path, width, extra=()):
     [
         ("/", LIST_PAGE_SELECTORS, (".pagination a",)),
         ("/vi/", LIST_PAGE_SELECTORS, ()),
-        (TAG_PAGE, [*LIST_PAGE_SELECTORS, ".tag-page__back a"], ()),
-        (VI_TAG_PAGE, [*LIST_PAGE_SELECTORS, ".tag-page__back a"], ()),
+        (TOPIC_PAGE, [*LIST_PAGE_SELECTORS, ".topic-page__back a"], ()),
+        (VI_TOPIC_PAGE, [*LIST_PAGE_SELECTORS, ".topic-page__back a"], ()),
     ],
 )
 def test_list_page_targets_meet_the_minimum_at_360px(

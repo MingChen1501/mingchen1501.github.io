@@ -1,19 +1,19 @@
 """Localized post chrome headings (#142).
 
 Vietnamese post pages rendered two English chrome labels: the post sidebar
-tags heading (hardcoded `Tags` in `_layouts/post.html`) and the comments
+topics heading (previously hardcoded `Tags` in `_layouts/post.html`) and the comments
 heading (hardcoded `Comments` in both the giscus and disqus branches of
 `_includes/comments.html`). Both labels now follow the page language using
 the existing `post_lang`-style detection (`page.lang | default: site.lang`):
 
-- tags sidebar heading: `Chủ đề` on VI pages (the project's existing
-  Vietnamese wording for tag topics, matching `sidebar_topics_heading` and
-  `vi/tags.md`), `Tags` on EN pages;
+- topics sidebar heading: `Chủ đề` on VI pages (the project's existing
+  Vietnamese wording for topic topics, matching `sidebar_topics_heading` and
+  `vi/topics.md`), `Topics` on EN pages;
 - comments heading: `Bình luận` on VI pages (matching the already-localized
   disabled-comments message `Đã tắt bình luận cho bài này.`), `Comments` on
   EN pages.
 
-Static guards (no Ruby) cover the template contract; the tags build guard
+Static guards (no Ruby) cover the template contract; the topics build guard
 (needs Ruby, no browser) reuses the shared dev build. The comments heading
 production render lives in `test_giscus_comments.py`
 (`test_production_build_localizes_comments_heading`), which already owns a
@@ -47,7 +47,7 @@ def _sidebar_headings(html):
 
 
 @pytest.mark.static
-def test_post_sidebar_tags_heading_is_localized():
+def test_post_sidebar_topics_heading_is_localized():
     html = _read(POST_LAYOUT)
     match = re.search(
         r'class="post-sidebar__heading">\{% if post_lang == \'vi\' %\}'
@@ -55,13 +55,13 @@ def test_post_sidebar_tags_heading_is_localized():
         r"\{% else %\}(.*?)\{% endif %\}</h2>",
         html,
     )
-    assert match, "the tags sidebar heading must branch on `post_lang == 'vi'`"
+    assert match, "the topics sidebar heading must branch on `post_lang == 'vi'`"
     assert match.group(1) == "Chủ đề", (
-        "the VI tags sidebar heading must read `Chủ đề`, "
+        "the VI topics sidebar heading must read `Chủ đề`, "
         f"got {match.group(1)!r}"
     )
-    assert match.group(2) == "Tags", (
-        "the EN tags sidebar heading must stay byte-identical (`Tags`), "
+    assert match.group(2) == "Topics", (
+        "the EN topics sidebar heading must read `Topics`, "
         f"got {match.group(2)!r}"
     )
 
@@ -106,17 +106,17 @@ def test_comments_headings_are_localized_in_both_branches():
 # `test_giscus_comments.py`, which already owns a production build (#297).
 
 
-def test_post_sidebar_tags_heading_matches_the_page_language(built_site):
+def test_post_sidebar_topics_heading_matches_the_page_language(built_site):
     en_html = (built_site / EN_POST_REL).read_text(encoding="utf-8")
     assert "Chủ đề" not in _sidebar_headings(en_html), (
         "the English post sidebar must not carry the Vietnamese heading"
     )
-    assert "Tags" in _sidebar_headings(en_html), (
-        "the English post sidebar heading must stay `Tags`"
+    assert "Topics" in _sidebar_headings(en_html), (
+        "the English post sidebar heading must read `Topics`"
     )
 
     vi_html = (built_site / VI_POST_REL).read_text(encoding="utf-8")
-    assert "Tags" not in _sidebar_headings(vi_html), (
+    assert "Topics" not in _sidebar_headings(vi_html), (
         "the Vietnamese post sidebar must not carry the English heading"
     )
     assert "Chủ đề" in _sidebar_headings(vi_html), (

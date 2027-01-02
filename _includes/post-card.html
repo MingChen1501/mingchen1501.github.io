@@ -1,14 +1,14 @@
 {%- comment -%}
   Shared post card (#293): the single list-item markup for the home list
-  (`_layouts/home.html`) and the tag list (`_layouts/tag.html`), in both
+  (`_layouts/home.html`) and the topic list (`_layouts/topic.html`), in both
   languages. Change the card here — markup, a11y, CLS — instead of in both
   layouts, so the two lists cannot drift apart again.
 
   Params: `post` (the post to render) and `lang` (the caller language,
-  `home_lang` / `tag_lang`, passed through to `reading-time.html` for the
-  label language). `show_tags` defaults to on: the home chips
-  (`post-tags.html` with `tag-chip-list--home`, #47). Tag pages pass
-  `show_tags=false` because tag cards never repeated the chips — kept
+  `home_lang` / `topic_lang`, passed through to `reading-time.html` for the
+  label language). `show_topics` defaults to on: the home chips
+  (`post-topics.html` with `topic-chip-list--home`, #47). Topic pages pass
+  `show_topics=false` because topic cards never repeated the chips — kept
   as-is, no visual change.
 
   Expects `date_format` in scope (both callers assign it before the loop).
@@ -31,8 +31,8 @@
 {%- elsif site.minima.show_excerpts -%}
 {{ include.post.excerpt }}
 {%- endif -%}
-{%- if include.show_tags != false -%}
-{%- include post-tags.html tags=include.post.tags class="tag-chip-list--home" -%}
+{%- if include.show_topics != false -%}
+{%- include post-topics.html topics=include.post.topics class="topic-chip-list--home" -%}
 {%- endif -%}
 </div>
 </li>

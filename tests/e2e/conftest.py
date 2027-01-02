@@ -9,7 +9,7 @@ or relaunches them on its own:
   ``bundle exec jekyll build`` into a temp directory (``built_site``), served
   over loopback HTTP (``built_site_url``) and driven by one Playwright browser
   (``browser``; engine via ``--browser-name``/``$E2E_BROWSER``, #209) for the
-  layout/overflow and home tag-chip guards. In CI the E2E workflow builds
+  layout/overflow and home topic-chip guards. In CI the E2E workflow builds
   once in a setup job and shares the ``_site/`` artifact via
   ``$E2E_PREBUILT_SITE`` (#266), so the per-engine jobs reuse it instead of
   rebuilding.

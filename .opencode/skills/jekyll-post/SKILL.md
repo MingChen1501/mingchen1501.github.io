@@ -1,7 +1,7 @@
 ---
 name: Jekyll Post
-description: Bilingual post authoring, front matter, taxonomy, post URLs, and comments for the site. Use when writing or editing a post, taxonomy page, or anything about post layout and tags.
-trigger: "Writing or editing a site post, taxonomy page, front matter, tags, bilingual ref/lang, or post URLs: read this skill first."
+description: Bilingual post authoring, front matter, taxonomy, post URLs, and comments for the site. Use when writing or editing a post, taxonomy page, or anything about post layout and topics.
+trigger: "Writing or editing a site post, taxonomy page, front matter, topics, bilingual ref/lang, or post URLs: read this skill first."
 ---
 
 # Write a new post
@@ -12,10 +12,10 @@ trigger: "Writing or editing a site post, taxonomy page, front matter, tags, bil
 2. Create an ascii slug: lowercase, no diacritics, words joined with `-`. File name:
    `_posts/YYYY-MM-DD-<slug>.md`.
 3. Read `references/front-matter.md`, then write front matter + body content in
-   that file's language. Front matter must include `tags: [one-of-4-pillars]`
-   and `description` (~120-155 chars) per the 4-pillar taxonomy. If the tag has
-   no page yet, add `tags/<tag>.md` (+ `vi/tags/<tag>.md`) and the `tags.md`
-   entries too (the post page's tag chips link to `/tags/<tag>/`).
+   that file's language. Front matter must include `topics: [one-of-4-pillars]`
+   and `description` (~120-155 chars) per the 4-pillar taxonomy. If the topic has
+   no page yet, add `topics/<topic>.md` (+ `vi/topics/<topic>.md`) and the `topics.md`
+   entries too (the post page's topic chips link to `/topics/<topic>/`).
 4. If the post adds images, place the local mirror under
    `assets/img/<post-slug>/`, run `script/generate-thumbnails` and
    `script/check-images`, then reference the content-addressed Cloudflare R2
@@ -50,29 +50,29 @@ Do not commit the `_site/` directory (already in `.gitignore`).
 
 ## Taxonomy (#26, #44)
 
-- Every post picks tags from the 4 content pillars only
+- Every post picks topics from the 4 content pillars only
   (`backend-production`, `ai-agent`, `linux-tooling`, `doi-song`), one or more
-  tags per post and at most 4 tags/post (#343); always include a short translated `description`
+  topics per post and at most 4 topics/post (#343); always include a short translated `description`
   (~120-155 chars) so `jekyll-seo-tag` renders a proper meta description.
   Copy-paste template lives in the README "Writing a new post (mingchen.id.vn
   taxonomy)" section and `references/front-matter.md`.
-- Each pillar has a front-matter-only page in both languages — `tags/<tag>.md`
-  (`layout: tag`, `tag: <pillar>`, `permalink: /tags/<tag>/`, `lang: en`,
-  `ref: tag-<pillar>`) and `vi/tags/<tag>.md` (`permalink: /vi/tags/<tag>/`,
+- Each pillar has a front-matter-only page in both languages — `topics/<topic>.md`
+  (`layout: topic`, `topic: <pillar>`, `permalink: /topics/<topic>/`, `lang: en`,
+  `ref: topic-<pillar>`) and `vi/topics/<topic>.md` (`permalink: /vi/topics/<topic>/`,
   `lang: vi`, same `ref`) — because GitHub Pages builds with `--safe` (no
-  archive/tagging plugin). A new tag needs both pages plus both `tags.md`
+  archive/taxonomy plugin). A new topic needs both pages plus both `topics.md`
   entries — `tests/e2e/test_post_layout_markup.py` guards this.
 - Static pages use `layout: page` + `permalink`; to add a page to the top nav,
-  add its path to `minima.nav_pages` in `_config.yml`. The `/tags/` page
-  (`tags.md`) is already listed there and is the index of the 4 pillars.
-- Post pages render a secondary column with the post's tags + posts sharing
-  any of its tags in the page's language (#343: Related posts is the union
-  over all tags, newest first, de-duplicated; `_layouts/post.html`,
-  `_includes/post-tags.html`, styles in
+  add its path to `minima.nav_pages` in `_config.yml`. The `/topics/` page
+  (`topics.md`) is already listed there and is the index of the 4 pillars.
+- Post pages render a secondary column with the post's topics + posts sharing
+  any of its topics in the page's language (#343: Related posts is the union
+  over all topics, newest first, de-duplicated; `_layouts/post.html`,
+  `_includes/post-topics.html`, styles in
   `_sass/minima/custom-styles.scss`, the index over the `_sass/minima/custom/`
   partials). The home post list renders the same chips
   per item (via the include's optional `class` parameter, #47), linking inside
-  the page's language (`/tags/` vs `/vi/tags/`).
+  the page's language (`/topics/` vs `/vi/topics/`).
 
 ## Comments and sidebar
 
@@ -81,22 +81,22 @@ Do not commit the `_site/` directory (already in `.gitignore`).
   break the logic in `_layouts/post.html` and `_includes/comments.html` — the
   E2E tests depend on it.
 - List sidebar (#58, reworked in #63): the home list (`/`, `/page2/…`) and the
-  Vietnamese home (`/vi/`) plus the tag pages (`/tags/<tag>/`,
-  `/vi/tags/<tag>/`) wrap their list in the same shell (`.site-layout` >
+  Vietnamese home (`/vi/`) plus the topic pages (`/topics/<topic>/`,
+  `/vi/topics/<topic>/`) wrap their list in the same shell (`.site-layout` >
   `.site-main` + `aside.site-sidebar`) fed by ONE include,
   `_includes/site-sidebar.html`: the highlighted posts — the slugs listed per
   language (`en:` / `vi:`) in `_data/highlights.yml` (#64), in file order, at
   most 5, with title + date + thumbnail (falling back to the 5 newest posts of
-  that language when the list is empty/missing) — and every tag as a row
+  that language when the list is empty/missing) — and every topic as a row
   collapsed by default (`<details>` without `open`): a chip-styled, non-link
   label plus the post count, showing at most 3 posts of that language once
   opened (the label is a plain `<span>` — links are invalid inside `<summary>`,
-  #114 — and the row's tag-page link lives in the opened panel). Headings are
+  #114 — and the row's topic-page link lives in the opened panel). Headings are
   English on English pages (`Featured`, `Latest posts`, `Topics`) and
   Vietnamese on Vietnamese pages (`Bài nổi bật`, `Bài mới nhất`, `Chủ đề`).
   Keep the aside AFTER `.site-main` in the DOM, keep the list/home/post chips
-  coming from `_includes/post-tags.html` (no forked chip markup; the sidebar
-  summary label only reuses the `.tag-chip` class), never crop or upscale a
+  coming from `_includes/post-topics.html` (no forked chip markup; the sidebar
+  summary label only reuses the `.topic-chip` class), never crop or upscale a
   thumbnail (capped `max-width`/`max-height` box, no `object-fit`, `padding: 0`
   — the `img` reset in `_base.scss` distorts a two-`max-*` box), do not add
   `thumb-*` files, and keep the column inside its height budget (short rows, no

@@ -5,7 +5,7 @@ ref: tet-nguyen-dan-quy-mao-2023-cua-toi
 date: 2023-01-31
 author: Ming Chen
 title: "Tết Quý Mão 2023"
-tags: [doi-song]
+topics: [doi-song]
 image: https://img.mingchen.id.vn/images/0b8648b5399f85e41baa63d6043b67b6307bb4aab0a69fdab6d343be03b51a28.webp
 description: "Nhật ký Tết Quý Mão 2023: làm tóc đón Tết, tất niên và chúc Tết cùng bạn bè, gia đình — những khoảnh khắc sum vầy đầu xuân."
 redirect_from:

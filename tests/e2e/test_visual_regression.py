@@ -1,12 +1,12 @@
 """Visual regression baselines with Playwright screenshots (#208).
 
 E2E coverage guards markup, layout math and asset URLs, but nothing fails when
-a CSS/layout refactor visibly breaks a page (sidebar, tag pages, post layout).
+a CSS/layout refactor visibly breaks a page (sidebar, topic pages, post layout).
 This module screenshots a fixed page set at three viewports and fails when the
 fresh capture differs from the committed baseline beyond a small threshold.
 
 Page set (EN plus VI, #208): the home list, one EN post with its VI twin, the
-`/tags/` index with its VI twin, one tag page with its VI twin, about with its
+`/topics/` index with its VI twin, one topic page with its VI twin, about with its
 VI twin, and resume with its VI twin.
 
 Determinism: every capture uses the shared dev build (the external giscus
@@ -113,10 +113,10 @@ CASES = (
     ("home-vi", "/vi/index.html"),
     ("post-en", "/2022/10/27/brewing-vietnamese-coffee.html"),
     ("post-vi", "/vi/2022/10/27/cach-pha-ca-phe.html"),
-    ("tags-index-en", "/tags/index.html"),
-    ("tags-index-vi", "/vi/tags/index.html"),
-    ("tag-page-en", "/tags/life/index.html"),
-    ("tag-page-vi", "/vi/tags/doi-song/index.html"),
+    ("topics-index-en", "/topics/index.html"),
+    ("topics-index-vi", "/vi/topics/index.html"),
+    ("topic-page-en", "/topics/life/index.html"),
+    ("topic-page-vi", "/vi/topics/doi-song/index.html"),
     ("about-en", "/about/index.html"),
     ("about-vi", "/vi/about/index.html"),
     ("resume-en", "/resume/index.html"),

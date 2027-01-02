@@ -98,8 +98,8 @@ sitemap: false
         {% endfor %}
       {% endif %}
 
-      {% for tag in post.tags %}
-        <category term="{{ tag | xml_escape }}" />
+      {% for topic in post.topics %}
+        <category term="{{ topic | xml_escape }}" />
       {% endfor %}
 
       {% assign post_summary = post.description | default: post.excerpt %}

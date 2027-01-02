@@ -5,7 +5,7 @@ ref: migrate-windows-11-to-fedora
 date: 2026-01-01
 author: Ming Chen
 title: "Chuyển từ Windows 11 sang Fedora"
-tags: [linux-tooling]
+topics: [linux-tooling]
 image: https://img.mingchen.id.vn/images/4ec06bd27696d1a790427ff385938c0b80d3cebce58057dc7912a6a36d11ffec.jpg
 description: "Trải nghiệm chuyển laptop cũ từ Windows 11 hay lỗi driver sang Fedora Linux: cài đặt, chỉnh touchpad và gõ tiếng Việt với Bamboo."
 redirect_from:

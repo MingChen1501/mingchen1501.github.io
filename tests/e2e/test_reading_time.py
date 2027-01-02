@@ -3,8 +3,8 @@
 Every post shows a localized estimate — `N min read` (EN) / `N phút đọc`
 (VI) — computed from the rendered content word count at ~200 wpm, rounded
 up, minimum 1 minute. The estimate lives in the post header
-(`_layouts/post.html`) and in every home/tag list item
-(`_layouts/home.html`, `_layouts/tag.html`), all through the single shared
+(`_layouts/post.html`) and in every home/topic list item
+(`_layouts/home.html`, `_layouts/topic.html`), all through the single shared
 `_includes/reading-time.html` (pure Liquid: `number_of_words`, no plugins,
 so the GitHub Pages `--safe` build keeps working).
 
@@ -25,31 +25,31 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 READING_TIME_INCLUDE = REPO_ROOT / "_includes" / "reading-time.html"
 POST_LAYOUT = REPO_ROOT / "_layouts" / "post.html"
 HOME_LAYOUT = REPO_ROOT / "_layouts" / "home.html"
-TAG_LAYOUT = REPO_ROOT / "_layouts" / "tag.html"
+TOPIC_LAYOUT = REPO_ROOT / "_layouts" / "topic.html"
 
-# A short and a long post per language, each listed on its tag page (tag
-# pages list every post with the tag; the home list is paginated, so the
+# A short and a long post per language, each listed on its topic page (topic
+# pages list every post with the topic; the home list is paginated, so the
 # build guards scan every home page for the post link instead of assuming
 # page one). EN lifestyle posts live under the "Life" slug (#129).
 CASES = [
     {
         "post": "2022/10/27/brewing-vietnamese-coffee.html",
-        "tag_page": "tags/life/index.html",
+        "topic_page": "topics/life/index.html",
         "label": "min read",
     },
     {
         "post": "2022/12/25/explaining-the-internet.html",
-        "tag_page": "tags/backend-production/index.html",
+        "topic_page": "topics/backend-production/index.html",
         "label": "min read",
     },
     {
         "post": "vi/2022/10/27/cach-pha-ca-phe.html",
-        "tag_page": "vi/tags/doi-song/index.html",
+        "topic_page": "vi/topics/doi-song/index.html",
         "label": "phút đọc",
     },
     {
         "post": "vi/2022/12/25/gioi-thieu-ve-internet.html",
-        "tag_page": "vi/tags/backend-production/index.html",
+        "topic_page": "vi/topics/backend-production/index.html",
         "label": "phút đọc",
     },
 ]
@@ -101,7 +101,7 @@ def test_post_header_renders_reading_time_from_page_content():
 
 
 @pytest.mark.static
-@pytest.mark.parametrize("layout", [HOME_LAYOUT, TAG_LAYOUT], ids=["home", "tag"])
+@pytest.mark.parametrize("layout", [HOME_LAYOUT, TOPIC_LAYOUT], ids=["home", "topic"])
 def test_list_layouts_render_reading_time_from_full_post_content(layout):
     html = _read(layout)
     # The card lives in the shared include (#293): the layout only renders it.
@@ -123,7 +123,7 @@ def test_list_layouts_render_reading_time_from_full_post_content(layout):
 @pytest.mark.static
 def test_list_layouts_keep_the_page_language_for_the_label():
     assert "lang=home_lang" in _read(HOME_LAYOUT)
-    assert "lang=tag_lang" in _read(TAG_LAYOUT)
+    assert "lang=topic_lang" in _read(TOPIC_LAYOUT)
 
 
 @pytest.mark.static
@@ -148,10 +148,10 @@ def _post_minutes_and_label(post_html, rel):
 
 
 def _list_minutes(list_html, post_rel, list_rel):
-    """Minutes shown for the post link in one home/tag list page.
+    """Minutes shown for the post link in one home/topic list page.
 
     Matches from the list item's own `<span class="post-meta">` up to its
-    title link without crossing a `</li>`, so nested tag-chip items and the
+    title link without crossing a `</li>`, so nested topic-chip items and the
     sidebar's post links can never leak into the match.
     """
     region = re.search(
@@ -212,16 +212,16 @@ def test_list_and_post_page_agree_on_the_reading_time(built_site, case):
 
     lang = "vi" if case["post"].startswith("vi/") else "en"
     list_pages = _home_pages(built_site, lang)
-    tag_page = built_site / case["tag_page"]
-    assert tag_page.is_file(), f"expected a built tag page at {case['tag_page']}"
-    list_pages.append(tag_page)
+    topic_page = built_site / case["topic_page"]
+    assert topic_page.is_file(), f"expected a built topic page at {case['topic_page']}"
+    list_pages.append(topic_page)
 
     checked = 0
     for list_page in list_pages:
         html = list_page.read_text(encoding="utf-8")
-        # The sidebar repeats post links (highlights + collapsed tag rows),
+        # The sidebar repeats post links (highlights + collapsed topic rows),
         # so only the main list column counts: the sidebar `<aside>` always
-        # follows `.site-main` in the DOM on home/tag pages.
+        # follows `.site-main` in the DOM on home/topic pages.
         main_html = html.split('<aside class="site-sidebar"', 1)[0]
         if f'href="/{case["post"]}"' not in main_html:
             continue  # paginated home page without this post
@@ -232,6 +232,6 @@ def test_list_and_post_page_agree_on_the_reading_time(built_site, case):
         )
         checked += 1
     assert checked >= 2, (
-        f"{case['post']}: expected the post on its tag page and at least one "
+        f"{case['post']}: expected the post on its topic page and at least one "
         "home page, found it on fewer"
     )

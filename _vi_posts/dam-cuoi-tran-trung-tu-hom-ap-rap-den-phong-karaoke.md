@@ -5,7 +5,7 @@ ref: tran-trung-wedding
 date: 2026-12-23
 author: Ming Chen
 title: "Đám cưới Trần Trung: từ hôm áp rạp đến phòng karaoke"
-tags: [doi-song]
+topics: [doi-song]
 image: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 thumbnail: https://img.mingchen.id.vn/images/43269a5ad656e3a8ffdaf0057eee89512aa5bff2dfe1a51cf60d097bde0c831d.jpg
 description: "Ghi lại đám cưới của người bạn học từ lớp 7 Trần Trung: hôm áp rạp, đón dâu Vi Hiền, lễ thành hôn trên sân khấu và phòng karaoke."

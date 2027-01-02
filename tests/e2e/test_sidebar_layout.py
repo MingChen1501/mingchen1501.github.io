@@ -1,7 +1,7 @@
 """Guards for the list-page sidebar (#58, reworked in #63): the home list and
-the tag pages.
+the topic pages.
 
-Both layouts (`_layouts/home.html`, `_layouts/tag.html`) wrap their list in the
+Both layouts (`_layouts/home.html`, `_layouts/topic.html`) wrap their list in the
 same two-column shell — `.site-layout` > `.site-main` + `aside.site-sidebar` —
 fed by one shared include, `_includes/site-sidebar.html`, whose two blocks are
 
@@ -11,15 +11,15 @@ fed by one shared include, `_includes/site-sidebar.html`, whose two blocks are
    title and its publication date — or, when the file is empty/missing or no
    entry resolves to a post, the five newest posts with a heading that says
    so, and
-2. the curated pillar tags (`pillar: true`, #344) as rows collapsed by default (`<details>` without `open`)
-   showing the tag name (a chip-styled, non-link label — links are invalid
+2. the curated pillar topics (`pillar: true`, #344) as rows collapsed by default (`<details>` without `open`)
+   showing the topic name (a chip-styled, non-link label — links are invalid
    inside `<summary>`, #114) and its post count, and — once opened — at most three
-   post links plus a link to that tag's page.
+   post links plus a link to that topic's page.
 
 Acceptance guarded here (issues #58, #63 and #64):
 
 - the shell exists in both layouts with the sidebar *after* the list in the DOM
-  (the #47 chips must stay the first `a.tag-chip` in the document, and below
+  (the #47 chips must stay the first `a.topic-chip` in the document, and below
   960px the single column then stacks the sidebar under the list by itself),
 - the highlight block is fed by `_data/highlights.yml` — the rendered order
   follows the file exactly (not date order), an unknown slug is skipped
@@ -28,14 +28,14 @@ Acceptance guarded here (issues #58, #63 and #64):
   empty/missing/unmatched file — and never by `paginator.posts` (the same
   list on every page); English pages show `Featured`/`Latest posts`, the
   Vietnamese home (`/vi/`) shows `Bài nổi bật`/`Bài mới nhất`,
-- the tag rows are collapsed and bounded, and they link to the tag's own newest
+- the topic rows are collapsed and bounded, and they link to the topic's own newest
   posts,
 - the sidebar never scrolls inside itself (#63): no `max-height`/`overflow-y`
   cap, pinned only where its bounded content fits (desktop width *and* enough
-  viewport height), still scroll-free while a tag row is open (the
+  viewport height), still scroll-free while a topic row is open (the
   deliberate inner scrolls are the #377 phone ToC panel and the #383 sheet
   list, both scoped below the two-column breakpoint), and
-- no horizontal overflow at 375px on `/` *and* on a `/tags/<tag>/` page, with
+- no horizontal overflow at 375px on `/` *and* on a `/topics/<topic>/` page, with
   every image undistorted and never upscaled (the #50 rules), plus two columns
   beside each other on desktop.
 
@@ -63,17 +63,17 @@ import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 HOME_LAYOUT = REPO_ROOT / "_layouts" / "home.html"
-TAG_LAYOUT = REPO_ROOT / "_layouts" / "tag.html"
+TOPIC_LAYOUT = REPO_ROOT / "_layouts" / "topic.html"
 POST_LAYOUT = REPO_ROOT / "_layouts" / "post.html"
 SIDEBAR_INCLUDE = REPO_ROOT / "_includes" / "site-sidebar.html"
-POST_TAGS_INCLUDE = REPO_ROOT / "_includes" / "post-tags.html"
-TAG_PAGES_DIR = REPO_ROOT / "tags"
+POST_TOPICS_INCLUDE = REPO_ROOT / "_includes" / "post-topics.html"
+TOPIC_PAGES_DIR = REPO_ROOT / "topics"
 POSTS_DIR = REPO_ROOT / "_posts"
 VI_POSTS_DIR = REPO_ROOT / "_vi_posts"
-VI_TAG_PAGES_DIR = REPO_ROOT / "vi" / "tags"
+VI_TOPIC_PAGES_DIR = REPO_ROOT / "vi" / "topics"
 
 HIGHLIGHT_LIMIT = 5
-TAG_POSTS_LIMIT = 3
+TOPIC_POSTS_LIMIT = 3
 
 PHONE_WIDTH = 375
 DESKTOP_WIDTH = 1280
@@ -85,10 +85,10 @@ STICKY_VIEWPORT_HEIGHT = 740
 # back to a normal in-flow block, so page scrolling still reaches every row.
 SHORT_VIEWPORT_HEIGHT = 600
 
-# One tag page per language to measure (all four pillars are covered by the
+# One topic page per language to measure (all four pillars are covered by the
 # same shell in each language).
-TAG_PAGE = f"/tags/{sorted(path.stem for path in TAG_PAGES_DIR.glob('*.md'))[0]}/"
-VI_TAG_PAGE = f"/vi/tags/{sorted(path.stem for path in VI_TAG_PAGES_DIR.glob('*.md'))[0]}/"
+TOPIC_PAGE = f"/topics/{sorted(path.stem for path in TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
+VI_TOPIC_PAGE = f"/vi/topics/{sorted(path.stem for path in VI_TOPIC_PAGES_DIR.glob('*.md'))[0]}/"
 
 _MEASURE_JS = """
 () => {
@@ -130,7 +130,7 @@ _MEASURE_JS = """
 }
 """
 
-# The sidebar's own content: the highlighted posts and every tag row.
+# The sidebar's own content: the highlighted posts and every topic row.
 _SIDEBAR_JS = """
 () => {
   const heading = document.querySelector('.sidebar__section .sidebar__heading');
@@ -148,20 +148,20 @@ _SIDEBAR_JS = """
         datetime: time ? time.getAttribute('datetime') : null,
       };
     }),
-    tags: Array.from(document.querySelectorAll('.sidebar-tag')).map((li) => {
-      const label = li.querySelector('.sidebar-tag__summary span.tag-chip');
-      const count = li.querySelector('.tag-index__count');
-      const more = li.querySelector('a.sidebar-tag__more');
-      const group = li.querySelector('details.sidebar-tag__group');
+    topics: Array.from(document.querySelectorAll('.sidebar-topic')).map((li) => {
+      const label = li.querySelector('.sidebar-topic__summary span.topic-chip');
+      const count = li.querySelector('.topic-index__count');
+      const more = li.querySelector('a.sidebar-topic__more');
+      const group = li.querySelector('details.sidebar-topic__group');
       return {
-        // #114: the summary holds a plain-text label (no link); the tag
+        // #114: the summary holds a plain-text label (no link); the topic
         // page URL comes from the panel's own link.
-        tag: more ? more.getAttribute('href') : null,
+        topic: more ? more.getAttribute('href') : null,
         chipLabel: label ? (label.textContent || '').trim() : null,
         count: count ? (count.textContent || '').trim() : null,
         more: more ? more.getAttribute('href') : null,
         open: group ? group.hasAttribute('open') : null,
-        posts: Array.from(li.querySelectorAll('.sidebar-tag__posts a')).map(
+        posts: Array.from(li.querySelectorAll('.sidebar-topic__posts a')).map(
           (a) => ({url: a.getAttribute('href'), title: (a.textContent || '').trim()})
         ),
       };
@@ -170,7 +170,7 @@ _SIDEBAR_JS = """
 }
 """
 
-# Hrefs of the main post list — on a tag page that is the tag's own list.
+# Hrefs of the main post list — on a topic page that is the topic's own list.
 _POST_LIST_JS = """
 () => Array.from(
   document.querySelectorAll('.post-list a.post-link')
@@ -272,8 +272,8 @@ def _load_images(page):
 
 # --- throwaway content-state builds (#71) -----------------------------------
 #
-# The shared `built_site` fixture carries today's content (3 marked posts, no tag
-# with more than 2 posts), so the highlight cap and the per-tag bound are never
+# The shared `built_site` fixture carries today's content (3 marked posts, no topic
+# with more than 2 posts), so the highlight cap and the per-topic bound are never
 # exercised at their documented maxima. These helpers build a *copy* of the
 # repository with mutated front matter, so a guard can render the maximum content
 # state without changing the committed site (or its build output).
@@ -349,14 +349,14 @@ def _unpublish(front_matter):
     return front_matter.rstrip() + "\npublished: false"
 
 
-def _tag_all_published(front_matter, tag):
+def _topic_all_published(front_matter, topic):
     if "published: false" in front_matter:
         return front_matter
-    # Replace the tags line with a single tag so one pillar accumulates 4+ posts.
+    # Replace the topics line with a single topic so one pillar accumulates 4+ posts.
     lines = []
     for line in front_matter.splitlines():
-        if re.match(r"\s*tags\s*:", line):
-            lines.append(f"tags: [{tag}]")
+        if re.match(r"\s*topics\s*:", line):
+            lines.append(f"topics: [{topic}]")
         else:
             lines.append(line)
     return "\n".join(lines)
@@ -366,7 +366,7 @@ def _tag_all_published(front_matter, tag):
 
 
 @pytest.mark.static
-@pytest.mark.parametrize("layout", [HOME_LAYOUT, TAG_LAYOUT], ids=["home", "tag"])
+@pytest.mark.parametrize("layout", [HOME_LAYOUT, TOPIC_LAYOUT], ids=["home", "topic"])
 def test_list_pages_wrap_the_list_in_the_sidebar_shell(layout):
     html = _read(layout)
     assert 'class="site-layout"' in html
@@ -380,10 +380,10 @@ def test_list_pages_wrap_the_list_in_the_sidebar_shell(layout):
     # Both blocks live in the shared include: no second copy in the layouts.
     assert 'class="sidebar__section"' not in html
     assert 'class="sidebar-posts"' not in html
-    assert 'class="sidebar-tags"' not in html
+    assert 'class="sidebar-topics"' not in html
     # The sidebar is after the list in the DOM (single column below 960px then
     # stacks it under the list without `order`), which also keeps the #47 chips
-    # the first `a.tag-chip` on the page.
+    # the first `a.topic-chip` on the page.
     assert main < listing < aside
 
 
@@ -393,7 +393,7 @@ def test_sidebar_include_holds_both_blocks_once():
     assert html.count('class="sidebar__section"') == 2
     assert html.count('class="sidebar__heading"') == 2
     assert 'class="sidebar-posts"' in html
-    assert 'class="sidebar-tags"' in html
+    assert 'class="sidebar-topics"' in html
 
 
 @pytest.mark.static
@@ -458,42 +458,42 @@ def test_sidebar_thumbnail_falls_back_to_the_first_body_image():
 
 
 @pytest.mark.static
-def test_sidebar_tag_summary_holds_no_links():
+def test_sidebar_topic_summary_holds_no_links():
     """#114: no interactive content inside `<summary>` (EN + VI rows)."""
     html = _read(SIDEBAR_INCLUDE)
     summaries = re.findall(r"<summary.*?</summary>", html, re.S)
-    assert summaries, "the sidebar tag rows must keep their summary elements"
+    assert summaries, "the sidebar topic rows must keep their summary elements"
     for summary in summaries:
         assert "<a " not in summary, (
             f"a link nests inside <summary>, which is invalid and breaks "
             f"keyboard/AT behaviour: {summary[:120]!r}"
         )
-        assert "include post-tags.html" not in summary, (
+        assert "include post-topics.html" not in summary, (
             "the shared chip include renders links, so it cannot stay inside "
             "<summary>"
         )
     # The summary label reuses the chip look on a plain span (visuals
-    # unchanged), and the tag-page link lives in the opened panel.
+    # unchanged), and the topic-page link lives in the opened panel.
     # Labels and slugs resolve per language through the shared
-    # `_includes/tag-label.html` partial (#129, #175), so the row links the
-    # tag page of the current language.
-    assert '<span class="tag-chip">' in html
-    assert "include tag-label.html" in html
-    assert "key=sidebar_tag_name" in html
+    # `_includes/topic-label.html` partial (#129, #175), so the row links the
+    # topic page of the current language.
+    assert '<span class="topic-chip">' in html
+    assert "include topic-label.html" in html
+    assert "key=sidebar_topic_name" in html
     assert "lang=sidebar_lang" in html
-    assert "site.data.tag_labels" not in html
-    assert "sidebar_tag_label | escape" in html
+    assert "site.data.topic_labels" not in html
+    assert "sidebar_topic_label | escape" in html
     assert re.search(
-        r"sidebar_tag_base\s*\|\s*append: sidebar_tag_slug\s*\|\s*append: '/' \| relative_url", html
+        r"sidebar_topic_base\s*\|\s*append: sidebar_topic_slug\s*\|\s*append: '/' \| relative_url", html
     )
-    # The tag links stay inside the page's language (#93).
-    assert 'sidebar_tag_base = "/tags/"' in html
-    assert 'sidebar_tag_base = "/vi/tags/"' in html
-    # Collapsed by default (#63) and bounded per tag: the tag's own page is one
+    # The topic links stay inside the page's language (#93).
+    assert 'sidebar_topic_base = "/topics/"' in html
+    assert 'sidebar_topic_base = "/vi/topics/"' in html
+    # Collapsed by default (#63) and bounded per topic: the topic's own page is one
     # click away (`Xem tất cả`), so the column stays short.
-    assert '<details class="sidebar-tag__group">' in html
-    assert '<details class="sidebar-tag__group" open>' not in html
-    assert f"limit: {TAG_POSTS_LIMIT}" in html
+    assert '<details class="sidebar-topic__group">' in html
+    assert '<details class="sidebar-topic__group" open>' not in html
+    assert f"limit: {TOPIC_POSTS_LIMIT}" in html
 
 
 @pytest.mark.static
@@ -508,7 +508,7 @@ def test_custom_styles_define_the_sidebar_grid():
     assert "grid-template-columns: 1fr;" not in scss
     # The wider wrapper belongs to the list pages' content column only.
     assert ".layout-home main .wrapper," in scss
-    assert ".layout-tag main .wrapper {" in scss
+    assert ".layout-topic main .wrapper {" in scss
     # Pinned only where the sidebar fits beside the list: the desktop breakpoint
     # *and* a viewport tall enough for its bounded content (#63). The pixel
     # values live in the hoisted variables (#174); the browser viewports below
@@ -607,8 +607,8 @@ def test_post_page_and_comments_are_untouched_by_the_sidebar():
 @pytest.mark.parametrize(
     "home_path, lang, extra_paths, hit_heading, miss_heading",
     [
-        ("/", "en", ("/page2/", TAG_PAGE), "Featured", "Latest posts"),
-        ("/vi/", "vi", (VI_TAG_PAGE,), "Bài nổi bật", "Bài mới nhất"),
+        ("/", "en", ("/page2/", TOPIC_PAGE), "Featured", "Latest posts"),
+        ("/vi/", "vi", (VI_TOPIC_PAGE,), "Bài nổi bật", "Bài mới nhất"),
     ],
 )
 def test_sidebar_shows_the_same_highlights_on_every_page(
@@ -684,89 +684,89 @@ def test_sidebar_shows_the_same_highlights_on_every_page(
 
 
 @pytest.mark.parametrize(
-        "home_path, tag_base",
+        "home_path, topic_base",
         [
-            ("/", "/tags/"),
-            ("/vi/", "/vi/tags/"),
+            ("/", "/topics/"),
+            ("/vi/", "/vi/topics/"),
         ],
     )
-def test_sidebar_tag_rows_are_collapsed_bounded_and_expandable(
-    home_path, tag_base, built_site, built_site_url, browser
+def test_sidebar_topic_rows_are_collapsed_bounded_and_expandable(
+    home_path, topic_base, built_site, built_site_url, browser
 ):
-    # Singular/plural copy (#149): "1 post tagged", "N posts tagged".
-    intro_re = r"(\d+) bài viết" if tag_base.startswith("/vi/") else r"(\d+) posts? tagged"
-    count_unit = "bài" if tag_base.startswith("/vi/") else "posts"
+    # Singular/plural copy (#149): "1 post in topic", "N posts in topic".
+    intro_re = r"(\d+) bài viết" if topic_base.startswith("/vi/") else r"(\d+) posts? in topic"
+    count_unit = "bài" if topic_base.startswith("/vi/") else "posts"
     # Singular/plural copy (#149): "1 post", "N posts"; VI is invariant.
     def _expected_count(total):
-        if tag_base.startswith("/vi/"):
+        if topic_base.startswith("/vi/"):
             return f"{total} bài"
         return f"{total} post" if total == 1 else f"{total} posts"
     # Localized slug -> label for this sidebar's language (#129).
-    tag_labels = yaml.safe_load(
-        (REPO_ROOT / "_data" / "tag_labels.yml").read_text(encoding="utf-8")
+    topic_labels = yaml.safe_load(
+        (REPO_ROOT / "_data" / "topic_labels.yml").read_text(encoding="utf-8")
     )
-    if tag_base.startswith("/vi/"):
+    if topic_base.startswith("/vi/"):
         expected_labels = {
-            entry["slug_vi"]: entry["vi"] for entry in tag_labels.values()
+            entry["slug_vi"]: entry["vi"] for entry in topic_labels.values()
         }
     else:
         expected_labels = {
-            entry["slug_en"]: entry["en"] for entry in tag_labels.values()
+            entry["slug_en"]: entry["en"] for entry in topic_labels.values()
         }
     with _viewport(browser, built_site_url, DESKTOP_WIDTH) as page:
         _open(page, built_site_url, home_path)
-        groups = page.evaluate(_SIDEBAR_JS)["tags"]
-        assert groups, "the sidebar must render the tag block"
+        groups = page.evaluate(_SIDEBAR_JS)["topics"]
+        assert groups, "the sidebar must render the topic block"
 
         for index, group in enumerate(groups):
             match = re.fullmatch(
-                re.escape(tag_base) + r"([a-z0-9-]+)/", group["tag"] or ""
+                re.escape(topic_base) + r"([a-z0-9-]+)/", group["topic"] or ""
             )
-            assert match, f"unexpected tag chip href: {group['tag']}"
-            tag = match.group(1)
-            assert group["chipLabel"] == expected_labels[tag], (
+            assert match, f"unexpected topic chip href: {group['topic']}"
+            topic = match.group(1)
+            assert group["chipLabel"] == expected_labels[topic], (
                 f"the chip label {group['chipLabel']!r} is not the localized "
-                f"label for `{tag}`"
+                f"label for `{topic}`"
             )
-            assert group["more"] == group["tag"]
+            assert group["more"] == group["topic"]
             assert group["open"] is False, (
-                f"tag `{tag}` must be collapsed by default (#63), so the column "
+                f"topic `{topic}` must be collapsed by default (#63), so the column "
                 "stays short"
             )
-            assert 0 < len(group["posts"]) <= TAG_POSTS_LIMIT, (
-                f"tag `{tag}` lists an unbounded or empty set: {group['posts']}"
+            assert 0 < len(group["posts"]) <= TOPIC_POSTS_LIMIT, (
+                f"topic `{topic}` lists an unbounded or empty set: {group['posts']}"
             )
 
-            # The tag's own page is the reference for which posts carry the tag.
-            tag_dir = built_site / tag_base.strip("/") / tag / "index.html"
-            assert tag_dir.is_file(), (
-                f"{tag_base}{tag}/ is missing from the build"
+            # The topic's own page is the reference for which posts carry the topic.
+            topic_dir = built_site / topic_base.strip("/") / topic / "index.html"
+            assert topic_dir.is_file(), (
+                f"{topic_base}{topic}/ is missing from the build"
             )
-            response = page.request.get(f"{built_site_url}{tag_base}{tag}/")
+            response = page.request.get(f"{built_site_url}{topic_base}{topic}/")
             assert response.status == 200, (
-                f"{tag_base}{tag}/ returned {response.status}"
+                f"{topic_base}{topic}/ returned {response.status}"
             )
 
-            _open(page, built_site_url, f"{tag_base}{tag}/")
+            _open(page, built_site_url, f"{topic_base}{topic}/")
             expected = page.evaluate(_POST_LIST_JS)
-            tag_page_text = page.inner_text(".tag-page__intro")
-            total = int(re.search(intro_re, tag_page_text).group(1))
+            topic_page_text = page.inner_text(".topic-page__intro")
+            total = int(re.search(intro_re, topic_page_text).group(1))
             assert total == len(expected), (
-                f"{tag_base}{tag}/ says {total} posts but lists {len(expected)}"
+                f"{topic_base}{topic}/ says {total} posts but lists {len(expected)}"
             )
-            assert [post["url"] for post in group["posts"]] == expected[:TAG_POSTS_LIMIT], (
-                f"the sidebar block for `{tag}` must list the tag's newest posts: "
-                f"{group['posts']} != {expected[:TAG_POSTS_LIMIT]}"
+            assert [post["url"] for post in group["posts"]] == expected[:TOPIC_POSTS_LIMIT], (
+                f"the sidebar block for `{topic}` must list the topic's newest posts: "
+                f"{group['posts']} != {expected[:TOPIC_POSTS_LIMIT]}"
             )
             assert group["count"] == _expected_count(total), (
-                f"the sidebar count for `{tag}` must match the tag page: "
+                f"the sidebar count for `{topic}` must match the topic page: "
                 f"{group['count']!r} vs {total}"
             )
             for post in group["posts"]:
-                assert post["title"], f"tag block entry without a title: {post}"
+                assert post["title"], f"topic block entry without a title: {post}"
                 detail = page.request.get(f"{built_site_url}{post['url']}")
                 assert detail.status == 200, (
-                    f"tag block links to {post['url']}, which returned {detail.status}"
+                    f"topic block links to {post['url']}, which returned {detail.status}"
                 )
 
             # Collapsed in the rendering too — not just in the markup — then one
@@ -774,26 +774,26 @@ def test_sidebar_tag_rows_are_collapsed_bounded_and_expandable(
             # label next to it is plain text (#114 — no link inside
             # `<summary>`), so the whole summary is the row's toggle area.
             _open(page, built_site_url, home_path)
-            row = page.locator(".sidebar-tag").nth(index)
-            assert not row.locator(".sidebar-tag__posts a").first.is_visible(), (
-                f"the posts of `{tag}` must stay hidden until the row is opened"
+            row = page.locator(".sidebar-topic").nth(index)
+            assert not row.locator(".sidebar-topic__posts a").first.is_visible(), (
+                f"the posts of `{topic}` must stay hidden until the row is opened"
             )
-            assert not row.locator("a.sidebar-tag__more").is_visible()
-            row.locator(".tag-index__count").click()
+            assert not row.locator("a.sidebar-topic__more").is_visible()
+            row.locator(".topic-index__count").click()
             assert row.locator("details").get_attribute("open") is not None, (
-                f"clicking the `{tag}` row must open it"
+                f"clicking the `{topic}` row must open it"
             )
             for post in group["posts"]:
                 assert row.locator(f'a[href="{post["url"]}"]').first.is_visible(), (
-                    f"opening `{tag}` must reveal {post['url']}"
+                    f"opening `{topic}` must reveal {post['url']}"
                 )
-            assert row.locator("a.sidebar-tag__more").is_visible(), (
-                f"opening `{tag}` must offer the link to {tag_base}{tag}/"
+            assert row.locator("a.sidebar-topic__more").is_visible(), (
+                f"opening `{topic}` must offer the link to {topic_base}{topic}/"
             )
 
 
 def test_sidebar_sets_two_columns_on_desktop_and_one_on_phones(built_site_url, browser):
-    for path in ("/", TAG_PAGE):
+    for path in ("/", TOPIC_PAGE):
         with _viewport(browser, built_site_url, DESKTOP_WIDTH) as page:
             _open(page, built_site_url, path)
             metrics = page.evaluate(_MEASURE_JS)
@@ -861,7 +861,7 @@ def test_sidebar_sets_two_columns_on_desktop_and_one_on_phones(built_site_url, b
             )
 
 
-@pytest.mark.parametrize("path", ["/", TAG_PAGE])
+@pytest.mark.parametrize("path", ["/", TOPIC_PAGE])
 def test_sidebar_never_scrolls_inside_itself(path, built_site_url, browser):
     """#63: the column is sized to fit instead of scrolling its own content."""
     with _viewport(browser, built_site_url, DESKTOP_WIDTH) as page:
@@ -882,18 +882,18 @@ def test_sidebar_never_scrolls_inside_itself(path, built_site_url, browser):
             f"{path}: the sidebar is taller than the viewport it is pinned in"
         )
 
-        # Opening a tag row grows the column in the page instead of starting a
+        # Opening a topic row grows the column in the page instead of starting a
         # scroll area (the reader can then scroll the page back to it).
-        page.locator(".sidebar-tag").first.locator(".tag-index__count").click()
+        page.locator(".sidebar-topic").first.locator(".topic-index__count").click()
         expanded = page.evaluate(_MEASURE_JS)
         assert expanded["asideScrollHeight"] <= expanded["asideClientHeight"] + 1, (
-            f"{path}: with a tag row open the sidebar scrolls inside itself: "
+            f"{path}: with a topic row open the sidebar scrolls inside itself: "
             f"scrollHeight {expanded['asideScrollHeight']} > clientHeight "
             f"{expanded['asideClientHeight']}"
         )
 
 
-@pytest.mark.parametrize("path", ["/", TAG_PAGE])
+@pytest.mark.parametrize("path", ["/", TOPIC_PAGE])
 def test_no_horizontal_overflow_from_the_sidebar_at_375px(path, built_site_url, browser):
     with _viewport(browser, built_site_url, PHONE_WIDTH) as page:
         _open(page, built_site_url, path)
@@ -937,8 +937,8 @@ def test_no_horizontal_overflow_from_the_sidebar_at_375px(path, built_site_url, 
 # --- content-state guards (#71/#64): exercise the documented maxima ---------
 #
 # The shared `built_site` fixture carries today's content (3 listed posts, no
-# tag with more than 2 posts), so the highlight cap, the file-order rule and
-# the per-tag bound are never exercised at their documented maxima. These
+# topic with more than 2 posts), so the highlight cap, the file-order rule and
+# the per-topic bound are never exercised at their documented maxima. These
 # helpers build a *copy* of the repository with a mutated `_data/highlights.yml`
 # (and/or mutated front matter), so a guard can render the maximum or exotic
 # content state without changing the committed site (or its build output).
@@ -1008,20 +1008,15 @@ def _mutate_order_skip_draft(source):
     )
 
 
-def _mutate_tag_all_ai_agent(source):
+def _mutate_topic_all_ai_agent(source):
     for path in (source / "_posts").glob("*.md"):
-        _mutate_front_matter(path, lambda fm: _tag_all_published(fm, "ai-agent"))
-    # Drop tag pages for pillars that no longer have any published post, so the
-    # build does not try to sort a null `site.tags[...]` collection.
-    tags_dir = source / "tags"
-    if tags_dir.is_dir():
-        for path in tags_dir.glob("*.md"):
+        _mutate_front_matter(path, lambda fm: _topic_all_published(fm, "ai-agent"))
+    # Drop topic pages for pillars that no longer have any published post.
+    topics_dir = source / "topics"
+    if topics_dir.is_dir():
+        for path in topics_dir.glob("*.md"):
             if path.stem != "ai-agent":
                 path.unlink()
-    # The tags index sorts every pillar; pillars with no posts become null.
-    tags_index = source / "tags.md"
-    if tags_index.is_file():
-        tags_index.unlink()
 
 
 def _post_title(path):
@@ -1176,24 +1171,24 @@ def test_sidebar_highlights_follow_file_order_and_skip_unknown_and_draft(tmp_pat
                 assert response.status == 200, f"{entry['url']} returned {response.status}"
 
 
-def test_sidebar_tag_bound_holds_with_four_plus_posts_in_one_tag(tmp_path, browser):
-    """Content-state guard (#71): a tag with 4+ posts shows at most 3 rows.
+def test_sidebar_topic_bound_holds_with_four_plus_posts_in_one_topic(tmp_path, browser):
+    """Content-state guard (#71): a topic with 4+ posts shows at most 3 rows.
 
-    Today's biggest tag has 2 posts, so `0 < len(tag posts) <= 3` is vacuous.
-    Collapsing every published post onto one tag forces the per-tag bound to bind.
+    Today's biggest topic has 2 posts, so `0 < len(topic posts) <= 3` is vacuous.
+    Collapsing every published post onto one topic forces the per-topic bound to bind.
     """
-    _source, destination = _build_mutated_site(tmp_path, "tag-many", _mutate_tag_all_ai_agent)
+    _source, destination = _build_mutated_site(tmp_path, "topic-many", _mutate_topic_all_ai_agent)
 
     with conftest._served(destination) as url:
         with _viewport(browser, url, DESKTOP_WIDTH) as page:
             _open(page, url, "/")
-            groups = page.evaluate(_SIDEBAR_JS)["tags"]
-            target = next((g for g in groups if "ai-agent" in (g["tag"] or "")), None)
-            assert target is not None, "the ai-agent tag row must render"
-            assert 0 < len(target["posts"]) <= TAG_POSTS_LIMIT, (
-                f"tag `ai-agent` lists an unbounded or empty set: {target['posts']}"
+            groups = page.evaluate(_SIDEBAR_JS)["topics"]
+            target = next((g for g in groups if "ai-agent" in (g["topic"] or "")), None)
+            assert target is not None, "the ai-agent topic row must render"
+            assert 0 < len(target["posts"]) <= TOPIC_POSTS_LIMIT, (
+                f"topic `ai-agent` lists an unbounded or empty set: {target['posts']}"
             )
-            assert len(target["posts"]) == TAG_POSTS_LIMIT, (
-                f"expected the per-tag cap of {TAG_POSTS_LIMIT} rows with 4+ posts, "
+            assert len(target["posts"]) == TOPIC_POSTS_LIMIT, (
+                f"expected the per-topic cap of {TOPIC_POSTS_LIMIT} rows with 4+ posts, "
                 f"got {len(target['posts'])}: {target['posts']}"
             )

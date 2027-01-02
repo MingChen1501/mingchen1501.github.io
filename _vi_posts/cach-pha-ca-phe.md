@@ -5,7 +5,7 @@ ref: cach-pha-ca-phe
 date: 2022-10-27
 author: Ming Chen
 title: "Cách pha cà phê"
-tags: [doi-song]
+topics: [doi-song]
 image: https://img.mingchen.id.vn/images/9eabae61f8128e5221262d1794482122ff59495dd3d813a270dffc768db99580.jpg
 description: "Cách pha cà phê phin nguyên chất tại nhà: cho cà phê vào phin, nén vừa phải, ủ nước sôi và chờ nhỏ giọt cho ly cà phê thơm ngon."
 redirect_from:

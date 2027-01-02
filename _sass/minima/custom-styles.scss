@@ -11,9 +11,9 @@
 // byte-identical. Shared dimensions live in `custom/variables`.
 //
 // Post page layout (#45, epic #44): main column = the post, secondary column =
-// the post's tags + the other posts sharing any of its tags (#343: the
-// related list is the union over all tags, newest first). Tag chips link to
-// the per-tag pages (#46) implemented in `_layouts/tag.html`.
+// the post's topics + the other posts sharing any of its topics (#343: the
+// related list is the union over all topics, newest first). Topic chips link to
+// the per-topic pages (#46) implemented in `_layouts/topic.html`.
 // ---------------------------------------------------------------------------
 
 // Lightbox (#223) sits with the post content it enhances — and before
@@ -22,7 +22,7 @@
 @import
   "minima/custom/variables",
   "minima/custom/layout",
-  "minima/custom/tags",
+  "minima/custom/topics",
   "minima/custom/post",
   "minima/custom/share",
   "minima/custom/lightbox",

@@ -68,7 +68,7 @@ sitemap: false
     {% endfor %}
   {% endif %}
 
-  {% comment %} Static pages: single emission path for /tags/, /about/,
+  {% comment %} Static pages: single emission path for /topics/, /about/,
     /resume/ (layout: page with a permalink); 404/feed/sitemap/llms are
     never emitted. Both languages are in site.pages already (`vi/*.md` carry
     `/vi/...` permalinks); each entry links its counterpart via the shared ref.
@@ -91,15 +91,15 @@ sitemap: false
     {% endif %}
   {% endfor %}
 
-  {% comment %} Pillar tag pages: single emission path over the tags/<tag>.md
-    pages (layout: tag), one <loc> per page, in both languages (the `vi/`
-    mirrors carry the same `ref: tag-<pillar>`). {% endcomment %}
-  {% for tag_page in site.pages %}
-    {% if tag_page.layout == "tag" and tag_page.permalink %}
+  {% comment %} Pillar topic pages: single emission path over the topics/<topic>.md
+    pages (layout: topic), one <loc> per page, in both languages (the `vi/`
+    mirrors carry the same `ref: topic-<pillar>`). {% endcomment %}
+  {% for topic_page in site.pages %}
+    {% if topic_page.layout == "topic" and topic_page.permalink %}
   <url>
-    <loc>{{ site_url }}{{ tag_page.permalink }}</loc>
+    <loc>{{ site_url }}{{ topic_page.permalink }}</loc>
     <lastmod>{{ site.time | date_to_xmlschema }}</lastmod>
-    {% include sitemap-alternates.html ref=tag_page.ref %}
+    {% include sitemap-alternates.html ref=topic_page.ref %}
   </url>
     {% endif %}
   {% endfor %}

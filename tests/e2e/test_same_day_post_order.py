@@ -6,7 +6,7 @@ post's effective timestamp was midnight of its day — English posts carry the
 date in the filename only (`YYYY-MM-DD-<slug>.md`, no front-matter `date:`)
 and Vietnamese collection docs declare a day-only `date: YYYY-MM-DD` — so
 same-day pairs shared identical timestamps and every `sort: "date"` surface
-(home, tag pages, sidebar Latest fallback, both feeds, sitemap) fell back
+(home, topic pages, sidebar Latest fallback, both feeds, sitemap) fell back
 to filename/collection order.
 
 Convention (Option A from #398): same-day posts declare an explicit
@@ -23,8 +23,8 @@ Guarded here:
   order (merge history: #372 10:40 < #373 11:00 on 2026-10-20;
   #381 13:22 < #394 15:40 on 2026-10-22, +0700);
 - (built) the newer post of each pair renders first on the affected
-  surfaces: both homes, the shared `ai-agent` tag pages (the 2026-10-22
-  pair shares no tag — different pillars), both feeds, and the sitemap
+  surfaces: both homes, the shared `ai-agent` topic pages (the 2026-10-22
+  pair shares no topic — different pillars), both feeds, and the sitemap
   emission order.
 """
 
@@ -190,19 +190,19 @@ def test_built_home_lists_newer_same_day_post_first(built_site):
         )
 
 
-def test_built_tag_pages_list_newer_same_day_post_first(built_site):
-    """Tag pages sharing a same-day pair render newest-first.
+def test_built_topic_pages_list_newer_same_day_post_first(built_site):
+    """Topic pages sharing a same-day pair render newest-first.
 
-    Only the 2026-10-20 pair shares a tag (`ai-agent`, both languages):
+    Only the 2026-10-20 pair shares a topic (`ai-agent`, both languages):
     the 2026-10-22 posts sit in different pillars (`linux-tooling` vs
-    `doi-song`), so no tag page holds both — their order is covered by
+    `doi-song`), so no topic page holds both — their order is covered by
     the home, feed, and sitemap guards.
     """
     cases = (
-        (Path("tags") / "ai-agent" / "index.html",
+        (Path("topics") / "ai-agent" / "index.html",
          _en_url(EN_OCT20_NEWEST_FIRST[0]),
          _en_url(EN_OCT20_NEWEST_FIRST[1])),
-        (Path("vi") / "tags" / "ai-agent" / "index.html",
+        (Path("vi") / "topics" / "ai-agent" / "index.html",
          _vi_url(VI_OCT20_NEWEST_FIRST[0], "2026-10-20"),
          _vi_url(VI_OCT20_NEWEST_FIRST[1], "2026-10-20")),
     )
@@ -212,7 +212,7 @@ def test_built_tag_pages_list_newer_same_day_post_first(built_site):
 
 
 def test_built_feeds_emit_newer_same_day_entry_first(built_site):
-    """`feed.xml` (jekyll-feed) and `vi/feed.xml` emit newest-first."""
+    """`feed.xml` (Liquid source) and `vi/feed.xml` emit newest-first."""
     en_feed = (built_site / "feed.xml").read_text(encoding="utf-8")
     for newer, older in (
         (EN_OCT22_NEWEST_FIRST[0], EN_OCT22_NEWEST_FIRST[1]),

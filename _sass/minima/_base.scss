@@ -68,7 +68,7 @@ main {
  * the rendered image never exceeds its containing block. With the default
  * `content-box` sizing the box was `100% + 40px`, which pushed every page with
  * a full-width image ~40px past the viewport and gave phones a horizontal
- * scrollbar. Applies to posts, the home page excerpts and tag pages alike,
+ * scrollbar. Applies to posts, the home page excerpts and topic pages alike,
  * since those all render through this one rule.
  */
 img {

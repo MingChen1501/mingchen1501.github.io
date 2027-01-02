@@ -4,7 +4,7 @@ lang: en
 ref: cach-pha-ca-phe
 author: Ming Chen
 title: "Brewing Vietnamese Phin Coffee"
-tags: [doi-song]
+topics: [doi-song]
 image: https://img.mingchen.id.vn/images/9eabae61f8128e5221262d1794482122ff59495dd3d813a270dffc768db99580.jpg
 description: "How to brew pure Vietnamese phin coffee at home: add grounds to the filter, press gently, bloom with boiling water and wait for the slow drip."
 ---

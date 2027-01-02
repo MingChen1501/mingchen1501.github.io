@@ -34,7 +34,7 @@ change in `docs/README.md`).
 | **T0 docs-only** | prose/docs/process only, no site behaviour change | no gate; `docs/README.md` statuses updated in the same PR when a doc flips stub <-> active |
 | **T1 low risk, no behaviour change** | typo, test-only, dependency bump | no new spec; `docs/README.md` unaffected |
 | **T2 behaviour change** | reader-visible UI/content feature | acceptance criteria + FR/NFR delta + test traceability, written before the implementation PR opens |
-| **T3 architectural** | new subsystem, data-model change (e.g. series/tags), workflow change, subsystem removal | T2 set + ADR + HLD update before implementation; ADR status must move `proposed -> accepted` (owner) before code merges |
+| **T3 architectural** | new subsystem, data-model change (e.g. series/topics), workflow change, subsystem removal | T2 set + ADR + HLD update before implementation; ADR status must move `proposed -> accepted` (owner) before code merges |
 | **T4 release-affecting** | workflow/permissions/deployment change | applicable T0-T3 set + deployment/env/runbook deltas + rollback note in the same PR |
 
 Tier is chosen by the owning spec role (`product-owner` for scope,
@@ -70,9 +70,9 @@ re-checks the tier as part of its verdict.
   gate verdict next, implementation last.
 - **Article workflow.** Articles keep their owner-read gate
   (`article-writer` skill, entry #190/#192): the owner's confirmation
-  of title/slug/tags/outline is the article spec, and no separate
+  of title/slug/topics/outline is the article spec, and no separate
   `spec-reviewer` pass applies. If an article needs site behaviour
-  (new layout, new tag pillar), that part is tiered separately.
+  (new layout, new topic pillar), that part is tiered separately.
 
 ## Worked example
 

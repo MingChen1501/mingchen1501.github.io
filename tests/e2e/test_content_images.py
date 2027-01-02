@@ -43,7 +43,7 @@ Guarded here:
 - (built HTML) every ``.post-content`` image has numeric ``width``/``height``,
   every ``img[title]`` sits inside a ``<blockquote>``, the long post renders
   ``figure.post-figure`` + ``figcaption``, and every ``ul.post-list > li`` on
-  the home / Vietnamese home / tag pages contains exactly one fixed-size
+  the home / Vietnamese home / topic pages contains exactly one fixed-size
   thumbnail (the #226 ``post-thumb`` variant, never a full-size original).
 """
 
@@ -180,13 +180,13 @@ def test_raw_html_content_images_carry_dimensions_and_captions_are_figures():
         for md in sorted(directory.glob("*.md")):
             text = _read(md)
             for match in HTML_IMG_RE.finditer(text):
-                tag = match.group(0)
-                if "/assets/" not in tag and R2_BASE not in tag:
+                img_tag = match.group(0)
+                if "/assets/" not in img_tag and R2_BASE not in img_tag:
                     continue
-                width = re.search(r'width="(\d+)"', tag)
-                height = re.search(r'height="(\d+)"', tag)
+                width = re.search(r'width="(\d+)"', img_tag)
+                height = re.search(r'height="(\d+)"', img_tag)
                 if not (width and height):
-                    problems.append(f"{md.name}: raw HTML image without dims: {tag[:80]}")
+                    problems.append(f"{md.name}: raw HTML image without dims: {img_tag[:80]}")
     assert not problems, "\n".join(problems)
 
 
@@ -220,7 +220,7 @@ def test_home_list_prefers_description_over_raw_excerpt():
     card = _read(REPO_ROOT / "_includes" / "post-card.html")
     desc = card.index("{{ include.post.description")
     excerpt = card.index("{{ include.post.excerpt }}")
-    # The description branch comes first (the tag list renders this same
+    # The description branch comes first (the topic list renders this same
     # card); the raw excerpt survives only as the fallback for
     # pre-taxonomy posts.
     assert desc < excerpt, (
@@ -266,9 +266,9 @@ def test_built_post_images_have_intrinsic_dimensions(built_site):
     images = _post_content_images(built_site)
     assert images, "the built site has no post-content images to judge"
     problems = [
-        f"{page.relative_to(built_site)}: {tag[:100]}"
-        for page, _, tag in images
-        if not (re.search(r'width="(\d+)"', tag) and re.search(r'height="(\d+)"', tag))
+        f"{page.relative_to(built_site)}: {img_tag[:100]}"
+        for page, _, img_tag in images
+        if not (re.search(r'width="(\d+)"', img_tag) and re.search(r'height="(\d+)"', img_tag))
     ]
     assert not problems, "built content images without width+height:\n" + "\n".join(
         problems

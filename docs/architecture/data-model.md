@@ -1,8 +1,7 @@
 # Data model
 
 Purpose: the three `_data/` files — what each owns and who reads it.
-Taxonomy names and contracts below are the target model for #444 (ADR-006,
-proposed; implementation is gated on owner acceptance). Scope and
+Taxonomy names and contracts below implement #444 (ADR-006, accepted). Scope and
 acceptance: `docs/product/topic-taxonomy-rename.md`; field schema:
 `docs/requirements/data-dictionary.md` and `docs/technical/schema-spec.md`.
 
@@ -15,8 +14,7 @@ acceptance: `docs/product/topic-taxonomy-rename.md`; field schema:
   empty/missing list falls back to the 5 newest posts of that language.
   Sole reader: `_includes/site-sidebar.html:100`. Content-only path
   (#229): editing it skips the browser matrix.
-- `topic_labels.yml` (renamed from `tag_labels.yml`) — taxonomy source of
-  truth: canonical key → `en`/`vi` labels, `slug_en`/`slug_vi`, one-line
+- `topic_labels.yml` — taxonomy source of truth: canonical key → `en`/`vi` labels, `slug_en`/`slug_vi`, one-line
   `description_en`/`description_vi`, plus optional `pillar`/`order`
   (`pillar: true` entries are the curated sidebar set, rendered in ascending
   `order` and capped at 6). The four canonical keys stay unchanged
@@ -46,12 +44,12 @@ acceptance: `docs/product/topic-taxonomy-rename.md`; field schema:
   must be easy to remove (see ADR-002).
 - Topic membership comes only from post `topics:` front matter
   (`post.topics contains <key>` over `site.posts` / nil-safe
-  `site.vi_posts`); templates never read `site.tags`, `page.tags`, or
-  `post.tags`. `tags:` is invalid on posts after migration (ADR-006,
-  BR-5).
+  `site.vi_posts`); templates never read Jekyll's built-in tag collections.
+  The legacy taxonomy front-matter key is invalid on posts after migration
+  (ADR-006, BR-5).
 - Topic pages declare `layout: topic`, `topic: <key>`, `ref: topic-<key>`
-  and permalinks `/topics/<slug>/` (EN) or `/vi/topics/<slug>/` (VI); old
-  `/tags/...` URLs are `redirect_from` stubs on those pages
+  and permalinks `/topics/<slug>/` (EN) or `/vi/topics/<slug>/` (VI); legacy
+  tag URLs are `redirect_from` stubs on those pages
   (`docs/architecture/decisions/adr-006-topic-taxonomy-rename.md`).
 
 ## Coupling notes
@@ -88,7 +86,7 @@ acceptance: `docs/product/topic-taxonomy-rename.md`; field schema:
 - Topic descriptions live in two places (per-topic page bodies +
   `topic_labels.yml`) with manual sync; drift is guarded only by
   `test_topic_index_descriptions.py`.
-- Legacy `/tags/...` compatibility depends on `redirect_from` stubs whose
+- Legacy tag-URL compatibility depends on `redirect_from` stubs whose
   targets live in topic page front matter; `test_topic_redirects.py` is the
   tripwire after #444 (QA-owned).
 

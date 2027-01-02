@@ -65,7 +65,7 @@ retired GitHub `user-attachments` workaround is no longer used.
 
 ## List thumbnails (#226)
 
-The home list and the tag pages (`_layouts/home.html`, `_layouts/tag.html`,
+The home list and the topic pages (`_layouts/home.html`, `_layouts/topic.html`,
 both languages) show post imagery again through one shared include,
 `_includes/post-thumbnail.html`, with a fixed 120x90 (4:3) box for every
 item (`_sass/minima/custom/_list-thumbs.scss`: `width`/`height` 120x90,

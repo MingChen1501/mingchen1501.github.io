@@ -5,7 +5,7 @@ ref: back-to-linux-fundamentals
 date: 2026-10-22 15:40 +0700
 author: Ming Chen
 title: "Quay lại Linux căn bản sau nhiều năm vibe code"
-tags: [linux-tooling]
+topics: [linux-tooling]
 description: "Ôn lại Linux căn bản sau nhiều năm làm thực tế: 20 ghi chú ngắn về filesystem, quyền, tiến trình và các công cụ shell quen thuộc."
 redirect_from:
   - /2026/10/22/quay-lai-linux-can-ban.html

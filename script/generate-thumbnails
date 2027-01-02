@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Generate small WebP variants for the fixed-size list thumbnails (#226, #439).
 
-List pages (`_layouts/home.html`, `_layouts/tag.html`) render every item with
+List pages (`_layouts/home.html`, `_layouts/topic.html`) render every item with
 the same 120x90 box through `_includes/post-thumbnail.html`, whose source
 chain is: front matter `thumbnail`/`image`, else the first image of the post
 body, else the built-in placeholder. Loading the original files there would

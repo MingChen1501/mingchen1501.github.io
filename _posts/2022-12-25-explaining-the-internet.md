@@ -4,7 +4,7 @@ lang: en
 ref: gioi-thieu-ve-internet
 author: Ming Chen
 title: "Explaining the Internet"
-tags: [backend-production]
+topics: [backend-production]
 image: https://img.mingchen.id.vn/images/99e1d6fa3fa4ab3fe4479580d1b222d4fb985c32ef88335e7dde5cb069ee942b.jpg
 description: "What the Internet is and how it works — the last mile, data centers and the backbone — plus applications like the web and email."
 ---

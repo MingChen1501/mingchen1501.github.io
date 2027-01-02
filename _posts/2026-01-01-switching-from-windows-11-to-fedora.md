@@ -4,7 +4,7 @@ lang: en
 ref: migrate-windows-11-to-fedora
 author: Ming Chen
 title: "Switching from Windows 11 to Fedora"
-tags: [linux-tooling]
+topics: [linux-tooling]
 toc: false
 image: https://img.mingchen.id.vn/images/4ec06bd27696d1a790427ff385938c0b80d3cebce58057dc7912a6a36d11ffec.jpg
 description: "Moving my old laptop from glitchy Windows 11 drivers to Fedora Linux: installing it, tuning the touchpad and typing Vietnamese with Bamboo."
